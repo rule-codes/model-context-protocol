@@ -1,6 +1,6 @@
 public import IETF_RFC_8259
 
-extension LinuxFoundation.ModelContextProtocol.Tool {
+extension ModelContextProtocol.Tool {
     @frozen public struct Annotations: Sendable, Hashable {
         public var title: String?
         public var readOnlyHint: Bool?
@@ -24,7 +24,7 @@ extension LinuxFoundation.ModelContextProtocol.Tool {
     }
 }
 
-extension LinuxFoundation.ModelContextProtocol.Tool.Annotations {
+extension ModelContextProtocol.Tool.Annotations {
     public var value: IETF.RFC.`8259`.Value {
         var members: [(key: String, value: IETF.RFC.`8259`.Value)] = []
         if let title { members.append(("title", .string(title))) }

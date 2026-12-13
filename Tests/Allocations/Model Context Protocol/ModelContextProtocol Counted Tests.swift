@@ -1,12 +1,12 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
-    import Linux_Foundation_Model_Context_Protocol
+    import Model_Context_Protocol
     import Testing
 
     extension Allocations {
         @Test
         func `MCP values build one array per object and list`() {
-            typealias MCP = LinuxFoundation.ModelContextProtocol
+            typealias MCP = ModelContextProtocol
             let tools = MCP.Capabilities.Tools()
             let content = MCP.Content.text("hello")
             let implementation = MCP.Implementation(name: "rule", version: "1.0")
@@ -16,19 +16,19 @@
                 serverInfo: implementation
             )
             let called = MCP.Tool.Call.Result(content: [content])
-            Self.record("LinuxFoundation.ModelContextProtocol.Capabilities.Tools.value", expected: 1) {
+            Self.record("ModelContextProtocol.Capabilities.Tools.value", expected: 1) {
                 Benchmark.consume(tools.value)
             }
-            Self.record("LinuxFoundation.ModelContextProtocol.Content.value", expected: 1) {
+            Self.record("ModelContextProtocol.Content.value", expected: 1) {
                 Benchmark.consume(content.value)
             }
-            Self.record("LinuxFoundation.ModelContextProtocol.Implementation.value", expected: 1) {
+            Self.record("ModelContextProtocol.Implementation.value", expected: 1) {
                 Benchmark.consume(implementation.value)
             }
-            Self.record("LinuxFoundation.ModelContextProtocol.Initialize.Result.value", expected: 4) {
+            Self.record("ModelContextProtocol.Initialize.Result.value", expected: 4) {
                 Benchmark.consume(initialized.value)
             }
-            Self.record("LinuxFoundation.ModelContextProtocol.Tool.Call.Result.value", expected: 3) {
+            Self.record("ModelContextProtocol.Tool.Call.Result.value", expected: 3) {
                 Benchmark.consume(called.value)
             }
         }

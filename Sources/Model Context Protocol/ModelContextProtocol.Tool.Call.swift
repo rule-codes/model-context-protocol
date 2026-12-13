@@ -1,7 +1,7 @@
 public import IETF_RFC_8259
 public import JSON_RPC
 
-extension LinuxFoundation.ModelContextProtocol.Tool {
+extension ModelContextProtocol.Tool {
     @frozen public struct Call: Sendable, Hashable {
         public var name: String
         public var arguments: IETF.RFC.`8259`.Object
@@ -13,7 +13,7 @@ extension LinuxFoundation.ModelContextProtocol.Tool {
     }
 }
 
-extension LinuxFoundation.ModelContextProtocol.Tool.Call {
+extension ModelContextProtocol.Tool.Call {
     public init(_ params: IETF.RFC.`8259`.Value?) throws(JSON_RPC::JSON_RPC.Error) {
         guard let name = params?["name"]?.string else {
             throw JSON_RPC::JSON_RPC.Error(code: .invalidParams, message: "missing tool name")

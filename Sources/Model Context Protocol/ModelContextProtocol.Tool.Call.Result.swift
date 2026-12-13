@@ -1,13 +1,13 @@
 public import IETF_RFC_8259
 
-extension LinuxFoundation.ModelContextProtocol.Tool.Call {
+extension ModelContextProtocol.Tool.Call {
     @frozen public struct Result: Sendable, Hashable {
-        public var content: [LinuxFoundation.ModelContextProtocol.Content]
+        public var content: [ModelContextProtocol.Content]
         public var structuredContent: IETF.RFC.`8259`.Value?
         public var isError: Bool
 
         public init(
-            content: [LinuxFoundation.ModelContextProtocol.Content],
+            content: [ModelContextProtocol.Content],
             structuredContent: IETF.RFC.`8259`.Value? = nil,
             isError: Bool = false
         ) {
@@ -18,7 +18,7 @@ extension LinuxFoundation.ModelContextProtocol.Tool.Call {
     }
 }
 
-extension LinuxFoundation.ModelContextProtocol.Tool.Call.Result {
+extension ModelContextProtocol.Tool.Call.Result {
     public var value: IETF.RFC.`8259`.Value {
         var members: [(key: String, value: IETF.RFC.`8259`.Value)] = []
         members.reserveCapacity(3)

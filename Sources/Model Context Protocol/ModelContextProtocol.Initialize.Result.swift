@@ -1,16 +1,16 @@
 public import IETF_RFC_8259
 
-extension LinuxFoundation.ModelContextProtocol.Initialize {
+extension ModelContextProtocol.Initialize {
     @frozen public struct Result: Sendable, Hashable {
-        public var protocolVersion: LinuxFoundation.ModelContextProtocol.Version
-        public var capabilities: LinuxFoundation.ModelContextProtocol.Capabilities
-        public var serverInfo: LinuxFoundation.ModelContextProtocol.Implementation
+        public var protocolVersion: ModelContextProtocol.Version
+        public var capabilities: ModelContextProtocol.Capabilities
+        public var serverInfo: ModelContextProtocol.Implementation
         public var instructions: String?
 
         public init(
-            protocolVersion: LinuxFoundation.ModelContextProtocol.Version,
-            capabilities: LinuxFoundation.ModelContextProtocol.Capabilities,
-            serverInfo: LinuxFoundation.ModelContextProtocol.Implementation,
+            protocolVersion: ModelContextProtocol.Version,
+            capabilities: ModelContextProtocol.Capabilities,
+            serverInfo: ModelContextProtocol.Implementation,
             instructions: String? = nil
         ) {
             self.protocolVersion = protocolVersion
@@ -21,7 +21,7 @@ extension LinuxFoundation.ModelContextProtocol.Initialize {
     }
 }
 
-extension LinuxFoundation.ModelContextProtocol.Initialize.Result {
+extension ModelContextProtocol.Initialize.Result {
     public var value: IETF.RFC.`8259`.Value {
         var members: [(key: String, value: IETF.RFC.`8259`.Value)] = []
         members.reserveCapacity(4)

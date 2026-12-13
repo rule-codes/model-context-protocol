@@ -1,6 +1,6 @@
 public import IETF_RFC_8259
 
-extension LinuxFoundation.ModelContextProtocol {
+extension ModelContextProtocol {
     @frozen public struct Implementation: Sendable, Hashable {
         public var name: String
         // swift-linter:disable:next raw concept
@@ -18,7 +18,7 @@ extension LinuxFoundation.ModelContextProtocol {
     }
 }
 
-extension LinuxFoundation.ModelContextProtocol.Implementation {
+extension ModelContextProtocol.Implementation {
     public var value: IETF.RFC.`8259`.Value {
         var members: [(key: String, value: IETF.RFC.`8259`.Value)] = []
         members.reserveCapacity(3)

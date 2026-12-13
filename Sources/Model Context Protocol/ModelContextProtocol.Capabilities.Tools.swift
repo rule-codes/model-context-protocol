@@ -1,6 +1,6 @@
 public import IETF_RFC_8259
 
-extension LinuxFoundation.ModelContextProtocol.Capabilities {
+extension ModelContextProtocol.Capabilities {
     @frozen public struct Tools: Sendable, Hashable {
         public var listChanged: Bool
 
@@ -10,7 +10,7 @@ extension LinuxFoundation.ModelContextProtocol.Capabilities {
     }
 }
 
-extension LinuxFoundation.ModelContextProtocol.Capabilities.Tools {
+extension ModelContextProtocol.Capabilities.Tools {
     public var value: IETF.RFC.`8259`.Value {
         .object(IETF.RFC.`8259`.Object([("listChanged", .bool(listChanged))]))
     }

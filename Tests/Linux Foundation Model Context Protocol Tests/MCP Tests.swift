@@ -38,7 +38,7 @@ struct `MCP Tests` {
 
     @Test
     func `initialize without a version is invalid params`() {
-        #expect(throws: JSON_RPC.Error(code: .invalidParams, message: "missing protocolVersion")) {
+        #expect(throws: JSON_RPC::JSON_RPC.Error(code: .invalidParams, message: "missing protocolVersion")) {
             try LinuxFoundation.ModelContextProtocol.Initialize.Parameters(["capabilities": [:]])
         }
     }
@@ -94,7 +94,7 @@ struct `MCP Tests` {
 
     @Test
     func `a call without a name is invalid params`() {
-        #expect(throws: JSON_RPC.Error(code: .invalidParams, message: "missing tool name")) {
+        #expect(throws: JSON_RPC::JSON_RPC.Error(code: .invalidParams, message: "missing tool name")) {
             try LinuxFoundation.ModelContextProtocol.Tool.Call(nil)
         }
     }

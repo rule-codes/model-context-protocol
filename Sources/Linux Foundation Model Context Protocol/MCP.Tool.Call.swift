@@ -14,9 +14,9 @@ extension LinuxFoundation.ModelContextProtocol.Tool {
 }
 
 extension LinuxFoundation.ModelContextProtocol.Tool.Call {
-    public init(_ params: IETF.RFC.`8259`.Value?) throws(JSON_RPC.Error) {
+    public init(_ params: IETF.RFC.`8259`.Value?) throws(JSON_RPC::JSON_RPC.Error) {
         guard let name = params?["name"]?.string else {
-            throw JSON_RPC.Error(code: .invalidParams, message: "missing tool name")
+            throw JSON_RPC::JSON_RPC.Error(code: .invalidParams, message: "missing tool name")
         }
         self.init(name: name, arguments: params?["arguments"]?.object ?? IETF.RFC.`8259`.Object())
     }

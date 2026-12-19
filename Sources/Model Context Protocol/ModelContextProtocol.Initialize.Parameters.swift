@@ -14,9 +14,9 @@ extension ModelContextProtocol.Initialize {
 }
 
 extension ModelContextProtocol.Initialize.Parameters {
-    public init(_ params: IETF.RFC.`8259`.Value?) throws(JSONRPC::JSONRPC.Error) {
+    public init(_ params: IETF.RFC.`8259`.Value?) throws(JSON_RPC::JSONRPC.Error) {
         guard let version = params?["protocolVersion"]?.string else {
-            throw JSONRPC::JSONRPC.Error(code: .invalidParams, message: "missing protocolVersion")
+            throw JSON_RPC::JSONRPC.Error(code: .invalidParams, message: "missing protocolVersion")
         }
         let client = params?["clientInfo"]
         let clientInfo = client?["name"]?.string.flatMap { name in

@@ -14,9 +14,9 @@ extension ModelContextProtocol.Tool {
 }
 
 extension ModelContextProtocol.Tool.Call {
-    public init(_ params: IETF.RFC.`8259`.Value?) throws(JSONRPC::JSONRPC.Error) {
+    public init(_ params: IETF.RFC.`8259`.Value?) throws(JSON_RPC::JSONRPC.Error) {
         guard let name = params?["name"]?.string else {
-            throw JSONRPC::JSONRPC.Error(code: .invalidParams, message: "missing tool name")
+            throw JSON_RPC::JSONRPC.Error(code: .invalidParams, message: "missing tool name")
         }
         self.init(name: name, arguments: params?["arguments"]?.object ?? IETF.RFC.`8259`.Object())
     }

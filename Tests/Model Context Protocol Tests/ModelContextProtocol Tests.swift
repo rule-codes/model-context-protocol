@@ -38,7 +38,7 @@ struct `ModelContextProtocol Tests` {
 
     @Test
     func `initialize without a version is invalid params`() {
-        #expect(throws: JSONRPC::JSONRPC.Error(code: .invalidParams, message: "missing protocolVersion")) {
+        #expect(throws: JSON_RPC::JSONRPC.Error(code: .invalidParams, message: "missing protocolVersion")) {
             try ModelContextProtocol.Initialize.Parameters(["capabilities": [:]])
         }
     }
@@ -94,7 +94,7 @@ struct `ModelContextProtocol Tests` {
 
     @Test
     func `a call without a name is invalid params`() {
-        #expect(throws: JSONRPC::JSONRPC.Error(code: .invalidParams, message: "missing tool name")) {
+        #expect(throws: JSON_RPC::JSONRPC.Error(code: .invalidParams, message: "missing tool name")) {
             try ModelContextProtocol.Tool.Call(nil)
         }
     }

@@ -14,7 +14,29 @@ let package = Package(
         .library(
             name: "Model Context Protocol",
             targets: ["Model Context Protocol"]
-        )
+        ),
+        .library(
+            name: "Model Context Protocol Server",
+            targets: ["Model Context Protocol Server"]
+        ),
+        .library(
+            name: "Model Context Protocol Server HTTP",
+            targets: ["Model Context Protocol Server HTTP"]
+        ),
+        .library(
+            name: "Model Context Protocol Interface",
+            targets: ["Model Context Protocol Interface"]
+        ),
+    ],
+    traits: [
+        .trait(
+            name: "HTTP",
+            description: "Model Context Protocol Server HTTP: the server over Streamable HTTP, with RFC 9110 requests and responses."
+        ),
+        .trait(
+            name: "Interface",
+            description: "Model Context Protocol Interface: the tools of a server from an interface of interface and an implementation of it"
+        ),
     ],
     dependencies: [
         .package(
@@ -22,6 +44,14 @@ let package = Package(
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/ietf-rfc-8259", branch: "main"),
+        .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["Macros", "Operation"]),
+        .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-6750", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-6454", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
+        .package(url: "https://github.com/rule-codes/interface", branch: "main"),
+        .package(url: "https://github.com/rule-codes/operation", branch: "main"),
     ],
     targets: [
         .target(
@@ -31,12 +61,73 @@ let package = Package(
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
             ]
         ),
+        .target(
+            name: "Model Context Protocol Server",
+            dependencies: [
+                .target(name: "Model Context Protocol"),
+                .product(name: "JSON", package: "json"),
+                .product(name: "JSON RPC", package: "json-rpc"),
+                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
+            ]
+        ),
+        .target(
+            name: "Model Context Protocol Server HTTP",
+            dependencies: [
+                .target(name: "Model Context Protocol Server"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["HTTP"])),
+                .product(name: "JSON RPC", package: "json-rpc", condition: .when(traits: ["HTTP"])),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["HTTP"])),
+                .product(name: "IETF RFC 6750", package: "ietf-rfc-6750", condition: .when(traits: ["HTTP"])),
+                .product(name: "IETF RFC 6454", package: "ietf-rfc-6454", condition: .when(traits: ["HTTP"])),
+            ]
+        ),
+        .target(
+            name: "Model Context Protocol Interface",
+            dependencies: [
+                .target(name: "Model Context Protocol Server"),
+                .product(name: "JSON", package: "json", condition: .when(traits: ["Interface"])),
+                .product(name: "JSON Operation", package: "json", condition: .when(traits: ["Interface"])),
+                .product(name: "Interface", package: "interface", condition: .when(traits: ["Interface"])),
+                .product(name: "Operation", package: "operation", condition: .when(traits: ["Interface"])),
+                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259", condition: .when(traits: ["Interface"])),
+            ]
+        ),
         .testTarget(
             name: "Model Context Protocol Tests",
             dependencies: [
                 .target(name: "Model Context Protocol"),
                 .product(name: "JSON RPC", package: "json-rpc"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
+            ]
+        ),
+        .testTarget(
+            name: "Model Context Protocol Server Tests",
+            dependencies: [
+                .target(name: "Model Context Protocol Server"),
+                .product(name: "JSON", package: "json"),
+            ]
+        ),
+        .testTarget(
+            name: "Model Context Protocol Interface Tests",
+            dependencies: [
+                .target(name: "Model Context Protocol Server"),
+                .target(name: "Model Context Protocol Interface"),
+                .product(name: "JSON", package: "json"),
+                .product(name: "JSON Macros", package: "json"),
+                .product(name: "Interface", package: "interface"),
+            ]
+        ),
+        .testTarget(
+            name: "Model Context Protocol Server HTTP Tests",
+            dependencies: [
+                .target(name: "Model Context Protocol Server"),
+                .target(name: "Model Context Protocol Server HTTP"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "JSON", package: "json"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 6454", package: "ietf-rfc-6454"),
+                .product(name: "IETF RFC 6750", package: "ietf-rfc-6750"),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
             ]
         ),
     ],

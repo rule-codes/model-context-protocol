@@ -1,0 +1,17 @@
+public import JSON
+import Model_Context_Protocol
+
+extension Swift.Array where Element == ModelContextProtocol.Server.Parameter {
+    public var schema: JSON {
+        var seen: Set<String> = []
+        var properties: [(String, JSON)] = []
+        var required: [JSON] = []
+        for parameter in self where seen.insert(parameter.name).inserted {
+            properties.append((parameter.name, parameter.json))
+            if parameter.isRequired { required.append(.string(parameter.name)) }
+        }
+        var members: [(String, JSON)] = [("type", .string("object")), ("properties", .object(properties))]
+        if !required.isEmpty { members.append(("required", .array(required))) }
+        return .object(members)
+    }
+}

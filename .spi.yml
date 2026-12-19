@@ -3,3 +3,4 @@ builder:
   configs:
   - documentation_targets:
     - Model Context Protocol
+    - Model Context Protocol Server

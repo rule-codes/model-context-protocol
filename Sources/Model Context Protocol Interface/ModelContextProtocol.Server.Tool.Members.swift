@@ -1,0 +1,45 @@
+#if Interface
+    public import Interface
+    public import Model_Context_Protocol_Server
+
+    extension ModelContextProtocol.Server.Tool {
+        public protocol Members: Interface::Interface.List.Members {
+            static func tools<Root: Interface::Interface.Structured & Sendable>(
+                of root: Root,
+                below path: Interface::Interface.Path<Root, Parent>,
+                descriptions: [ModelContextProtocol.Server.Tool.Description]
+            ) -> [ModelContextProtocol.Server.Tool]
+        }
+    }
+
+    extension Interface::Interface.Empty: ModelContextProtocol.Server.Tool.Members
+    where Owner: Interface::Interface.Structured {
+        public static func tools<Root: Interface::Interface.Structured & Sendable>(
+            of root: Root,
+            below path: Interface::Interface.Path<Root, Owner>,
+            descriptions: [ModelContextProtocol.Server.Tool.Description]
+        ) -> [ModelContextProtocol.Server.Tool] {
+            []
+        }
+    }
+
+    extension Interface::Interface.Cons: ModelContextProtocol.Server.Tool.Members
+    where
+        Head: Interface::Interface.Member,
+        Head.Value.Structure.Operations: ModelContextProtocol.Server.Tool.Operations,
+        Head.Value.Structure.Members: ModelContextProtocol.Server.Tool.Members,
+        Tail: ModelContextProtocol.Server.Tool.Members,
+        Tail.Parent == Head.Owner
+    {
+        public static func tools<Root: Interface::Interface.Structured & Sendable>(
+            of root: Root,
+            below path: Interface::Interface.Path<Root, Head.Owner>,
+            descriptions: [ModelContextProtocol.Server.Tool.Description]
+        ) -> [ModelContextProtocol.Server.Tool] {
+            let child = path.appending(Head.self)
+            return Head.Value.Structure.Operations.tools(of: root, at: child, descriptions: descriptions)
+                + Head.Value.Structure.Members.tools(of: root, below: child, descriptions: descriptions)
+                + Tail.tools(of: root, below: path, descriptions: descriptions)
+        }
+    }
+#endif

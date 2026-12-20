@@ -2,7 +2,7 @@ import JSON
 import Model_Context_Protocol_Server
 import Testing
 
-@Suite
+@Suite(.timeLimit(.minutes(1)))
 struct `ModelContextProtocol.Server.Input Tests` {
 
     enum Mode: String, CaseIterable, Sendable, JSON.Coded {

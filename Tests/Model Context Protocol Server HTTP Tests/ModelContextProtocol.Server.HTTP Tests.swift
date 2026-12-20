@@ -9,7 +9,7 @@
     import IETF_RFC_9110
     import Testing
 
-    @Suite
+    @Suite(.timeLimit(.minutes(1)))
     struct `ModelContextProtocol.Server.HTTP Tests` {
 
         static let server = ModelContextProtocol.Server(

@@ -36,7 +36,7 @@
             return try JSON.parse(response).result.tools.array ?? []
         }
 
-        @Suite
+        @Suite(.timeLimit(.minutes(1)))
         struct Test {
             @Test
             func `An interface gives one tool per operation, its own first and then each child's, named by the path`() async throws {

@@ -8,6 +8,7 @@
     extension Allocations {
         static let parameter = ModelContextProtocol.Server.Parameter(name: "a", schema: .string)
         static let parameters = [parameter]
+        static let empty = ModelContextProtocol.Server.Empty.Coder()
 
         @Test
         func `failure builds its error object, its text and its structured value`() {
@@ -28,7 +29,7 @@
 
         @Test
         func `the schema of parameters builds its properties, its required names and the object`() {
-            Self.record("Swift.Array.schema", expected: 8) { Benchmark.consume(Self.parameters.schema) }
+            Self.record("Swift.Array.schema", expected: 9) { Benchmark.consume(Self.parameters.schema) }
         }
     }
 #endif

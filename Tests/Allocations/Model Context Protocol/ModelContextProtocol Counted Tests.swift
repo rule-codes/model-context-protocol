@@ -1,5 +1,6 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
+    import IETF_RFC_8259
     import Model_Context_Protocol
     import Testing
 
@@ -30,6 +31,30 @@
             }
             Self.record("ModelContextProtocol.Tool.Call.Result.value", expected: 3) {
                 Benchmark.consume(called.value)
+            }
+        }
+
+        @Test
+        func `MCP requests and lists are read from and built into values`() throws {
+            typealias MCP = ModelContextProtocol
+            let schema: IETF.RFC.`8259`.Value = .object(IETF.RFC.`8259`.Object())
+            let tool = MCP.Tool(name: "a", inputSchema: schema)
+            let list = MCP.Tool.List.Result(tools: [tool])
+            let params: IETF.RFC.`8259`.Value? = .object(IETF.RFC.`8259`.Object())
+            Self.record("ModelContextProtocol.Tool.value", expected: 1) {
+                Benchmark.consume(tool.value)
+            }
+            Self.record("ModelContextProtocol.Tool.List.Result.init(tools:nextCursor:)", expected: 0) {
+                Benchmark.consume(MCP.Tool.List.Result(tools: [tool]))
+            }
+            Self.record("ModelContextProtocol.Tool.List.Result.value", expected: 3) {
+                Benchmark.consume(list.value)
+            }
+            Self.record("ModelContextProtocol.Tool.Call.init(_:)", expected: 0) {
+                do { Benchmark.consume(try MCP.Tool.Call(params)) } catch {}
+            }
+            Self.record("ModelContextProtocol.Initialize.Parameters.init(_:)", expected: 0) {
+                do { Benchmark.consume(try MCP.Initialize.Parameters(params)) } catch {}
             }
         }
     }

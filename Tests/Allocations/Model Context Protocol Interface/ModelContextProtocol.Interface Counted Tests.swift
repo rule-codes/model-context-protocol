@@ -63,7 +63,7 @@
 
         @Test
         func `a description keeps its fields`() {
-            Self.record("ModelContextProtocol.Server.Tool.Description.init(_:under:prefix:environment:members:_:)", expected: 0) {
+            Self.record("ModelContextProtocol.Server.Tool.Description.init(_:under:name:prefix:environment:members:_:)", expected: 0) {
                 Benchmark.consume(ModelContextProtocol.Server.Tool.Description(Fixture.API.Ping.self, "a"))
             }
         }

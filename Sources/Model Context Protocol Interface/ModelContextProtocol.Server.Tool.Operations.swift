@@ -72,7 +72,7 @@
                 } else {
                     .object([("type", .string("object"))])
                 }
-            let names = (description?.prefix.map { [$0] } ?? []) + path.names + [Head.name]
+            let names = (description?.prefix.map { [$0] } ?? []) + path.names + [description?.name ?? Head.name]
             self.init(
                 definition: ModelContextProtocol.Tool(
                     name: names.joined(separator: "_"),

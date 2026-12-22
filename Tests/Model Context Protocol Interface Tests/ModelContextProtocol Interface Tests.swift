@@ -147,6 +147,18 @@
             }
 
             @Test
+            func `A description's name stands in for the operation's, below the same children, and the tool is called by it`() async throws {
+                let server = `ModelContextProtocol Interface Tests`.server(descriptions: [
+                    ModelContextProtocol.Server.Tool.Description(Depot.API.Ping.self, name: "is_up", "Answers whether the depot is up."),
+                    ModelContextProtocol.Server.Tool.Description(Depot.Parcels.Retrieve.self, name: "look_up", "Reads one parcel by its id."),
+                ])
+                let tools = try await `ModelContextProtocol Interface Tests`.list(server)
+                #expect(tools.map { String($0.name) } == ["is_up", "parcels_create", "parcels_look_up", "parcels_cancel", "parcels_labels"])
+                let retrieved = try await `ModelContextProtocol Interface Tests`.call("parcels_look_up", #"{"id":"p-7"}"#, on: server)
+                #expect(String(retrieved.structuredContent.label) == "books")
+            }
+
+            @Test
             func `A member's description and a choice of values are in the schema`() throws {
                 let shape = JSON.Shape.object([
                     JSON.Shape.Member(key: "size", shape: .choice(["small", "large"]), isRequired: true, description: "How large.")

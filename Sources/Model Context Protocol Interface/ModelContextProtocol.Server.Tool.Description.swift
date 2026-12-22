@@ -8,6 +8,7 @@
             public var operation: ObjectIdentifier
             public var names: [String]?
             public var text: String
+            public var name: String?
             public var prefix: String?
             public var environment: ModelContextProtocol.Server.Tool.Environment?
             public var members: [String: String]
@@ -15,6 +16,7 @@
             public init<Operation: Interface::Interface.Operation.Declared>(
                 _ operation: Operation.Type,
                 under names: [String]? = nil,
+                name: String? = nil,
                 prefix: String? = nil,
                 environment: ModelContextProtocol.Server.Tool.Environment? = nil,
                 members: [String: String] = [:],
@@ -22,6 +24,7 @@
             ) {
                 self.operation = ObjectIdentifier(operation)
                 self.names = names
+                self.name = name
                 self.prefix = prefix
                 self.environment = environment
                 self.text = text

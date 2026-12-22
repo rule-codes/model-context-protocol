@@ -75,7 +75,6 @@ let package = Package(
             dependencies: [
                 .target(name: "Model Context Protocol Server"),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["HTTP"])),
-                .product(name: "JSON RPC", package: "json-rpc", condition: .when(traits: ["HTTP"])),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["HTTP"])),
                 .product(name: "IETF RFC 6750", package: "ietf-rfc-6750", condition: .when(traits: ["HTTP"])),
                 .product(name: "IETF RFC 6454", package: "ietf-rfc-6454", condition: .when(traits: ["HTTP"])),

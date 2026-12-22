@@ -1,7 +1,7 @@
 public import IETF_RFC_8259
 
 extension ModelContextProtocol.Initialize {
-    @frozen public struct Result: Sendable, Hashable {
+    @frozen public struct Result: Hashable {
         public var protocolVersion: ModelContextProtocol.Version
         public var capabilities: ModelContextProtocol.Capabilities
         public var serverInfo: ModelContextProtocol.Implementation

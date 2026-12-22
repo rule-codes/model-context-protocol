@@ -112,3 +112,29 @@ struct `ModelContextProtocol.Server.Input Tests` {
         #expect(Bool(bad.result.isError) == true)
     }
 }
+
+extension `ModelContextProtocol.Server.Input Tests` {
+    @Test(.timeLimit(.minutes(1)))
+    func `a tool of no input lists an object and takes a call, answering an empty object`() async throws {
+        let tool = ModelContextProtocol.Server.Tool(
+            name: "ping",
+            description: "Pings.",
+            input: ModelContextProtocol.Server.Empty.self,
+            environment: .unmodified
+        ) { (_: ModelContextProtocol.Server.Empty) async throws(Never) -> ModelContextProtocol.Server.Empty in
+            ModelContextProtocol.Server.Empty()
+        }
+        let server = ModelContextProtocol.Server(name: "empty-test", version: "1.0.0", instructions: "", tools: [tool])
+
+        let listRaw = try #require(await server.respond(to: #"{"jsonrpc":"2.0","id":1,"method":"tools/list"}"#))
+        #expect(String(try JSON.parse(listRaw).result.tools[0].inputSchema.type) == "object")
+
+        let calledRaw = try #require(
+            await server.respond(to: #"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"ping","arguments":{}}}"#)
+        )
+        let called = try JSON.parse(calledRaw)
+        #expect(Bool(called.result.isError) == false)
+        #expect(calledRaw.contains(#""structuredContent":{}"#))
+        #expect(ModelContextProtocol.Server.Empty.coder.shape == .object([]))
+    }
+}

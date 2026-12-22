@@ -1,7 +1,7 @@
 public import IETF_RFC_8259
 
 extension ModelContextProtocol.Tool {
-    @frozen public struct Annotations: Sendable, Hashable {
+    @frozen public struct Annotations: Hashable {
         public var title: String?
         public var readOnlyHint: Bool?
         public var destructiveHint: Bool?

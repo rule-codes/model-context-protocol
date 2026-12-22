@@ -1,7 +1,7 @@
 public import IETF_RFC_8259
 
 extension ModelContextProtocol.Tool.Call {
-    @frozen public struct Result: Sendable, Hashable {
+    @frozen public struct Result: Hashable {
         public var content: [ModelContextProtocol.Content]
         public var structuredContent: IETF.RFC.`8259`.Value?
         public var isError: Bool

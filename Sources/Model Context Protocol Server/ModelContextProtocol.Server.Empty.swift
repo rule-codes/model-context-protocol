@@ -1,7 +1,7 @@
 import JSON
 
 extension ModelContextProtocol.Server {
-    @frozen public struct Empty: Equatable, Hashable, Sendable {
+    @frozen public struct Empty: Equatable, Hashable {
         public init() {}
     }
 }

@@ -1,7 +1,7 @@
 public import IETF_RFC_8259
 
 extension ModelContextProtocol.Tool.List {
-    @frozen public struct Result: Sendable, Hashable {
+    @frozen public struct Result: Hashable {
         public var tools: [ModelContextProtocol.Tool]
         public var nextCursor: String?
 

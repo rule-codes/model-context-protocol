@@ -1,5 +1,5 @@
 extension ModelContextProtocol {
-    @frozen public struct Method: RawRepresentable, Sendable, Hashable {
+    @frozen public struct Method: RawRepresentable, Hashable {
         public var rawValue: String
 
         public init(rawValue: String) {

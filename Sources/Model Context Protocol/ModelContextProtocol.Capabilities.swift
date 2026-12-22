@@ -1,7 +1,7 @@
 public import IETF_RFC_8259
 
 extension ModelContextProtocol {
-    @frozen public struct Capabilities: Sendable, Hashable {
+    @frozen public struct Capabilities: Hashable {
         public var tools: ModelContextProtocol.Capabilities.Tools?
 
         public init(tools: ModelContextProtocol.Capabilities.Tools? = nil) {

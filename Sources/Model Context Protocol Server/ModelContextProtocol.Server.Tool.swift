@@ -3,7 +3,7 @@ public import JSON
 public import Model_Context_Protocol
 
 extension ModelContextProtocol.Server {
-    @frozen public struct Tool: Sendable {
+    @frozen public struct Tool {
         public var definition: ModelContextProtocol.Tool
         public var call: @Sendable (JSON) async -> ModelContextProtocol.Tool.Call.Result
 

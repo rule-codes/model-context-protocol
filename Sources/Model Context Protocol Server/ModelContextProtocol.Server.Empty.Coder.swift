@@ -2,7 +2,7 @@ public import JSON
 
 extension ModelContextProtocol.Server.Empty {
     @frozen
-    public struct Coder: Sendable {
+    public struct Coder {
         @inlinable
         public init() {}
     }
@@ -23,3 +23,6 @@ extension ModelContextProtocol.Server.Empty.Coder: JSON.Coding {
         buffer.append(contentsOf: "{}".utf8)
     }
 }
+
+extension ModelContextProtocol.Server.Empty.Coder: Swift.Equatable {}
+extension ModelContextProtocol.Server.Empty.Coder: Swift.Hashable {}

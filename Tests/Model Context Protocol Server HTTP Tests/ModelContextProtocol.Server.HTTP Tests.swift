@@ -170,6 +170,19 @@
             #expect(Self.field(.allow, response) == ["POST"])
         }
 
+        @Test(.timeLimit(.minutes(1)))
+        func `a POST with no content is refused`() async {
+            let response = await ModelContextProtocol.Server.HTTP(server: Self.server).respond(
+                to: IETF.RFC.`9110`.Message.Request<[Byte]>(
+                    method: .post,
+                    target: .origin(path: ["mcp"], query: nil),
+                    headers: IETF.RFC.`9110`.Message.Headers([]),
+                    content: nil
+                )
+            )
+            #expect(response.status == .badRequest)
+        }
+
         @Test
         func `a transport without gates admits every request`() async {
             let response = await ModelContextProtocol.Server.HTTP(server: Self.server).respond(

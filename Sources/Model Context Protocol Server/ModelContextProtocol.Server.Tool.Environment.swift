@@ -1,7 +1,7 @@
 public import Model_Context_Protocol
 
 extension ModelContextProtocol.Server.Tool {
-    @frozen public enum Environment: Sendable, Hashable {
+    @frozen public enum Environment: Hashable {
         case unmodified
         case modified
     }

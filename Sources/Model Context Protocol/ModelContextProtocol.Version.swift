@@ -1,7 +1,7 @@
 public import IETF_RFC_8259
 
 extension ModelContextProtocol {
-    @frozen public struct Version: RawRepresentable, Sendable, Hashable {
+    @frozen public struct Version: RawRepresentable, Hashable {
         public var rawValue: String
 
         public init(rawValue: String) {

@@ -2,7 +2,7 @@ public import IETF_RFC_8259
 public import JSON_RPC
 
 extension ModelContextProtocol.Initialize {
-    @frozen public struct Parameters: Sendable, Hashable {
+    @frozen public struct Parameters: Hashable {
         public var protocolVersion: ModelContextProtocol.Version
         public var clientInfo: ModelContextProtocol.Implementation?
 

@@ -2,7 +2,7 @@ public import IETF_RFC_8259
 public import JSON_RPC
 
 extension ModelContextProtocol.Tool {
-    @frozen public struct Call: Sendable, Hashable {
+    @frozen public struct Call: Hashable {
         public var name: String
         public var arguments: IETF.RFC.`8259`.Object
 

@@ -112,8 +112,8 @@ let package = Package(
                 .target(name: "Model Context Protocol Server"),
                 .target(name: "Model Context Protocol Interface"),
                 .product(name: "JSON", package: "json"),
-                .product(name: "JSON Macros", package: "json"),
-                .product(name: "Interface", package: "interface"),
+                .product(name: "JSON Macros", package: "json", condition: .when(traits: ["Interface"])),
+                .product(name: "Interface", package: "interface", condition: .when(traits: ["Interface"])),
             ]
         ),
         .testTarget(
@@ -121,12 +121,12 @@ let package = Package(
             dependencies: [
                 .target(name: "Model Context Protocol Server"),
                 .target(name: "Model Context Protocol Server HTTP"),
-                .product(name: "Byte", package: "byte"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["HTTP"])),
                 .product(name: "JSON", package: "json"),
-                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
-                .product(name: "IETF RFC 6454", package: "ietf-rfc-6454"),
-                .product(name: "IETF RFC 6750", package: "ietf-rfc-6750"),
-                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["HTTP"])),
+                .product(name: "IETF RFC 6454", package: "ietf-rfc-6454", condition: .when(traits: ["HTTP"])),
+                .product(name: "IETF RFC 6750", package: "ietf-rfc-6750", condition: .when(traits: ["HTTP"])),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["HTTP"])),
             ]
         ),
     ],

@@ -4,7 +4,7 @@
 
     extension ModelContextProtocol.Server.Tool {
         // UNFROZEN: the description of a tool will gain fields (title, further annotations).
-        public struct Description: Sendable {
+        public struct Description: Swift.Hashable, Sendable {
             public var operation: ObjectIdentifier
             public var names: [String]?
             public var text: String

@@ -6,7 +6,7 @@
     public import IETF_RFC_9110
 
     extension ModelContextProtocol.Server {
-        @frozen public struct Gate: Sendable {
+        @frozen public struct Gate {
             public var refuse: @Sendable (IETF.RFC.`9110`.Message.Request<[Byte]>) async -> IETF.RFC.`9110`.Message.Response<[Byte]>?
 
             public init(

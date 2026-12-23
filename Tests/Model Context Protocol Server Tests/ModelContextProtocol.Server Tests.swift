@@ -50,10 +50,10 @@ struct `ModelContextProtocol.Server Tests` {
     @Test
     func `an unknown version gets the newest one`() async throws {
         let response = try await Self.respond(
-            #"{"jsonrpc":"2.0","id":"x","method":"initialize","params":{"protocolVersion":"1999-01-01"}}"#
+            #"{"jsonrpc":"2.0","id":"x","method":"initialize","params":{"protocolVersion":"1999-01-01","capabilities":{},"clientInfo":{"name":"c","version":"1"}}}"#
         )
         #expect(String(response.id) == "x")
-        #expect(String(response.result.protocolVersion) == ModelContextProtocol.Version.all[0].rawValue)
+        #expect(String(response.result.protocolVersion) == ModelContextProtocol.Version.`2025-11-25`.rawValue)
     }
 
     @Test
@@ -87,7 +87,7 @@ struct `ModelContextProtocol.Server Tests` {
         let compact = ModelContextProtocol.Tool.Call.Result(value: value)
         #expect(pretty.structuredContent == compact.structuredContent)
         #expect(pretty.content != compact.content)
-        #expect(pretty.content == [.text(value.serialize(layout: true ? .indented : .compacted))])
+        #expect(pretty.content == [.text(ModelContextProtocol.Content.Text(value.serialize(layout: true ? .indented : .compacted)))])
     }
 
     @Test
@@ -146,7 +146,7 @@ struct `ModelContextProtocol.Server Tests` {
         )
         let line = try #require(
             await server.respond(
-                to: #"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"1999-01-01"}}"#
+                to: #"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"1999-01-01","capabilities":{},"clientInfo":{"name":"c","version":"1"}}}"#
             )
         )
         let response = try JSON.parse(line)
@@ -162,7 +162,7 @@ struct `ModelContextProtocol.Server Tests` {
         )
         let line = try #require(
             await server.respond(
-                to: #"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}"#
+                to: #"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"c","version":"1"}}}"#
             )
         )
         let response = try JSON.parse(line)

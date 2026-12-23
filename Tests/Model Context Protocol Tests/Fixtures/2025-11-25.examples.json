@@ -1,0 +1,1301 @@
+[
+ {
+  "file": "basic/lifecycle.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "initialize",
+   "params": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+     "roots": {
+      "listChanged": true
+     },
+     "sampling": {},
+     "elicitation": {
+      "form": {},
+      "url": {}
+     },
+     "tasks": {
+      "requests": {
+       "elicitation": {
+        "create": {}
+       },
+       "sampling": {
+        "createMessage": {}
+       }
+      }
+     }
+    },
+    "clientInfo": {
+     "name": "ExampleClient",
+     "title": "Example Client Display Name",
+     "version": "1.0.0",
+     "description": "An example MCP client application",
+     "icons": [
+      {
+       "src": "https://example.com/icon.png",
+       "mimeType": "image/png",
+       "sizes": [
+        "48x48"
+       ]
+      }
+     ],
+     "websiteUrl": "https://example.com"
+    }
+   }
+  }
+ },
+ {
+  "file": "basic/lifecycle.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "result": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+     "logging": {},
+     "prompts": {
+      "listChanged": true
+     },
+     "resources": {
+      "subscribe": true,
+      "listChanged": true
+     },
+     "tools": {
+      "listChanged": true
+     },
+     "tasks": {
+      "list": {},
+      "cancel": {},
+      "requests": {
+       "tools": {
+        "call": {}
+       }
+      }
+     }
+    },
+    "serverInfo": {
+     "name": "ExampleServer",
+     "title": "Example Server Display Name",
+     "version": "1.0.0",
+     "description": "An example MCP server providing tools and resources",
+     "icons": [
+      {
+       "src": "https://example.com/server-icon.svg",
+       "mimeType": "image/svg+xml",
+       "sizes": [
+        "any"
+       ]
+      }
+     ],
+     "websiteUrl": "https://example.com/server"
+    },
+    "instructions": "Optional instructions for the client"
+   }
+  },
+  "method": "initialize"
+ },
+ {
+  "file": "basic/lifecycle.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/initialized"
+  }
+ },
+ {
+  "file": "basic/lifecycle.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "error": {
+    "code": -32602,
+    "message": "Unsupported protocol version",
+    "data": {
+     "supported": [
+      "2024-11-05"
+     ],
+     "requested": "1.0.0"
+    }
+   }
+  }
+ },
+ {
+  "file": "basic/utilities/cancellation.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/cancelled",
+   "params": {
+    "requestId": "123",
+    "reason": "User requested cancellation"
+   }
+  }
+ },
+ {
+  "file": "basic/utilities/ping.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "123",
+   "method": "ping"
+  }
+ },
+ {
+  "file": "basic/utilities/ping.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "123",
+   "result": {}
+  },
+  "method": "ping"
+ },
+ {
+  "file": "basic/utilities/progress.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/progress",
+   "params": {
+    "progressToken": "abc123",
+    "progress": 50,
+    "total": 100,
+    "message": "Reticulating splines..."
+   }
+  }
+ },
+ {
+  "file": "basic/utilities/tasks.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "tools/call",
+   "params": {
+    "name": "get_weather",
+    "arguments": {
+     "city": "New York"
+    },
+    "task": {
+     "ttl": 60000
+    }
+   }
+  }
+ },
+ {
+  "file": "basic/utilities/tasks.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "result": {
+    "task": {
+     "taskId": "786512e2-9e0d-44bd-8f29-789f320fe840",
+     "status": "working",
+     "statusMessage": "The operation is now in progress.",
+     "createdAt": "2025-11-25T10:30:00Z",
+     "lastUpdatedAt": "2025-11-25T10:40:00Z",
+     "ttl": 60000,
+     "pollInterval": 5000
+    }
+   }
+  },
+  "method": "tools/call"
+ },
+ {
+  "file": "basic/utilities/tasks.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 3,
+   "method": "tasks/get",
+   "params": {
+    "taskId": "786512e2-9e0d-44bd-8f29-789f320fe840"
+   }
+  }
+ },
+ {
+  "file": "basic/utilities/tasks.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 3,
+   "result": {
+    "taskId": "786512e2-9e0d-44bd-8f29-789f320fe840",
+    "status": "working",
+    "statusMessage": "The operation is now in progress.",
+    "createdAt": "2025-11-25T10:30:00Z",
+    "lastUpdatedAt": "2025-11-25T10:40:00Z",
+    "ttl": 30000,
+    "pollInterval": 5000
+   }
+  },
+  "method": "tasks/get"
+ },
+ {
+  "file": "basic/utilities/tasks.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 4,
+   "method": "tasks/result",
+   "params": {
+    "taskId": "786512e2-9e0d-44bd-8f29-789f320fe840"
+   }
+  }
+ },
+ {
+  "file": "basic/utilities/tasks.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 4,
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Current weather in New York:\nTemperature: 72°F\nConditions: Partly cloudy"
+     }
+    ],
+    "isError": false,
+    "_meta": {
+     "io.modelcontextprotocol/related-task": {
+      "taskId": "786512e2-9e0d-44bd-8f29-789f320fe840"
+     }
+    }
+   }
+  },
+  "method": "tasks/result"
+ },
+ {
+  "file": "basic/utilities/tasks.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/tasks/status",
+   "params": {
+    "taskId": "786512e2-9e0d-44bd-8f29-789f320fe840",
+    "status": "completed",
+    "createdAt": "2025-11-25T10:30:00Z",
+    "lastUpdatedAt": "2025-11-25T10:50:00Z",
+    "ttl": 60000,
+    "pollInterval": 5000
+   }
+  }
+ },
+ {
+  "file": "basic/utilities/tasks.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 5,
+   "method": "tasks/list",
+   "params": {
+    "cursor": "optional-cursor-value"
+   }
+  }
+ },
+ {
+  "file": "basic/utilities/tasks.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 5,
+   "result": {
+    "tasks": [
+     {
+      "taskId": "786512e2-9e0d-44bd-8f29-789f320fe840",
+      "status": "working",
+      "createdAt": "2025-11-25T10:30:00Z",
+      "lastUpdatedAt": "2025-11-25T10:40:00Z",
+      "ttl": 30000,
+      "pollInterval": 5000
+     },
+     {
+      "taskId": "abc123-def456-ghi789",
+      "status": "completed",
+      "createdAt": "2025-11-25T09:15:00Z",
+      "lastUpdatedAt": "2025-11-25T10:40:00Z",
+      "ttl": 60000
+     }
+    ],
+    "nextCursor": "next-page-cursor"
+   }
+  },
+  "method": "tasks/list"
+ },
+ {
+  "file": "basic/utilities/tasks.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 6,
+   "method": "tasks/cancel",
+   "params": {
+    "taskId": "786512e2-9e0d-44bd-8f29-789f320fe840"
+   }
+  }
+ },
+ {
+  "file": "basic/utilities/tasks.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 6,
+   "result": {
+    "taskId": "786512e2-9e0d-44bd-8f29-789f320fe840",
+    "status": "cancelled",
+    "statusMessage": "The task was cancelled by request.",
+    "createdAt": "2025-11-25T10:30:00Z",
+    "lastUpdatedAt": "2025-11-25T10:40:00Z",
+    "ttl": 30000,
+    "pollInterval": 5000
+   }
+  },
+  "method": "tasks/cancel"
+ },
+ {
+  "file": "basic/utilities/tasks.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "error": {
+    "code": -32600,
+    "message": "Task augmentation required for tools/call requests"
+   }
+  }
+ },
+ {
+  "file": "basic/utilities/tasks.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 70,
+   "error": {
+    "code": -32602,
+    "message": "Failed to retrieve task: Task not found"
+   }
+  }
+ },
+ {
+  "file": "basic/utilities/tasks.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 71,
+   "error": {
+    "code": -32602,
+    "message": "Failed to retrieve task: Task has expired"
+   }
+  }
+ },
+ {
+  "file": "basic/utilities/tasks.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 74,
+   "error": {
+    "code": -32602,
+    "message": "Cannot cancel task: already in terminal status 'completed'"
+   }
+  }
+ },
+ {
+  "file": "basic/utilities/tasks.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 4,
+   "result": {
+    "taskId": "786512e2-9e0d-44bd-8f29-789f820fe840",
+    "status": "failed",
+    "createdAt": "2025-11-25T10:30:00Z",
+    "lastUpdatedAt": "2025-11-25T10:40:00Z",
+    "ttl": 30000,
+    "statusMessage": "Tool execution failed: API rate limit exceeded"
+   }
+  },
+  "method": "tasks/cancel"
+ },
+ {
+  "file": "client/elicitation.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "elicitation/create",
+   "params": {
+    "mode": "form",
+    "message": "Please provide your GitHub username",
+    "requestedSchema": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "name"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "file": "client/elicitation.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "result": {
+    "action": "accept",
+    "content": {
+     "name": "octocat"
+    }
+   }
+  },
+  "method": "elicitation/create"
+ },
+ {
+  "file": "client/elicitation.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 2,
+   "method": "elicitation/create",
+   "params": {
+    "mode": "form",
+    "message": "Please provide your contact information",
+    "requestedSchema": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "description": "Your full name"
+      },
+      "email": {
+       "type": "string",
+       "format": "email",
+       "description": "Your email address"
+      },
+      "age": {
+       "type": "number",
+       "minimum": 18,
+       "description": "Your age"
+      }
+     },
+     "required": [
+      "name",
+      "email"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "file": "client/elicitation.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 2,
+   "result": {
+    "action": "accept",
+    "content": {
+     "name": "Monalisa Octocat",
+     "email": "octocat@github.com",
+     "age": 30
+    }
+   }
+  },
+  "method": "elicitation/create"
+ },
+ {
+  "file": "client/elicitation.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 3,
+   "method": "elicitation/create",
+   "params": {
+    "mode": "url",
+    "elicitationId": "550e8400-e29b-41d4-a716-446655440000",
+    "url": "https://mcp.example.com/ui/set_api_key",
+    "message": "Please provide your API key to continue."
+   }
+  }
+ },
+ {
+  "file": "client/elicitation.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 3,
+   "result": {
+    "action": "accept"
+   }
+  },
+  "method": "elicitation/create"
+ },
+ {
+  "file": "client/elicitation.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/elicitation/complete",
+   "params": {
+    "elicitationId": "550e8400-e29b-41d4-a716-446655440000"
+   }
+  }
+ },
+ {
+  "file": "client/roots.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "roots/list"
+  }
+ },
+ {
+  "file": "client/roots.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "result": {
+    "roots": [
+     {
+      "uri": "file:///home/user/projects/myproject",
+      "name": "My Project"
+     }
+    ]
+   }
+  },
+  "method": "roots/list"
+ },
+ {
+  "file": "client/roots.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/roots/list_changed"
+  }
+ },
+ {
+  "file": "client/roots.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "error": {
+    "code": -32601,
+    "message": "Roots not supported",
+    "data": {
+     "reason": "Client does not have roots capability"
+    }
+   }
+  }
+ },
+ {
+  "file": "client/sampling.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "sampling/createMessage",
+   "params": {
+    "messages": [
+     {
+      "role": "user",
+      "content": {
+       "type": "text",
+       "text": "What is the capital of France?"
+      }
+     }
+    ],
+    "modelPreferences": {
+     "hints": [
+      {
+       "name": "claude-3-sonnet"
+      }
+     ],
+     "intelligencePriority": 0.8,
+     "speedPriority": 0.5
+    },
+    "systemPrompt": "You are a helpful assistant.",
+    "maxTokens": 100
+   }
+  }
+ },
+ {
+  "file": "client/sampling.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "result": {
+    "role": "assistant",
+    "content": {
+     "type": "text",
+     "text": "The capital of France is Paris."
+    },
+    "model": "claude-3-sonnet-20240307",
+    "stopReason": "endTurn"
+   }
+  },
+  "method": "sampling/createMessage"
+ },
+ {
+  "file": "client/sampling.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "sampling/createMessage",
+   "params": {
+    "messages": [
+     {
+      "role": "user",
+      "content": {
+       "type": "text",
+       "text": "What's the weather like in Paris and London?"
+      }
+     }
+    ],
+    "tools": [
+     {
+      "name": "get_weather",
+      "description": "Get current weather for a city",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "city": {
+         "type": "string",
+         "description": "City name"
+        }
+       },
+       "required": [
+        "city"
+       ]
+      }
+     }
+    ],
+    "toolChoice": {
+     "mode": "auto"
+    },
+    "maxTokens": 1000
+   }
+  }
+ },
+ {
+  "file": "client/sampling.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "result": {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "call_abc123",
+      "name": "get_weather",
+      "input": {
+       "city": "Paris"
+      }
+     },
+     {
+      "type": "tool_use",
+      "id": "call_def456",
+      "name": "get_weather",
+      "input": {
+       "city": "London"
+      }
+     }
+    ],
+    "model": "claude-3-sonnet-20240307",
+    "stopReason": "toolUse"
+   }
+  },
+  "method": "sampling/createMessage"
+ },
+ {
+  "file": "client/sampling.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 2,
+   "method": "sampling/createMessage",
+   "params": {
+    "messages": [
+     {
+      "role": "user",
+      "content": {
+       "type": "text",
+       "text": "What's the weather like in Paris and London?"
+      }
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "tool_use",
+        "id": "call_abc123",
+        "name": "get_weather",
+        "input": {
+         "city": "Paris"
+        }
+       },
+       {
+        "type": "tool_use",
+        "id": "call_def456",
+        "name": "get_weather",
+        "input": {
+         "city": "London"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "type": "tool_result",
+        "toolUseId": "call_abc123",
+        "content": [
+         {
+          "type": "text",
+          "text": "Weather in Paris: 18°C, partly cloudy"
+         }
+        ]
+       },
+       {
+        "type": "tool_result",
+        "toolUseId": "call_def456",
+        "content": [
+         {
+          "type": "text",
+          "text": "Weather in London: 15°C, rainy"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "tools": [
+     {
+      "name": "get_weather",
+      "description": "Get current weather for a city",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "city": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "city"
+       ]
+      }
+     }
+    ],
+    "maxTokens": 1000
+   }
+  }
+ },
+ {
+  "file": "client/sampling.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 2,
+   "result": {
+    "role": "assistant",
+    "content": {
+     "type": "text",
+     "text": "Based on the current weather data:\n\n- **Paris**: 18°C and partly cloudy - quite pleasant!\n- **London**: 15°C and rainy - you'll want an umbrella.\n\nParis has slightly warmer and drier conditions today."
+    },
+    "model": "claude-3-sonnet-20240307",
+    "stopReason": "endTurn"
+   }
+  },
+  "method": "sampling/createMessage"
+ },
+ {
+  "file": "client/sampling.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 3,
+   "error": {
+    "code": -1,
+    "message": "User rejected sampling request"
+   }
+  }
+ },
+ {
+  "file": "client/sampling.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 4,
+   "error": {
+    "code": -32602,
+    "message": "Tool result missing in request"
+   }
+  }
+ },
+ {
+  "file": "server/prompts.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "prompts/list",
+   "params": {
+    "cursor": "optional-cursor-value"
+   }
+  }
+ },
+ {
+  "file": "server/prompts.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "result": {
+    "prompts": [
+     {
+      "name": "code_review",
+      "title": "Request Code Review",
+      "description": "Asks the LLM to analyze code quality and suggest improvements",
+      "arguments": [
+       {
+        "name": "code",
+        "description": "The code to review",
+        "required": true
+       }
+      ],
+      "icons": [
+       {
+        "src": "https://example.com/review-icon.svg",
+        "mimeType": "image/svg+xml",
+        "sizes": [
+         "any"
+        ]
+       }
+      ]
+     }
+    ],
+    "nextCursor": "next-page-cursor"
+   }
+  },
+  "method": "prompts/list"
+ },
+ {
+  "file": "server/prompts.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 2,
+   "method": "prompts/get",
+   "params": {
+    "name": "code_review",
+    "arguments": {
+     "code": "def hello():\n    print('world')"
+    }
+   }
+  }
+ },
+ {
+  "file": "server/prompts.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 2,
+   "result": {
+    "description": "Code review prompt",
+    "messages": [
+     {
+      "role": "user",
+      "content": {
+       "type": "text",
+       "text": "Please review this Python code:\ndef hello():\n    print('world')"
+      }
+     }
+    ]
+   }
+  },
+  "method": "prompts/get"
+ },
+ {
+  "file": "server/prompts.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/prompts/list_changed"
+  }
+ },
+ {
+  "file": "server/resources.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "resources/list",
+   "params": {
+    "cursor": "optional-cursor-value"
+   }
+  }
+ },
+ {
+  "file": "server/resources.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "result": {
+    "resources": [
+     {
+      "uri": "file:///project/src/main.rs",
+      "name": "main.rs",
+      "title": "Rust Software Application Main File",
+      "description": "Primary application entry point",
+      "mimeType": "text/x-rust",
+      "icons": [
+       {
+        "src": "https://example.com/rust-file-icon.png",
+        "mimeType": "image/png",
+        "sizes": [
+         "48x48"
+        ]
+       }
+      ]
+     }
+    ],
+    "nextCursor": "next-page-cursor"
+   }
+  },
+  "method": "resources/list"
+ },
+ {
+  "file": "server/resources.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 2,
+   "method": "resources/read",
+   "params": {
+    "uri": "file:///project/src/main.rs"
+   }
+  }
+ },
+ {
+  "file": "server/resources.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 2,
+   "result": {
+    "contents": [
+     {
+      "uri": "file:///project/src/main.rs",
+      "mimeType": "text/x-rust",
+      "text": "fn main() {\n    println!(\"Hello world!\");\n}"
+     }
+    ]
+   }
+  },
+  "method": "resources/read"
+ },
+ {
+  "file": "server/resources.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 3,
+   "method": "resources/templates/list"
+  }
+ },
+ {
+  "file": "server/resources.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 3,
+   "result": {
+    "resourceTemplates": [
+     {
+      "uriTemplate": "file:///{path}",
+      "name": "Project Files",
+      "title": "📁 Project Files",
+      "description": "Access files in the project directory",
+      "mimeType": "application/octet-stream",
+      "icons": [
+       {
+        "src": "https://example.com/folder-icon.png",
+        "mimeType": "image/png",
+        "sizes": [
+         "48x48"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "method": "resources/templates/list"
+ },
+ {
+  "file": "server/resources.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/resources/list_changed"
+  }
+ },
+ {
+  "file": "server/resources.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 4,
+   "method": "resources/subscribe",
+   "params": {
+    "uri": "file:///project/src/main.rs"
+   }
+  }
+ },
+ {
+  "file": "server/resources.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/resources/updated",
+   "params": {
+    "uri": "file:///project/src/main.rs"
+   }
+  }
+ },
+ {
+  "file": "server/resources.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 5,
+   "error": {
+    "code": -32002,
+    "message": "Resource not found",
+    "data": {
+     "uri": "file:///nonexistent.txt"
+    }
+   }
+  }
+ },
+ {
+  "file": "server/tools.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "tools/list",
+   "params": {
+    "cursor": "optional-cursor-value"
+   }
+  }
+ },
+ {
+  "file": "server/tools.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "result": {
+    "tools": [
+     {
+      "name": "get_weather",
+      "title": "Weather Information Provider",
+      "description": "Get current weather information for a location",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "location": {
+         "type": "string",
+         "description": "City name or zip code"
+        }
+       },
+       "required": [
+        "location"
+       ]
+      },
+      "icons": [
+       {
+        "src": "https://example.com/weather-icon.png",
+        "mimeType": "image/png",
+        "sizes": [
+         "48x48"
+        ]
+       }
+      ],
+      "execution": {
+       "taskSupport": "optional"
+      }
+     }
+    ],
+    "nextCursor": "next-page-cursor"
+   }
+  },
+  "method": "tools/list"
+ },
+ {
+  "file": "server/tools.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 2,
+   "method": "tools/call",
+   "params": {
+    "name": "get_weather",
+    "arguments": {
+     "location": "New York"
+    }
+   }
+  }
+ },
+ {
+  "file": "server/tools.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 2,
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Current weather in New York:\nTemperature: 72°F\nConditions: Partly cloudy"
+     }
+    ],
+    "isError": false
+   }
+  },
+  "method": "tools/call"
+ },
+ {
+  "file": "server/tools.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/tools/list_changed"
+  }
+ },
+ {
+  "file": "server/tools.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 5,
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\"temperature\": 22.5, \"conditions\": \"Partly cloudy\", \"humidity\": 65}"
+     }
+    ],
+    "structuredContent": {
+     "temperature": 22.5,
+     "conditions": "Partly cloudy",
+     "humidity": 65
+    }
+   }
+  },
+  "method": "tools/call"
+ },
+ {
+  "file": "server/tools.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 3,
+   "error": {
+    "code": -32602,
+    "message": "Unknown tool: invalid_tool_name"
+   }
+  }
+ },
+ {
+  "file": "server/tools.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 4,
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Invalid departure date: must be in the future. Current date is 08/08/2025."
+     }
+    ],
+    "isError": true
+   }
+  },
+  "method": "tools/call"
+ },
+ {
+  "file": "server/utilities/completion.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "completion/complete",
+   "params": {
+    "ref": {
+     "type": "ref/prompt",
+     "name": "code_review"
+    },
+    "argument": {
+     "name": "language",
+     "value": "py"
+    }
+   }
+  }
+ },
+ {
+  "file": "server/utilities/completion.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "result": {
+    "completion": {
+     "values": [
+      "python",
+      "pytorch",
+      "pyside"
+     ],
+     "total": 10,
+     "hasMore": true
+    }
+   }
+  },
+  "method": "completion/complete"
+ },
+ {
+  "file": "server/utilities/completion.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "completion/complete",
+   "params": {
+    "ref": {
+     "type": "ref/prompt",
+     "name": "code_review"
+    },
+    "argument": {
+     "name": "framework",
+     "value": "fla"
+    },
+    "context": {
+     "arguments": {
+      "language": "python"
+     }
+    }
+   }
+  }
+ },
+ {
+  "file": "server/utilities/completion.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "result": {
+    "completion": {
+     "values": [
+      "flask"
+     ],
+     "total": 1,
+     "hasMore": false
+    }
+   }
+  },
+  "method": "completion/complete"
+ },
+ {
+  "file": "server/utilities/logging.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "logging/setLevel",
+   "params": {
+    "level": "info"
+   }
+  }
+ },
+ {
+  "file": "server/utilities/logging.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/message",
+   "params": {
+    "level": "error",
+    "logger": "database",
+    "data": {
+     "error": "Connection failed",
+     "details": {
+      "host": "localhost",
+      "port": 5432
+     }
+    }
+   }
+  }
+ },
+ {
+  "file": "server/utilities/pagination.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "124",
+   "method": "resources/list",
+   "params": {
+    "cursor": "eyJwYWdlIjogMn0="
+   }
+  }
+ }
+]

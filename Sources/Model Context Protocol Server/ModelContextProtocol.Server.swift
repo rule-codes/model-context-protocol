@@ -15,7 +15,7 @@ extension ModelContextProtocol {
             info: ModelContextProtocol.Implementation,
             instructions: String? = nil,
             tools: [ModelContextProtocol.Server.Tool],
-            versions: [ModelContextProtocol.Version] = ModelContextProtocol.Version.all
+            versions: [ModelContextProtocol.Version] = ModelContextProtocol.Version.all.filter(\.initializes)
         ) {
             self.info = info
             self.instructions = instructions
@@ -83,31 +83,37 @@ extension ModelContextProtocol.Server {
     }
 
     func answer(_ request: JSON_RPC::JSONRPC.Request) async throws(JSON_RPC::JSONRPC.Error) -> IETF.RFC.`8259`.Value {
+        let version = ModelContextProtocol.Version.`2025-11-25`
+        let parameters = request.params?.value ?? .object(IETF.RFC.`8259`.Object())
         switch ModelContextProtocol.Method(rawValue: request.method) {
         case .initialize:
-            let requested = try ModelContextProtocol.Initialize.Parameters(request.params?.value).protocolVersion
+            let requested = try ModelContextProtocol.Initialize(parameters, in: version).protocolVersion
             guard let newest = versions.max() else {
                 throw JSON_RPC::JSONRPC.Error(code: .internalError, message: "Server supports no protocol version")
             }
-            return ModelContextProtocol.Initialize.Result(
-                protocolVersion: versions.contains(requested) ? requested : newest,
-                capabilities: ModelContextProtocol.Capabilities(tools: ModelContextProtocol.Capabilities.Tools()),
+            let agreed = versions.contains(requested) ? requested : newest
+            return try ModelContextProtocol.Initialize.Result(
+                protocolVersion: agreed,
+                capabilities: ModelContextProtocol.Capabilities.Server(
+                    tools: ModelContextProtocol.Capabilities.Tools(listChanged: false)
+                ),
                 serverInfo: info,
                 instructions: instructions
-            ).value
+            ).value(in: agreed)
 
         case .ping:
             return .object(IETF.RFC.`8259`.Object())
 
         case .toolsList:
-            return ModelContextProtocol.Tool.List.Result(tools: tools.map(\.definition)).value
+            return try ModelContextProtocol.Tool.List.Result(tools: tools.map(\.definition)).value(in: version)
 
         case .toolsCall:
-            let call = try ModelContextProtocol.Tool.Call(request.params?.value)
+            let call = try ModelContextProtocol.Tool.Call(parameters, in: version)
             guard let tool = tools.first(where: { $0.definition.name == call.name }) else {
                 throw JSON_RPC::JSONRPC.Error(code: .invalidParams, message: "Unknown tool: \(call.name)")
             }
-            return await tool.call(JSON(.object(call.arguments))).value
+            let arguments = call.arguments ?? IETF.RFC.`8259`.Object()
+            return try await tool.call(JSON(.object(arguments))).value(in: version)
 
         default:
             throw JSON_RPC::JSONRPC.Error(code: .methodNotFound, message: "Method not found")

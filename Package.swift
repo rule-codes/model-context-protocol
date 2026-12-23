@@ -95,9 +95,11 @@ let package = Package(
             name: "Model Context Protocol Tests",
             dependencies: [
                 .target(name: "Model Context Protocol"),
+                .product(name: "JSON", package: "json"),
                 .product(name: "JSON RPC", package: "json-rpc"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
-            ]
+            ],
+            exclude: ["Fixtures"]
         ),
         .testTarget(
             name: "Model Context Protocol Server Tests",

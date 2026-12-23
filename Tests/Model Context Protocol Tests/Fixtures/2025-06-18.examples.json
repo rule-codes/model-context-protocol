@@ -1,0 +1,785 @@
+[
+ {
+  "file": "basic/lifecycle.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "initialize",
+   "params": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {
+     "roots": {
+      "listChanged": true
+     },
+     "sampling": {},
+     "elicitation": {}
+    },
+    "clientInfo": {
+     "name": "ExampleClient",
+     "title": "Example Client Display Name",
+     "version": "1.0.0"
+    }
+   }
+  }
+ },
+ {
+  "file": "basic/lifecycle.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "result": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {
+     "logging": {},
+     "prompts": {
+      "listChanged": true
+     },
+     "resources": {
+      "subscribe": true,
+      "listChanged": true
+     },
+     "tools": {
+      "listChanged": true
+     }
+    },
+    "serverInfo": {
+     "name": "ExampleServer",
+     "title": "Example Server Display Name",
+     "version": "1.0.0"
+    },
+    "instructions": "Optional instructions for the client"
+   }
+  },
+  "method": "initialize"
+ },
+ {
+  "file": "basic/lifecycle.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/initialized"
+  }
+ },
+ {
+  "file": "basic/lifecycle.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "error": {
+    "code": -32602,
+    "message": "Unsupported protocol version",
+    "data": {
+     "supported": [
+      "2024-11-05"
+     ],
+     "requested": "1.0.0"
+    }
+   }
+  }
+ },
+ {
+  "file": "basic/utilities/cancellation.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/cancelled",
+   "params": {
+    "requestId": "123",
+    "reason": "User requested cancellation"
+   }
+  }
+ },
+ {
+  "file": "basic/utilities/ping.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "123",
+   "method": "ping"
+  }
+ },
+ {
+  "file": "basic/utilities/ping.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "123",
+   "result": {}
+  },
+  "method": "ping"
+ },
+ {
+  "file": "basic/utilities/progress.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/progress",
+   "params": {
+    "progressToken": "abc123",
+    "progress": 50,
+    "total": 100,
+    "message": "Reticulating splines..."
+   }
+  }
+ },
+ {
+  "file": "client/elicitation.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "elicitation/create",
+   "params": {
+    "message": "Please provide your GitHub username",
+    "requestedSchema": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "name"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "file": "client/elicitation.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "result": {
+    "action": "accept",
+    "content": {
+     "name": "octocat"
+    }
+   }
+  },
+  "method": "elicitation/create"
+ },
+ {
+  "file": "client/elicitation.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 2,
+   "method": "elicitation/create",
+   "params": {
+    "message": "Please provide your contact information",
+    "requestedSchema": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "description": "Your full name"
+      },
+      "email": {
+       "type": "string",
+       "format": "email",
+       "description": "Your email address"
+      },
+      "age": {
+       "type": "number",
+       "minimum": 18,
+       "description": "Your age"
+      }
+     },
+     "required": [
+      "name",
+      "email"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "file": "client/elicitation.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 2,
+   "result": {
+    "action": "accept",
+    "content": {
+     "name": "Monalisa Octocat",
+     "email": "octocat@github.com",
+     "age": 30
+    }
+   }
+  },
+  "method": "elicitation/create"
+ },
+ {
+  "file": "client/elicitation.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 2,
+   "result": {
+    "action": "decline"
+   }
+  },
+  "method": "elicitation/create"
+ },
+ {
+  "file": "client/elicitation.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 2,
+   "result": {
+    "action": "cancel"
+   }
+  },
+  "method": "elicitation/create"
+ },
+ {
+  "file": "client/roots.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "roots/list"
+  }
+ },
+ {
+  "file": "client/roots.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "result": {
+    "roots": [
+     {
+      "uri": "file:///home/user/projects/myproject",
+      "name": "My Project"
+     }
+    ]
+   }
+  },
+  "method": "roots/list"
+ },
+ {
+  "file": "client/roots.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/roots/list_changed"
+  }
+ },
+ {
+  "file": "client/roots.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "error": {
+    "code": -32601,
+    "message": "Roots not supported",
+    "data": {
+     "reason": "Client does not have roots capability"
+    }
+   }
+  }
+ },
+ {
+  "file": "client/sampling.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "sampling/createMessage",
+   "params": {
+    "messages": [
+     {
+      "role": "user",
+      "content": {
+       "type": "text",
+       "text": "What is the capital of France?"
+      }
+     }
+    ],
+    "modelPreferences": {
+     "hints": [
+      {
+       "name": "claude-3-sonnet"
+      }
+     ],
+     "intelligencePriority": 0.8,
+     "speedPriority": 0.5
+    },
+    "systemPrompt": "You are a helpful assistant.",
+    "maxTokens": 100
+   }
+  }
+ },
+ {
+  "file": "client/sampling.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "result": {
+    "role": "assistant",
+    "content": {
+     "type": "text",
+     "text": "The capital of France is Paris."
+    },
+    "model": "claude-3-sonnet-20240307",
+    "stopReason": "endTurn"
+   }
+  },
+  "method": "sampling/createMessage"
+ },
+ {
+  "file": "client/sampling.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "error": {
+    "code": -1,
+    "message": "User rejected sampling request"
+   }
+  }
+ },
+ {
+  "file": "server/prompts.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "prompts/list",
+   "params": {
+    "cursor": "optional-cursor-value"
+   }
+  }
+ },
+ {
+  "file": "server/prompts.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "result": {
+    "prompts": [
+     {
+      "name": "code_review",
+      "title": "Request Code Review",
+      "description": "Asks the LLM to analyze code quality and suggest improvements",
+      "arguments": [
+       {
+        "name": "code",
+        "description": "The code to review",
+        "required": true
+       }
+      ]
+     }
+    ],
+    "nextCursor": "next-page-cursor"
+   }
+  },
+  "method": "prompts/list"
+ },
+ {
+  "file": "server/prompts.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 2,
+   "method": "prompts/get",
+   "params": {
+    "name": "code_review",
+    "arguments": {
+     "code": "def hello():\n    print('world')"
+    }
+   }
+  }
+ },
+ {
+  "file": "server/prompts.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 2,
+   "result": {
+    "description": "Code review prompt",
+    "messages": [
+     {
+      "role": "user",
+      "content": {
+       "type": "text",
+       "text": "Please review this Python code:\ndef hello():\n    print('world')"
+      }
+     }
+    ]
+   }
+  },
+  "method": "prompts/get"
+ },
+ {
+  "file": "server/prompts.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/prompts/list_changed"
+  }
+ },
+ {
+  "file": "server/resources.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "resources/list",
+   "params": {
+    "cursor": "optional-cursor-value"
+   }
+  }
+ },
+ {
+  "file": "server/resources.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "result": {
+    "resources": [
+     {
+      "uri": "file:///project/src/main.rs",
+      "name": "main.rs",
+      "title": "Rust Software Application Main File",
+      "description": "Primary application entry point",
+      "mimeType": "text/x-rust"
+     }
+    ],
+    "nextCursor": "next-page-cursor"
+   }
+  },
+  "method": "resources/list"
+ },
+ {
+  "file": "server/resources.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 2,
+   "method": "resources/read",
+   "params": {
+    "uri": "file:///project/src/main.rs"
+   }
+  }
+ },
+ {
+  "file": "server/resources.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 2,
+   "result": {
+    "contents": [
+     {
+      "uri": "file:///project/src/main.rs",
+      "mimeType": "text/x-rust",
+      "text": "fn main() {\n    println!(\"Hello world!\");\n}"
+     }
+    ]
+   }
+  },
+  "method": "resources/read"
+ },
+ {
+  "file": "server/resources.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 3,
+   "method": "resources/templates/list",
+   "params": {
+    "cursor": "optional-cursor-value"
+   }
+  }
+ },
+ {
+  "file": "server/resources.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 3,
+   "result": {
+    "resourceTemplates": [
+     {
+      "uriTemplate": "file:///{path}",
+      "name": "Project Files",
+      "title": "📁 Project Files",
+      "description": "Access files in the project directory",
+      "mimeType": "application/octet-stream"
+     }
+    ],
+    "nextCursor": "next-page-cursor"
+   }
+  },
+  "method": "resources/templates/list"
+ },
+ {
+  "file": "server/resources.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/resources/list_changed"
+  }
+ },
+ {
+  "file": "server/resources.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 4,
+   "method": "resources/subscribe",
+   "params": {
+    "uri": "file:///project/src/main.rs"
+   }
+  }
+ },
+ {
+  "file": "server/resources.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/resources/updated",
+   "params": {
+    "uri": "file:///project/src/main.rs"
+   }
+  }
+ },
+ {
+  "file": "server/resources.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 5,
+   "error": {
+    "code": -32002,
+    "message": "Resource not found",
+    "data": {
+     "uri": "file:///nonexistent.txt"
+    }
+   }
+  }
+ },
+ {
+  "file": "server/tools.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "tools/list",
+   "params": {
+    "cursor": "optional-cursor-value"
+   }
+  }
+ },
+ {
+  "file": "server/tools.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "result": {
+    "tools": [
+     {
+      "name": "get_weather",
+      "title": "Weather Information Provider",
+      "description": "Get current weather information for a location",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "location": {
+         "type": "string",
+         "description": "City name or zip code"
+        }
+       },
+       "required": [
+        "location"
+       ]
+      }
+     }
+    ],
+    "nextCursor": "next-page-cursor"
+   }
+  },
+  "method": "tools/list"
+ },
+ {
+  "file": "server/tools.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 2,
+   "method": "tools/call",
+   "params": {
+    "name": "get_weather",
+    "arguments": {
+     "location": "New York"
+    }
+   }
+  }
+ },
+ {
+  "file": "server/tools.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 2,
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Current weather in New York:\nTemperature: 72°F\nConditions: Partly cloudy"
+     }
+    ],
+    "isError": false
+   }
+  },
+  "method": "tools/call"
+ },
+ {
+  "file": "server/tools.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/tools/list_changed"
+  }
+ },
+ {
+  "file": "server/tools.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 5,
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\"temperature\": 22.5, \"conditions\": \"Partly cloudy\", \"humidity\": 65}"
+     }
+    ],
+    "structuredContent": {
+     "temperature": 22.5,
+     "conditions": "Partly cloudy",
+     "humidity": 65
+    }
+   }
+  },
+  "method": "tools/call"
+ },
+ {
+  "file": "server/tools.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 3,
+   "error": {
+    "code": -32602,
+    "message": "Unknown tool: invalid_tool_name"
+   }
+  }
+ },
+ {
+  "file": "server/tools.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 4,
+   "result": {
+    "content": [
+     {
+      "type": "text",
+      "text": "Failed to fetch weather data: API rate limit exceeded"
+     }
+    ],
+    "isError": true
+   }
+  },
+  "method": "tools/call"
+ },
+ {
+  "file": "server/utilities/completion.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "completion/complete",
+   "params": {
+    "ref": {
+     "type": "ref/prompt",
+     "name": "code_review"
+    },
+    "argument": {
+     "name": "language",
+     "value": "py"
+    }
+   }
+  }
+ },
+ {
+  "file": "server/utilities/completion.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "result": {
+    "completion": {
+     "values": [
+      "python",
+      "pytorch",
+      "pyside"
+     ],
+     "total": 10,
+     "hasMore": true
+    }
+   }
+  },
+  "method": "completion/complete"
+ },
+ {
+  "file": "server/utilities/completion.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "completion/complete",
+   "params": {
+    "ref": {
+     "type": "ref/prompt",
+     "name": "code_review"
+    },
+    "argument": {
+     "name": "framework",
+     "value": "fla"
+    },
+    "context": {
+     "arguments": {
+      "language": "python"
+     }
+    }
+   }
+  }
+ },
+ {
+  "file": "server/utilities/completion.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "result": {
+    "completion": {
+     "values": [
+      "flask"
+     ],
+     "total": 1,
+     "hasMore": false
+    }
+   }
+  },
+  "method": "completion/complete"
+ },
+ {
+  "file": "server/utilities/logging.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "method": "logging/setLevel",
+   "params": {
+    "level": "info"
+   }
+  }
+ },
+ {
+  "file": "server/utilities/logging.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/message",
+   "params": {
+    "level": "error",
+    "logger": "database",
+    "data": {
+     "error": "Connection failed",
+     "details": {
+      "host": "localhost",
+      "port": 5432
+     }
+    }
+   }
+  }
+ },
+ {
+  "file": "server/utilities/pagination.mdx",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "124",
+   "method": "resources/list",
+   "params": {
+    "cursor": "eyJwYWdlIjogMn0="
+   }
+  }
+ }
+]

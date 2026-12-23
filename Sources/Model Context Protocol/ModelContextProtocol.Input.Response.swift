@@ -1,0 +1,44 @@
+public import IETF_RFC_8259
+public import JSON_RPC
+
+extension ModelContextProtocol.Input {
+    @frozen public enum Response: ModelContextProtocol.Representable {
+        case sampling(ModelContextProtocol.Sampling.CreateMessage.Result)
+        case roots(ModelContextProtocol.Root.List.Result)
+        case elicitation(ModelContextProtocol.Elicitation.Create.Result)
+    }
+}
+
+extension ModelContextProtocol.Input.Response {
+    public init(
+        _ value: IETF.RFC.`8259`.Value,
+        in version: ModelContextProtocol.Version
+    ) throws(JSON_RPC::JSONRPC.Error) {
+        try ModelContextProtocol.Reader(value, in: version).require(.`2026-07-28`, "an input response")
+        if value["action"] != nil {
+            self = .elicitation(try ModelContextProtocol.Elicitation.Create.Result(value, in: version))
+        } else if value["roots"] != nil {
+            self = .roots(try ModelContextProtocol.Root.List.Result(value, in: version))
+        } else {
+            self = .sampling(try ModelContextProtocol.Sampling.CreateMessage.Result(value, in: version))
+        }
+    }
+
+    public func value(
+        in version: ModelContextProtocol.Version
+    ) throws(JSON_RPC::JSONRPC.Error) -> IETF.RFC.`8259`.Value {
+        try ModelContextProtocol.Writer(in: version).require(.`2026-07-28`, "an input response")
+        switch self {
+        case .sampling(let response):
+            return try response.value(in: version)
+
+        case .roots(let response):
+            var object = try response.value(in: version).object ?? IETF.RFC.`8259`.Object()
+            object["resultType"] = nil
+            return .object(object)
+
+        case .elicitation(let response):
+            return try response.value(in: version)
+        }
+    }
+}

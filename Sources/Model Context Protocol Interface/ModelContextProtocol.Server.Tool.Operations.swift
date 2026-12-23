@@ -88,7 +88,7 @@
 
                 case .returned(.some(let value)):
                     guard value.isObject else {
-                        return ModelContextProtocol.Tool.Call.Result(content: [.text(value.serialize())])
+                        return ModelContextProtocol.Tool.Call.Result(content: [.text(ModelContextProtocol.Content.Text(value.serialize()))], isError: false)
                     }
                     return ModelContextProtocol.Tool.Call.Result(value: value)
                 }

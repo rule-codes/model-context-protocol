@@ -1,0 +1,2316 @@
+[
+ {
+  "type": "AudioContent",
+  "file": "audio-wav-content.json",
+  "message": {
+   "type": "audio",
+   "data": "UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=",
+   "mimeType": "audio/wav"
+  }
+ },
+ {
+  "type": "BlobResourceContents",
+  "file": "image-file-contents.json",
+  "message": {
+   "uri": "file:///example.png",
+   "mimeType": "image/png",
+   "blob": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+  }
+ },
+ {
+  "type": "BooleanSchema",
+  "file": "boolean-input-schema.json",
+  "message": {
+   "type": "boolean",
+   "title": "Display Name",
+   "description": "Description text",
+   "default": false
+  }
+ },
+ {
+  "type": "CallToolRequest",
+  "file": "call-tool-request.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "call-tool-example",
+   "method": "tools/call",
+   "params": {
+    "_meta": {
+     "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+     "io.modelcontextprotocol/clientInfo": {
+      "name": "ExampleClient",
+      "version": "1.0.0"
+     },
+     "io.modelcontextprotocol/clientCapabilities": {}
+    },
+    "name": "get_weather",
+    "arguments": {
+     "location": "New York"
+    }
+   }
+  }
+ },
+ {
+  "type": "CallToolRequestParams",
+  "file": "get-weather-tool-call-params.json",
+  "message": {
+   "_meta": {
+    "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+    "io.modelcontextprotocol/clientInfo": {
+     "name": "ExampleClient",
+     "version": "1.0.0"
+    },
+    "io.modelcontextprotocol/clientCapabilities": {}
+   },
+   "name": "get_weather",
+   "arguments": {
+    "location": "New York"
+   }
+  }
+ },
+ {
+  "type": "CallToolRequestParams",
+  "file": "tool-call-params-with-progress-token.json",
+  "message": {
+   "_meta": {
+    "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+    "io.modelcontextprotocol/clientInfo": {
+     "name": "ExampleClient",
+     "version": "1.0.0"
+    },
+    "io.modelcontextprotocol/clientCapabilities": {},
+    "progressToken": "oivaizmir"
+   },
+   "name": "build_simulation",
+   "arguments": {
+    "city": "Micropolis"
+   }
+  }
+ },
+ {
+  "type": "CallToolResult",
+  "file": "invalid-tool-input-error.json",
+  "message": {
+   "resultType": "complete",
+   "content": [
+    {
+     "type": "text",
+     "text": "Invalid departure date: must be in the future. Current date is 08/08/2025."
+    }
+   ],
+   "isError": true
+  }
+ },
+ {
+  "type": "CallToolResult",
+  "file": "missing-required-argument-error.json",
+  "message": {
+   "resultType": "complete",
+   "content": [
+    {
+     "type": "text",
+     "text": "Invalid arguments for tool calculate: Missing required property 'expression'"
+    }
+   ],
+   "isError": true
+  }
+ },
+ {
+  "type": "CallToolResult",
+  "file": "result-with-array-structured-content.json",
+  "message": {
+   "resultType": "complete",
+   "content": [
+    {
+     "type": "text",
+     "text": "Found 2 users: Alice (alice@example.com) and Bob (bob@example.com)."
+    }
+   ],
+   "structuredContent": [
+    {
+     "id": "1",
+     "name": "Alice",
+     "email": "alice@example.com"
+    },
+    {
+     "id": "2",
+     "name": "Bob",
+     "email": "bob@example.com"
+    }
+   ]
+  }
+ },
+ {
+  "type": "CallToolResult",
+  "file": "result-with-structured-content.json",
+  "message": {
+   "resultType": "complete",
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"temperature\": 22.5, \"conditions\": \"Partly cloudy\", \"humidity\": 65}"
+    }
+   ],
+   "structuredContent": {
+    "temperature": 22.5,
+    "conditions": "Partly cloudy",
+    "humidity": 65
+   }
+  }
+ },
+ {
+  "type": "CallToolResult",
+  "file": "result-with-unstructured-text.json",
+  "message": {
+   "resultType": "complete",
+   "content": [
+    {
+     "type": "text",
+     "text": "Current weather in New York:\nTemperature: 72°F\nConditions: Partly cloudy"
+    }
+   ],
+   "isError": false
+  }
+ },
+ {
+  "type": "CallToolResultResponse",
+  "file": "call-tool-result-response.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "call-tool-example",
+   "result": {
+    "resultType": "complete",
+    "content": [
+     {
+      "type": "text",
+      "text": "Current weather in New York:\nTemperature: 72°F\nConditions: Partly cloudy"
+     }
+    ],
+    "isError": false
+   }
+  }
+ },
+ {
+  "type": "CancelledNotification",
+  "file": "user-requested-cancellation.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/cancelled",
+   "params": {
+    "requestId": "123",
+    "reason": "User requested cancellation"
+   }
+  }
+ },
+ {
+  "type": "CancelledNotificationParams",
+  "file": "user-requested-cancellation.json",
+  "message": {
+   "requestId": "123",
+   "reason": "User requested cancellation"
+  }
+ },
+ {
+  "type": "ClientCapabilities",
+  "file": "elicitation-form-and-url-mode-support.json",
+  "message": {
+   "elicitation": {
+    "form": {},
+    "url": {}
+   }
+  }
+ },
+ {
+  "type": "ClientCapabilities",
+  "file": "elicitation-form-only-implicit.json",
+  "message": {
+   "elicitation": {}
+  }
+ },
+ {
+  "type": "ClientCapabilities",
+  "file": "extensions-ui-mime-types.json",
+  "message": {
+   "extensions": {
+    "io.modelcontextprotocol/ui": {
+     "mimeTypes": [
+      "text/html;profile=mcp-app"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "type": "ClientCapabilities",
+  "file": "roots-minimum-baseline-support.json",
+  "message": {
+   "roots": {}
+  }
+ },
+ {
+  "type": "ClientCapabilities",
+  "file": "sampling-context-inclusion-support-deprecated.json",
+  "message": {
+   "sampling": {
+    "context": {}
+   }
+  }
+ },
+ {
+  "type": "ClientCapabilities",
+  "file": "sampling-minimum-baseline-support.json",
+  "message": {
+   "sampling": {}
+  }
+ },
+ {
+  "type": "ClientCapabilities",
+  "file": "sampling-tool-use-support.json",
+  "message": {
+   "sampling": {
+    "tools": {}
+   }
+  }
+ },
+ {
+  "type": "CompleteRequest",
+  "file": "completion-request.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "completion-example",
+   "method": "completion/complete",
+   "params": {
+    "_meta": {
+     "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+     "io.modelcontextprotocol/clientInfo": {
+      "name": "ExampleClient",
+      "version": "1.0.0"
+     },
+     "io.modelcontextprotocol/clientCapabilities": {}
+    },
+    "ref": {
+     "type": "ref/prompt",
+     "name": "code_review"
+    },
+    "argument": {
+     "name": "language",
+     "value": "py"
+    }
+   }
+  }
+ },
+ {
+  "type": "CompleteRequestParams",
+  "file": "prompt-argument-completion-with-context.json",
+  "message": {
+   "_meta": {
+    "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+    "io.modelcontextprotocol/clientInfo": {
+     "name": "ExampleClient",
+     "version": "1.0.0"
+    },
+    "io.modelcontextprotocol/clientCapabilities": {}
+   },
+   "ref": {
+    "type": "ref/prompt",
+    "name": "code_review"
+   },
+   "argument": {
+    "name": "framework",
+    "value": "fla"
+   },
+   "context": {
+    "arguments": {
+     "language": "python"
+    }
+   }
+  }
+ },
+ {
+  "type": "CompleteRequestParams",
+  "file": "prompt-argument-completion.json",
+  "message": {
+   "_meta": {
+    "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+    "io.modelcontextprotocol/clientInfo": {
+     "name": "ExampleClient",
+     "version": "1.0.0"
+    },
+    "io.modelcontextprotocol/clientCapabilities": {}
+   },
+   "ref": {
+    "type": "ref/prompt",
+    "name": "code_review"
+   },
+   "argument": {
+    "name": "language",
+    "value": "py"
+   }
+  }
+ },
+ {
+  "type": "CompleteResult",
+  "file": "multiple-completion-values-with-more-available.json",
+  "message": {
+   "resultType": "complete",
+   "completion": {
+    "values": [
+     "python",
+     "pytorch",
+     "pyside"
+    ],
+    "total": 10,
+    "hasMore": true
+   }
+  }
+ },
+ {
+  "type": "CompleteResult",
+  "file": "single-completion-value.json",
+  "message": {
+   "resultType": "complete",
+   "completion": {
+    "values": [
+     "flask"
+    ],
+    "total": 1,
+    "hasMore": false
+   }
+  }
+ },
+ {
+  "type": "CompleteResultResponse",
+  "file": "completion-result-response.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "completion-example",
+   "result": {
+    "resultType": "complete",
+    "completion": {
+     "values": [
+      "flask"
+     ],
+     "total": 1,
+     "hasMore": false
+    }
+   }
+  }
+ },
+ {
+  "type": "CreateMessageRequest",
+  "file": "sampling-request.json",
+  "message": {
+   "method": "sampling/createMessage",
+   "params": {
+    "messages": [
+     {
+      "role": "user",
+      "content": {
+       "type": "text",
+       "text": "What is the capital of France?"
+      }
+     }
+    ],
+    "modelPreferences": {
+     "hints": [
+      {
+       "name": "claude-3-sonnet"
+      }
+     ],
+     "intelligencePriority": 0.8,
+     "speedPriority": 0.5
+    },
+    "systemPrompt": "You are a helpful assistant.",
+    "maxTokens": 100
+   }
+  }
+ },
+ {
+  "type": "CreateMessageRequestParams",
+  "file": "basic-request.json",
+  "message": {
+   "messages": [
+    {
+     "role": "user",
+     "content": {
+      "type": "text",
+      "text": "What is the capital of France?"
+     }
+    }
+   ],
+   "modelPreferences": {
+    "hints": [
+     {
+      "name": "claude-3-sonnet"
+     }
+    ],
+    "intelligencePriority": 0.8,
+    "speedPriority": 0.5
+   },
+   "systemPrompt": "You are a helpful assistant.",
+   "maxTokens": 100
+  }
+ },
+ {
+  "type": "CreateMessageRequestParams",
+  "file": "follow-up-with-tool-results.json",
+  "message": {
+   "messages": [
+    {
+     "role": "user",
+     "content": {
+      "type": "text",
+      "text": "What's the weather like in Paris and London?"
+     }
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": "call_abc123",
+       "name": "get_weather",
+       "input": {
+        "city": "Paris"
+       }
+      },
+      {
+       "type": "tool_use",
+       "id": "call_def456",
+       "name": "get_weather",
+       "input": {
+        "city": "London"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "toolUseId": "call_abc123",
+       "content": [
+        {
+         "type": "text",
+         "text": "Weather in Paris: 18°C, partly cloudy"
+        }
+       ]
+      },
+      {
+       "type": "tool_result",
+       "toolUseId": "call_def456",
+       "content": [
+        {
+         "type": "text",
+         "text": "Weather in London: 15°C, rainy"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get current weather for a city",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "maxTokens": 1000
+  }
+ },
+ {
+  "type": "CreateMessageRequestParams",
+  "file": "request-with-tools.json",
+  "message": {
+   "messages": [
+    {
+     "role": "user",
+     "content": {
+      "type": "text",
+      "text": "What's the weather like in Paris and London?"
+     }
+    }
+   ],
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get current weather for a city",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string",
+        "description": "City name"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "toolChoice": {
+    "mode": "auto"
+   },
+   "maxTokens": 1000
+  }
+ },
+ {
+  "type": "CreateMessageResult",
+  "file": "final-response.json",
+  "message": {
+   "role": "assistant",
+   "content": {
+    "type": "text",
+    "text": "Based on the current weather data:\n\n- **Paris**: 18°C and partly cloudy - quite pleasant!\n- **London**: 15°C and rainy - you'll want an umbrella.\n\nParis has slightly warmer and drier conditions today."
+   },
+   "model": "claude-3-sonnet-20240307",
+   "stopReason": "endTurn"
+  }
+ },
+ {
+  "type": "CreateMessageResult",
+  "file": "text-response.json",
+  "message": {
+   "role": "assistant",
+   "content": {
+    "type": "text",
+    "text": "The capital of France is Paris."
+   },
+   "model": "claude-3-sonnet-20240307",
+   "stopReason": "endTurn"
+  }
+ },
+ {
+  "type": "CreateMessageResult",
+  "file": "tool-use-response.json",
+  "message": {
+   "role": "assistant",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "call_abc123",
+     "name": "get_weather",
+     "input": {
+      "city": "Paris"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "call_def456",
+     "name": "get_weather",
+     "input": {
+      "city": "London"
+     }
+    }
+   ],
+   "model": "claude-3-sonnet-20240307",
+   "stopReason": "toolUse"
+  }
+ },
+ {
+  "type": "DiscoverRequest",
+  "file": "server-discover-request.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "discover-1",
+   "method": "server/discover",
+   "params": {
+    "_meta": {
+     "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+     "io.modelcontextprotocol/clientInfo": {
+      "name": "ExampleClient",
+      "version": "1.0.0"
+     },
+     "io.modelcontextprotocol/clientCapabilities": {}
+    }
+   }
+  }
+ },
+ {
+  "type": "DiscoverResult",
+  "file": "server-capabilities-discovery.json",
+  "message": {
+   "resultType": "complete",
+   "supportedVersions": [
+    "2026-07-28"
+   ],
+   "capabilities": {
+    "tools": {},
+    "resources": {}
+   },
+   "_meta": {
+    "io.modelcontextprotocol/serverInfo": {
+     "name": "ExampleServer",
+     "version": "1.0.0"
+    }
+   },
+   "instructions": "This server provides weather and resource utilities. Prefer `get_weather` for forecast lookups.",
+   "ttlMs": 3600000,
+   "cacheScope": "public"
+  }
+ },
+ {
+  "type": "DiscoverResultResponse",
+  "file": "discover-result-response.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "discover-1",
+   "result": {
+    "resultType": "complete",
+    "supportedVersions": [
+     "2026-07-28"
+    ],
+    "capabilities": {
+     "tools": {},
+     "resources": {}
+    },
+    "_meta": {
+     "io.modelcontextprotocol/serverInfo": {
+      "name": "ExampleServer",
+      "version": "1.0.0"
+     }
+    },
+    "ttlMs": 3600000,
+    "cacheScope": "public"
+   }
+  }
+ },
+ {
+  "type": "ElicitRequest",
+  "file": "elicitation-request.json",
+  "message": {
+   "method": "elicitation/create",
+   "params": {
+    "mode": "form",
+    "message": "Please provide your GitHub username",
+    "requestedSchema": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string",
+       "title": "GitHub Username",
+       "description": "Your GitHub username"
+      }
+     },
+     "required": [
+      "name"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "type": "ElicitRequestFormParams",
+  "file": "elicit-multiple-fields.json",
+  "message": {
+   "mode": "form",
+   "message": "Please provide your contact information",
+   "requestedSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "Your full name"
+     },
+     "email": {
+      "type": "string",
+      "format": "email",
+      "description": "Your email address"
+     },
+     "age": {
+      "type": "number",
+      "minimum": 18,
+      "description": "Your age"
+     }
+    },
+    "required": [
+     "name",
+     "email"
+    ]
+   }
+  }
+ },
+ {
+  "type": "ElicitRequestFormParams",
+  "file": "elicit-single-field.json",
+  "message": {
+   "mode": "form",
+   "message": "Please provide your GitHub username",
+   "requestedSchema": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ]
+   }
+  }
+ },
+ {
+  "type": "ElicitRequestURLParams",
+  "file": "elicit-sensitive-data.json",
+  "message": {
+   "mode": "url",
+   "url": "https://mcp.example.com/ui/set_api_key",
+   "message": "Please provide your API key to continue."
+  }
+ },
+ {
+  "type": "ElicitResult",
+  "file": "accept-url-mode-no-content.json",
+  "message": {
+   "action": "accept"
+  }
+ },
+ {
+  "type": "ElicitResult",
+  "file": "input-multiple-fields.json",
+  "message": {
+   "action": "accept",
+   "content": {
+    "name": "Monalisa Octocat",
+    "email": "octocat@github.com",
+    "age": 30
+   }
+  }
+ },
+ {
+  "type": "ElicitResult",
+  "file": "input-single-field.json",
+  "message": {
+   "action": "accept",
+   "content": {
+    "name": "octocat"
+   }
+  }
+ },
+ {
+  "type": "EmbeddedResource",
+  "file": "embedded-file-resource-with-annotations.json",
+  "message": {
+   "type": "resource",
+   "resource": {
+    "uri": "file:///project/src/main.rs",
+    "mimeType": "text/x-rust",
+    "text": "fn main() {\n    println!(\"Hello world!\");\n}"
+   },
+   "annotations": {
+    "audience": [
+     "user",
+     "assistant"
+    ],
+    "priority": 0.7,
+    "lastModified": "2025-05-03T14:30:00Z"
+   }
+  }
+ },
+ {
+  "type": "GetPromptRequest",
+  "file": "get-prompt-request.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "get-prompt-example",
+   "method": "prompts/get",
+   "params": {
+    "_meta": {
+     "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+     "io.modelcontextprotocol/clientInfo": {
+      "name": "ExampleClient",
+      "version": "1.0.0"
+     },
+     "io.modelcontextprotocol/clientCapabilities": {}
+    },
+    "name": "code_review",
+    "arguments": {
+     "code": "def hello():\n    print('world')"
+    }
+   }
+  }
+ },
+ {
+  "type": "GetPromptRequestParams",
+  "file": "get-code-review-prompt.json",
+  "message": {
+   "_meta": {
+    "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+    "io.modelcontextprotocol/clientInfo": {
+     "name": "ExampleClient",
+     "version": "1.0.0"
+    },
+    "io.modelcontextprotocol/clientCapabilities": {}
+   },
+   "name": "code_review",
+   "arguments": {
+    "code": "def hello():\n    print('world')"
+   }
+  }
+ },
+ {
+  "type": "GetPromptResult",
+  "file": "code-review-prompt.json",
+  "message": {
+   "resultType": "complete",
+   "description": "Code review prompt",
+   "messages": [
+    {
+     "role": "user",
+     "content": {
+      "type": "text",
+      "text": "Please review this Python code:\ndef hello():\n    print('world')"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "type": "GetPromptResultResponse",
+  "file": "get-prompt-result-response.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "get-prompt-example",
+   "result": {
+    "resultType": "complete",
+    "description": "Code review prompt",
+    "messages": [
+     {
+      "role": "user",
+      "content": {
+       "type": "text",
+       "text": "Please review this Python code:\ndef hello():\n    print('world')"
+      }
+     }
+    ]
+   }
+  }
+ },
+ {
+  "type": "HeaderMismatchError",
+  "file": "header-mismatch.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "error": {
+    "code": -32020,
+    "message": "Header mismatch: Mcp-Name header value 'foo' does not match body value 'bar'"
+   }
+  }
+ },
+ {
+  "type": "ImageContent",
+  "file": "image-png-content-with-annotations.json",
+  "message": {
+   "type": "image",
+   "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+   "mimeType": "image/png",
+   "annotations": {
+    "audience": [
+     "user"
+    ],
+    "priority": 0.9
+   }
+  }
+ },
+ {
+  "type": "InputRequests",
+  "file": "elicitation-and-sampling-input-requests.json",
+  "message": {
+   "github_login": {
+    "method": "elicitation/create",
+    "params": {
+     "mode": "form",
+     "message": "Please provide your GitHub username",
+     "requestedSchema": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "name"
+      ]
+     }
+    }
+   },
+   "capital_of_france": {
+    "method": "sampling/createMessage",
+    "params": {
+     "messages": [
+      {
+       "role": "user",
+       "content": {
+        "type": "text",
+        "text": "What is the capital of France?"
+       }
+      }
+     ],
+     "maxTokens": 100
+    }
+   }
+  }
+ },
+ {
+  "type": "InputRequiredResult",
+  "file": "input-required-result-with-elicitation-and-sampling-and-request-state.json",
+  "message": {
+   "resultType": "input_required",
+   "inputRequests": {
+    "github_login": {
+     "method": "elicitation/create",
+     "params": {
+      "message": "Please provide your GitHub username",
+      "requestedSchema": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "name"
+       ]
+      }
+     }
+    },
+    "capital_of_france": {
+     "method": "sampling/createMessage",
+     "params": {
+      "messages": [
+       {
+        "role": "user",
+        "content": {
+         "type": "text",
+         "text": "What is the capital of France?"
+        }
+       }
+      ],
+      "maxTokens": 100
+     }
+    }
+   },
+   "requestState": "eyJsb2NhdGlvbiI6Ik5ldyBZb3JrIn0"
+  }
+ },
+ {
+  "type": "InputRequiredResult",
+  "file": "input-required-result-with-request-state-only.json",
+  "message": {
+   "resultType": "input_required",
+   "requestState": "eyJwcm9ncmVzcyI6IjUwJSIsInN0YXRlIjoicHJvY2Vzc2luZyJ9"
+  }
+ },
+ {
+  "type": "InputResponses",
+  "file": "elicitation-and-sampling-input-responses.json",
+  "message": {
+   "github_login": {
+    "action": "accept",
+    "content": {
+     "name": "octocat"
+    }
+   },
+   "capital_of_france": {
+    "role": "assistant",
+    "content": {
+     "type": "text",
+     "text": "The capital of France is Paris."
+    },
+    "model": "claude-3-sonnet-20240307",
+    "stopReason": "endTurn"
+   }
+  }
+ },
+ {
+  "type": "InternalError",
+  "file": "unexpected-error.json",
+  "message": {
+   "code": -32603,
+   "message": "Internal error"
+  }
+ },
+ {
+  "type": "InvalidParamsError",
+  "file": "invalid-cursor.json",
+  "message": {
+   "code": -32602,
+   "message": "Invalid cursor"
+  }
+ },
+ {
+  "type": "InvalidParamsError",
+  "file": "invalid-tool-arguments.json",
+  "message": {
+   "code": -32602,
+   "message": "Invalid arguments for tool calculate: Missing required property 'expression'"
+  }
+ },
+ {
+  "type": "InvalidParamsError",
+  "file": "malformed-tool-call.json",
+  "message": {
+   "code": -32602,
+   "message": "Invalid params for tools/call: 'arguments' must be an object"
+  }
+ },
+ {
+  "type": "InvalidParamsError",
+  "file": "unknown-prompt.json",
+  "message": {
+   "code": -32602,
+   "message": "Unknown prompt: invalid_prompt_name"
+  }
+ },
+ {
+  "type": "InvalidParamsError",
+  "file": "unknown-tool.json",
+  "message": {
+   "code": -32602,
+   "message": "Unknown tool: invalid_tool_name"
+  }
+ },
+ {
+  "type": "ListPromptsRequest",
+  "file": "list-prompts-request.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "list-prompts-example",
+   "method": "prompts/list",
+   "params": {
+    "_meta": {
+     "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+     "io.modelcontextprotocol/clientInfo": {
+      "name": "ExampleClient",
+      "version": "1.0.0"
+     },
+     "io.modelcontextprotocol/clientCapabilities": {}
+    }
+   }
+  }
+ },
+ {
+  "type": "ListPromptsResult",
+  "file": "prompts-list-with-cursor-and-ttl.json",
+  "message": {
+   "resultType": "complete",
+   "prompts": [
+    {
+     "name": "code_review",
+     "title": "Request Code Review",
+     "description": "Asks the LLM to analyze code quality and suggest improvements",
+     "arguments": [
+      {
+       "name": "code",
+       "description": "The code to review",
+       "required": true
+      }
+     ],
+     "icons": [
+      {
+       "src": "https://example.com/review-icon.svg",
+       "mimeType": "image/svg+xml",
+       "sizes": [
+        "any"
+       ]
+      }
+     ]
+    }
+   ],
+   "nextCursor": "next-page-cursor",
+   "ttlMs": 600000,
+   "cacheScope": "public"
+  }
+ },
+ {
+  "type": "ListPromptsResultResponse",
+  "file": "list-prompts-result-response.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "list-prompts-example",
+   "result": {
+    "resultType": "complete",
+    "prompts": [
+     {
+      "name": "code_review",
+      "title": "Request Code Review",
+      "description": "Asks the LLM to analyze code quality and suggest improvements",
+      "arguments": [
+       {
+        "name": "code",
+        "description": "The code to review",
+        "required": true
+       }
+      ],
+      "icons": [
+       {
+        "src": "https://example.com/review-icon.svg",
+        "mimeType": "image/svg+xml",
+        "sizes": [
+         "any"
+        ]
+       }
+      ]
+     }
+    ],
+    "nextCursor": "next-page-cursor",
+    "ttlMs": 600000,
+    "cacheScope": "public"
+   }
+  }
+ },
+ {
+  "type": "ListResourceTemplatesRequest",
+  "file": "list-resource-templates-request.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "list-resource-templates-example",
+   "method": "resources/templates/list",
+   "params": {
+    "_meta": {
+     "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+     "io.modelcontextprotocol/clientInfo": {
+      "name": "ExampleClient",
+      "version": "1.0.0"
+     },
+     "io.modelcontextprotocol/clientCapabilities": {}
+    }
+   }
+  }
+ },
+ {
+  "type": "ListResourceTemplatesResult",
+  "file": "resource-templates-list-with-cursor-and-ttl.json",
+  "message": {
+   "resultType": "complete",
+   "resourceTemplates": [
+    {
+     "uriTemplate": "file:///{path}",
+     "name": "Project Files",
+     "title": "📁 Project Files",
+     "description": "Access files in the project directory",
+     "mimeType": "application/octet-stream",
+     "icons": [
+      {
+       "src": "https://example.com/folder-icon.png",
+       "mimeType": "image/png",
+       "sizes": [
+        "48x48"
+       ]
+      }
+     ]
+    }
+   ],
+   "nextCursor": "next-page-cursor",
+   "ttlMs": 3600000,
+   "cacheScope": "public"
+  }
+ },
+ {
+  "type": "ListResourceTemplatesResultResponse",
+  "file": "list-resource-templates-result-response.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "list-resource-templates-example",
+   "result": {
+    "resultType": "complete",
+    "resourceTemplates": [
+     {
+      "uriTemplate": "file:///{path}",
+      "name": "Project Files",
+      "title": "Project Files",
+      "description": "Access files in the project directory",
+      "mimeType": "application/octet-stream",
+      "icons": [
+       {
+        "src": "https://example.com/folder-icon.png",
+        "mimeType": "image/png",
+        "sizes": [
+         "48x48"
+        ]
+       }
+      ]
+     }
+    ],
+    "ttlMs": 3600000,
+    "cacheScope": "public"
+   }
+  }
+ },
+ {
+  "type": "ListResourcesRequest",
+  "file": "list-resources-request.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "list-resources-example",
+   "method": "resources/list",
+   "params": {
+    "_meta": {
+     "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+     "io.modelcontextprotocol/clientInfo": {
+      "name": "ExampleClient",
+      "version": "1.0.0"
+     },
+     "io.modelcontextprotocol/clientCapabilities": {}
+    }
+   }
+  }
+ },
+ {
+  "type": "ListResourcesResult",
+  "file": "resources-list-with-cursor-and-ttl.json",
+  "message": {
+   "resultType": "complete",
+   "resources": [
+    {
+     "uri": "file:///project/src/main.rs",
+     "name": "main.rs",
+     "title": "Rust Software Application Main File",
+     "description": "Primary application entry point",
+     "mimeType": "text/x-rust",
+     "icons": [
+      {
+       "src": "https://example.com/rust-file-icon.png",
+       "mimeType": "image/png",
+       "sizes": [
+        "48x48"
+       ]
+      }
+     ]
+    }
+   ],
+   "nextCursor": "eyJwYWdlIjogM30=",
+   "ttlMs": 600000,
+   "cacheScope": "private"
+  }
+ },
+ {
+  "type": "ListResourcesResultResponse",
+  "file": "list-resources-result-response.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "list-resources-example",
+   "result": {
+    "resultType": "complete",
+    "resources": [
+     {
+      "uri": "file:///project/src/main.rs",
+      "name": "main.rs",
+      "title": "Rust Software Application Main File",
+      "description": "Primary application entry point",
+      "mimeType": "text/x-rust",
+      "icons": [
+       {
+        "src": "https://example.com/rust-file-icon.png",
+        "mimeType": "image/png",
+        "sizes": [
+         "48x48"
+        ]
+       }
+      ]
+     }
+    ],
+    "nextCursor": "eyJwYWdlIjogM30=",
+    "ttlMs": 600000,
+    "cacheScope": "private"
+   }
+  }
+ },
+ {
+  "type": "ListRootsRequest",
+  "file": "list-roots-request.json",
+  "message": {
+   "id": "list-roots-example",
+   "method": "roots/list"
+  }
+ },
+ {
+  "type": "ListRootsResult",
+  "file": "multiple-root-directories.json",
+  "message": {
+   "roots": [
+    {
+     "uri": "file:///home/user/repos/frontend",
+     "name": "Frontend Repository"
+    },
+    {
+     "uri": "file:///home/user/repos/backend",
+     "name": "Backend Repository"
+    }
+   ]
+  }
+ },
+ {
+  "type": "ListRootsResult",
+  "file": "single-root-directory.json",
+  "message": {
+   "roots": [
+    {
+     "uri": "file:///home/user/projects/myproject",
+     "name": "My Project"
+    }
+   ]
+  }
+ },
+ {
+  "type": "ListToolsRequest",
+  "file": "list-tools-request.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "list-tools-example",
+   "method": "tools/list",
+   "params": {
+    "_meta": {
+     "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+     "io.modelcontextprotocol/clientInfo": {
+      "name": "ExampleClient",
+      "version": "1.0.0"
+     },
+     "io.modelcontextprotocol/clientCapabilities": {}
+    }
+   }
+  }
+ },
+ {
+  "type": "ListToolsResult",
+  "file": "tools-list-with-cursor-and-ttl.json",
+  "message": {
+   "resultType": "complete",
+   "tools": [
+    {
+     "name": "get_weather",
+     "title": "Weather Information Provider",
+     "description": "Get current weather information for a location",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "location": {
+        "type": "string",
+        "description": "City name or zip code"
+       }
+      },
+      "required": [
+       "location"
+      ]
+     },
+     "icons": [
+      {
+       "src": "https://example.com/weather-icon.png",
+       "mimeType": "image/png",
+       "sizes": [
+        "48x48"
+       ]
+      }
+     ]
+    }
+   ],
+   "nextCursor": "next-page-cursor",
+   "ttlMs": 300000,
+   "cacheScope": "public"
+  }
+ },
+ {
+  "type": "ListToolsResultResponse",
+  "file": "list-tools-result-response.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "list-tools-example",
+   "result": {
+    "resultType": "complete",
+    "tools": [
+     {
+      "name": "get_weather",
+      "title": "Weather Information Provider",
+      "description": "Get current weather information for a location",
+      "inputSchema": {
+       "type": "object",
+       "properties": {
+        "location": {
+         "type": "string",
+         "description": "City name or zip code"
+        }
+       },
+       "required": [
+        "location"
+       ]
+      },
+      "icons": [
+       {
+        "src": "https://example.com/weather-icon.png",
+        "mimeType": "image/png",
+        "sizes": [
+         "48x48"
+        ]
+       }
+      ]
+     }
+    ],
+    "nextCursor": "next-page-cursor",
+    "ttlMs": 3600000,
+    "cacheScope": "public"
+   }
+  }
+ },
+ {
+  "type": "LoggingMessageNotification",
+  "file": "log-database-connection-failed.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/message",
+   "params": {
+    "level": "error",
+    "logger": "database",
+    "data": {
+     "error": "Connection failed",
+     "details": {
+      "host": "localhost",
+      "port": 5432
+     }
+    }
+   }
+  }
+ },
+ {
+  "type": "LoggingMessageNotificationParams",
+  "file": "log-database-connection-failed.json",
+  "message": {
+   "level": "error",
+   "logger": "database",
+   "data": {
+    "error": "Connection failed",
+    "details": {
+     "host": "localhost",
+     "port": 5432
+    }
+   }
+  }
+ },
+ {
+  "type": "MethodNotFoundError",
+  "file": "prompts-not-supported.json",
+  "message": {
+   "code": -32601,
+   "message": "Prompts not supported",
+   "data": {
+    "reason": "Server does not support the prompts capability"
+   }
+  }
+ },
+ {
+  "type": "MissingRequiredClientCapabilityError",
+  "file": "missing-elicitation-capability.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "error": {
+    "code": -32021,
+    "message": "Server requires the elicitation capability for this request",
+    "data": {
+     "requiredCapabilities": {
+      "elicitation": {}
+     }
+    }
+   }
+  }
+ },
+ {
+  "type": "ModelPreferences",
+  "file": "with-hints-and-priorities.json",
+  "message": {
+   "hints": [
+    {
+     "name": "claude-3-sonnet"
+    },
+    {
+     "name": "claude"
+    }
+   ],
+   "costPriority": 0.3,
+   "speedPriority": 0.8,
+   "intelligencePriority": 0.5
+  }
+ },
+ {
+  "type": "NumberSchema",
+  "file": "number-input-schema.json",
+  "message": {
+   "type": "number",
+   "title": "Display Name",
+   "description": "Description text",
+   "minimum": 0,
+   "maximum": 100,
+   "default": 50
+  }
+ },
+ {
+  "type": "PaginatedRequestParams",
+  "file": "list-with-cursor.json",
+  "message": {
+   "_meta": {
+    "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+    "io.modelcontextprotocol/clientInfo": {
+     "name": "ExampleClient",
+     "version": "1.0.0"
+    },
+    "io.modelcontextprotocol/clientCapabilities": {}
+   },
+   "cursor": "eyJwYWdlIjogMn0="
+  }
+ },
+ {
+  "type": "ParseError",
+  "file": "invalid-json.json",
+  "message": {
+   "code": -32700,
+   "message": "Parse error: Invalid JSON"
+  }
+ },
+ {
+  "type": "ProgressNotification",
+  "file": "progress-message.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/progress",
+   "params": {
+    "progressToken": "oivaizmir",
+    "progress": 50,
+    "total": 100,
+    "message": "Reticulating splines..."
+   }
+  }
+ },
+ {
+  "type": "ProgressNotificationParams",
+  "file": "progress-message.json",
+  "message": {
+   "progressToken": "oivaizmir",
+   "progress": 50,
+   "total": 100,
+   "message": "Reticulating splines..."
+  }
+ },
+ {
+  "type": "PromptListChangedNotification",
+  "file": "prompts-list-changed.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/prompts/list_changed",
+   "params": {
+    "_meta": {
+     "io.modelcontextprotocol/subscriptionId": "listen-1"
+    }
+   }
+  }
+ },
+ {
+  "type": "ReadResourceRequest",
+  "file": "read-resource-request.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "read-resource-example",
+   "method": "resources/read",
+   "params": {
+    "_meta": {
+     "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+     "io.modelcontextprotocol/clientInfo": {
+      "name": "ExampleClient",
+      "version": "1.0.0"
+     },
+     "io.modelcontextprotocol/clientCapabilities": {}
+    },
+    "uri": "file:///project/src/main.rs"
+   }
+  }
+ },
+ {
+  "type": "ReadResourceResult",
+  "file": "file-resource-contents.json",
+  "message": {
+   "resultType": "complete",
+   "contents": [
+    {
+     "uri": "file:///project/src/main.rs",
+     "mimeType": "text/x-rust",
+     "text": "fn main() {\n    println!(\"Hello world!\");\n}"
+    }
+   ],
+   "ttlMs": 60000,
+   "cacheScope": "private"
+  }
+ },
+ {
+  "type": "ReadResourceResultResponse",
+  "file": "read-resource-result-response-with-ttl.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "read-resource-with-ttl-example",
+   "result": {
+    "resultType": "complete",
+    "contents": [
+     {
+      "uri": "file:///project/src/main.rs",
+      "mimeType": "text/x-rust",
+      "text": "fn main() {\n    println!(\"Hello world!\");\n}"
+     }
+    ],
+    "ttlMs": 60000,
+    "cacheScope": "private"
+   }
+  }
+ },
+ {
+  "type": "ReadResourceResultResponse",
+  "file": "read-resource-result-response.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "read-resource-example",
+   "result": {
+    "resultType": "complete",
+    "contents": [
+     {
+      "uri": "file:///project/src/main.rs",
+      "mimeType": "text/x-rust",
+      "text": "fn main() {\n    println!(\"Hello world!\");\n}"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "type": "Resource",
+  "file": "file-resource-with-annotations.json",
+  "message": {
+   "uri": "file:///project/README.md",
+   "name": "README.md",
+   "title": "Project Documentation",
+   "mimeType": "text/markdown",
+   "annotations": {
+    "audience": [
+     "user"
+    ],
+    "priority": 0.8,
+    "lastModified": "2025-01-12T15:00:58Z"
+   }
+  }
+ },
+ {
+  "type": "ResourceLink",
+  "file": "file-resource-link.json",
+  "message": {
+   "type": "resource_link",
+   "uri": "file:///project/src/main.rs",
+   "name": "main.rs",
+   "description": "Primary application entry point",
+   "mimeType": "text/x-rust"
+  }
+ },
+ {
+  "type": "ResourceListChangedNotification",
+  "file": "resources-list-changed.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/resources/list_changed",
+   "params": {
+    "_meta": {
+     "io.modelcontextprotocol/subscriptionId": "listen-1"
+    }
+   }
+  }
+ },
+ {
+  "type": "ResourceUpdatedNotification",
+  "file": "file-resource-updated-notification.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/resources/updated",
+   "params": {
+    "_meta": {
+     "io.modelcontextprotocol/subscriptionId": "listen-1"
+    },
+    "uri": "file:///project/src/main.rs"
+   }
+  }
+ },
+ {
+  "type": "ResourceUpdatedNotificationParams",
+  "file": "file-resource-updated.json",
+  "message": {
+   "uri": "file:///project/src/main.rs"
+  }
+ },
+ {
+  "type": "Root",
+  "file": "project-directory.json",
+  "message": {
+   "uri": "file:///home/user/projects/myproject",
+   "name": "My Project"
+  }
+ },
+ {
+  "type": "SamplingMessage",
+  "file": "multiple-content-blocks.json",
+  "message": {
+   "role": "user",
+   "content": [
+    {
+     "type": "tool_result",
+     "toolUseId": "call_123",
+     "content": [
+      {
+       "type": "text",
+       "text": "Result 1"
+      }
+     ]
+    },
+    {
+     "type": "tool_result",
+     "toolUseId": "call_456",
+     "content": [
+      {
+       "type": "text",
+       "text": "Result 2"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "SamplingMessage",
+  "file": "single-content-block.json",
+  "message": {
+   "role": "user",
+   "content": {
+    "type": "text",
+    "text": "What is the capital of France?"
+   }
+  }
+ },
+ {
+  "type": "ServerCapabilities",
+  "file": "completions-minimum-baseline-support.json",
+  "message": {
+   "completions": {}
+  }
+ },
+ {
+  "type": "ServerCapabilities",
+  "file": "extensions-tasks.json",
+  "message": {
+   "extensions": {
+    "io.modelcontextprotocol/tasks": {}
+   }
+  }
+ },
+ {
+  "type": "ServerCapabilities",
+  "file": "logging-minimum-baseline-support.json",
+  "message": {
+   "logging": {}
+  }
+ },
+ {
+  "type": "ServerCapabilities",
+  "file": "prompts-list-changed-notifications.json",
+  "message": {
+   "prompts": {
+    "listChanged": true
+   }
+  }
+ },
+ {
+  "type": "ServerCapabilities",
+  "file": "prompts-minimum-baseline-support.json",
+  "message": {
+   "prompts": {}
+  }
+ },
+ {
+  "type": "ServerCapabilities",
+  "file": "resources-all-notifications.json",
+  "message": {
+   "resources": {
+    "subscribe": true,
+    "listChanged": true
+   }
+  }
+ },
+ {
+  "type": "ServerCapabilities",
+  "file": "resources-list-changed-notifications-only.json",
+  "message": {
+   "resources": {
+    "listChanged": true
+   }
+  }
+ },
+ {
+  "type": "ServerCapabilities",
+  "file": "resources-minimum-baseline-support.json",
+  "message": {
+   "resources": {}
+  }
+ },
+ {
+  "type": "ServerCapabilities",
+  "file": "resources-subscription-to-individual-resource-updates-only.json",
+  "message": {
+   "resources": {
+    "subscribe": true
+   }
+  }
+ },
+ {
+  "type": "ServerCapabilities",
+  "file": "tools-list-changed-notifications.json",
+  "message": {
+   "tools": {
+    "listChanged": true
+   }
+  }
+ },
+ {
+  "type": "ServerCapabilities",
+  "file": "tools-minimum-baseline-support.json",
+  "message": {
+   "tools": {}
+  }
+ },
+ {
+  "type": "StringSchema",
+  "file": "email-input-schema.json",
+  "message": {
+   "type": "string",
+   "title": "Display Name",
+   "description": "Description text",
+   "minLength": 3,
+   "maxLength": 50,
+   "format": "email",
+   "default": "user@example.com"
+  }
+ },
+ {
+  "type": "SubscriptionsAcknowledgedNotification",
+  "file": "listen-acknowledged.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/subscriptions/acknowledged",
+   "params": {
+    "_meta": {
+     "io.modelcontextprotocol/subscriptionId": "listen-1"
+    },
+    "notifications": {
+     "toolsListChanged": true,
+     "resourceSubscriptions": [
+      "file:///project/config.json"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "type": "SubscriptionsListenRequest",
+  "file": "listen-for-list-changes.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "listen-1",
+   "method": "subscriptions/listen",
+   "params": {
+    "_meta": {
+     "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+     "io.modelcontextprotocol/clientInfo": {
+      "name": "ExampleClient",
+      "version": "1.0.0"
+     },
+     "io.modelcontextprotocol/clientCapabilities": {}
+    },
+    "notifications": {
+     "toolsListChanged": true,
+     "resourceSubscriptions": [
+      "file:///project/config.json"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "type": "SubscriptionsListenResult",
+  "file": "listen-closed.json",
+  "message": {
+   "resultType": "complete",
+   "_meta": {
+    "io.modelcontextprotocol/subscriptionId": "listen-1"
+   }
+  }
+ },
+ {
+  "type": "SubscriptionsListenResultResponse",
+  "file": "listen-closed-response.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": "listen-1",
+   "result": {
+    "resultType": "complete",
+    "_meta": {
+     "io.modelcontextprotocol/subscriptionId": "listen-1"
+    }
+   }
+  }
+ },
+ {
+  "type": "TextContent",
+  "file": "text-content.json",
+  "message": {
+   "type": "text",
+   "text": "Tool result text"
+  }
+ },
+ {
+  "type": "TextResourceContents",
+  "file": "text-file-contents.json",
+  "message": {
+   "uri": "file:///example.txt",
+   "mimeType": "text/plain",
+   "text": "Resource content"
+  }
+ },
+ {
+  "type": "TitledMultiSelectEnumSchema",
+  "file": "titled-color-multi-select-schema.json",
+  "message": {
+   "type": "array",
+   "title": "Color Selection",
+   "description": "Choose your favorite colors",
+   "minItems": 1,
+   "maxItems": 2,
+   "items": {
+    "anyOf": [
+     {
+      "const": "#FF0000",
+      "title": "Red"
+     },
+     {
+      "const": "#00FF00",
+      "title": "Green"
+     },
+     {
+      "const": "#0000FF",
+      "title": "Blue"
+     }
+    ]
+   },
+   "default": [
+    "#FF0000",
+    "#00FF00"
+   ]
+  }
+ },
+ {
+  "type": "TitledSingleSelectEnumSchema",
+  "file": "titled-color-select-schema.json",
+  "message": {
+   "type": "string",
+   "title": "Color Selection",
+   "description": "Choose your favorite color",
+   "oneOf": [
+    {
+     "const": "#FF0000",
+     "title": "Red"
+    },
+    {
+     "const": "#00FF00",
+     "title": "Green"
+    },
+    {
+     "const": "#0000FF",
+     "title": "Blue"
+    }
+   ],
+   "default": "#FF0000"
+  }
+ },
+ {
+  "type": "Tool",
+  "file": "tool-with-array-output-schema.json",
+  "message": {
+   "name": "list_users",
+   "title": "User List",
+   "description": "Returns a list of all users",
+   "inputSchema": {
+    "type": "object",
+    "properties": {}
+   },
+   "outputSchema": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "description": "User ID"
+      },
+      "name": {
+       "type": "string",
+       "description": "User name"
+      },
+      "email": {
+       "type": "string",
+       "description": "User email"
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "email"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "type": "Tool",
+  "file": "tool-with-composition-input-schema.json",
+  "message": {
+   "name": "find_resource",
+   "title": "Resource Finder",
+   "description": "Find a resource by ID or name",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "Resource ID"
+     },
+     "name": {
+      "type": "string",
+      "description": "Resource name"
+     }
+    },
+    "oneOf": [
+     {
+      "required": [
+       "id"
+      ]
+     },
+     {
+      "required": [
+       "name"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "type": "Tool",
+  "file": "with-default-2020-12-input-schema.json",
+  "message": {
+   "name": "calculate_sum",
+   "description": "Add two numbers",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "a": {
+      "type": "number"
+     },
+     "b": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "a",
+     "b"
+    ]
+   }
+  }
+ },
+ {
+  "type": "Tool",
+  "file": "with-explicit-draft-07-input-schema.json",
+  "message": {
+   "name": "calculate_sum",
+   "description": "Add two numbers",
+   "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+     "a": {
+      "type": "number"
+     },
+     "b": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "a",
+     "b"
+    ]
+   }
+  }
+ },
+ {
+  "type": "Tool",
+  "file": "with-no-parameters.json",
+  "message": {
+   "name": "get_current_time",
+   "description": "Returns the current server time",
+   "inputSchema": {
+    "type": "object",
+    "additionalProperties": false
+   }
+  }
+ },
+ {
+  "type": "Tool",
+  "file": "with-output-schema-for-structured-content.json",
+  "message": {
+   "name": "get_weather_data",
+   "title": "Weather Data Retriever",
+   "description": "Get current weather data for a location",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "location": {
+      "type": "string",
+      "description": "City name or zip code"
+     }
+    },
+    "required": [
+     "location"
+    ]
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "temperature": {
+      "type": "number",
+      "description": "Temperature in celsius"
+     },
+     "conditions": {
+      "type": "string",
+      "description": "Weather conditions description"
+     },
+     "humidity": {
+      "type": "number",
+      "description": "Humidity percentage"
+     }
+    },
+    "required": [
+     "temperature",
+     "conditions",
+     "humidity"
+    ]
+   }
+  }
+ },
+ {
+  "type": "ToolListChangedNotification",
+  "file": "tools-list-changed.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "method": "notifications/tools/list_changed",
+   "params": {
+    "_meta": {
+     "io.modelcontextprotocol/subscriptionId": "listen-1"
+    }
+   }
+  }
+ },
+ {
+  "type": "ToolResultContent",
+  "file": "get-weather-tool-result.json",
+  "message": {
+   "type": "tool_result",
+   "toolUseId": "call_abc123",
+   "content": [
+    {
+     "type": "text",
+     "text": "Weather in Paris: 18°C, partly cloudy"
+    }
+   ]
+  }
+ },
+ {
+  "type": "ToolUseContent",
+  "file": "get-weather-tool-use.json",
+  "message": {
+   "type": "tool_use",
+   "id": "call_abc123",
+   "name": "get_weather",
+   "input": {
+    "city": "Paris"
+   }
+  }
+ },
+ {
+  "type": "UnsupportedProtocolVersionError",
+  "file": "unsupported-version.json",
+  "message": {
+   "jsonrpc": "2.0",
+   "id": 1,
+   "error": {
+    "code": -32022,
+    "message": "Unsupported protocol version",
+    "data": {
+     "supported": [
+      "2026-07-28",
+      "2025-11-25"
+     ],
+     "requested": "1900-01-01"
+    }
+   }
+  }
+ },
+ {
+  "type": "UntitledMultiSelectEnumSchema",
+  "file": "color-multi-select-schema.json",
+  "message": {
+   "type": "array",
+   "title": "Color Selection",
+   "description": "Choose your favorite colors",
+   "minItems": 1,
+   "maxItems": 2,
+   "items": {
+    "type": "string",
+    "enum": [
+     "Red",
+     "Green",
+     "Blue"
+    ]
+   },
+   "default": [
+    "Red",
+    "Green"
+   ]
+  }
+ },
+ {
+  "type": "UntitledSingleSelectEnumSchema",
+  "file": "color-select-schema.json",
+  "message": {
+   "type": "string",
+   "title": "Color Selection",
+   "description": "Choose your favorite color",
+   "enum": [
+    "Red",
+    "Green",
+    "Blue"
+   ],
+   "default": "Red"
+  }
+ }
+]

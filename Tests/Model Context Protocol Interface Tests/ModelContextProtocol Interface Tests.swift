@@ -129,6 +129,26 @@
             }
 
             @Test
+            func `A description's members reach a member below another by its path`() async throws {
+                let server = `ModelContextProtocol Interface Tests`.server(descriptions: [
+                    ModelContextProtocol.Server.Tool.Description(
+                        Depot.Parcels.Create.self,
+                        members: ["draft": "The parcel wanted.", "draft.label": "What it holds.", "label": "Never used."],
+                        "Makes a parcel."
+                    )
+                ])
+                let tools = try await `ModelContextProtocol Interface Tests`.list(server)
+                #expect(
+                    tools[1].inputSchema
+                        == (try JSON.parse(
+                            #"""
+                            {"type":"object","properties":{"draft":{"type":"object","properties":{"label":{"type":"string","description":"What it holds."},"weight":{"type":"integer"}},"required":["label","weight"],"description":"The parcel wanted."},"rush_order":{"anyOf":[{"type":"boolean"},{"type":"null"}]}},"required":["draft"]}
+                            """#
+                        ))
+                )
+            }
+
+            @Test
             func `One operation gives one tool, its name led by the description's prefix and its annotations by its environment`() async throws {
                 let api = Depot.API.fake(log: Depot.Log())
                 let ping = ModelContextProtocol.Server.Tool(

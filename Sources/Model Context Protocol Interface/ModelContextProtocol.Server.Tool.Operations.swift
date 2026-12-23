@@ -60,15 +60,10 @@
             let description = descriptions.first {
                 $0.operation == ObjectIdentifier(Head.self) && ($0.names == nil || $0.names == path.names)
             }
+            let shape = Head.Input.coder.shape
             let schema: JSON =
-                if case .object(let members) = Head.Input.coder.shape {
-                    JSON.Shape.object(
-                        members.map { member in
-                            var member = member
-                            member.description = member.description ?? description?.members[member.key]
-                            return member
-                        }
-                    ).schema
+                if case .object = shape {
+                    shape.described(by: description?.members ?? [:]).schema
                 } else {
                     .object([("type", .string("object"))])
                 }

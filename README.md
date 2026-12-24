@@ -208,6 +208,23 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ModelContextProtocol.Version` (struct)
 - `ModelContextProtocol.Version.Unsupported` (struct)
 
+### Model_Context_Protocol_Client
+
+- `ModelContextProtocol.Client` (struct)
+- `ModelContextProtocol.Client.Agreement` (struct)
+- `ModelContextProtocol.Client.Answers` (struct)
+- `ModelContextProtocol.Client.Claim` (struct)
+- `ModelContextProtocol.Client.Error` (enum)
+- `ModelContextProtocol.Client.Limit` (enum)
+- `ModelContextProtocol.Client.Notice` (enum)
+- `ModelContextProtocol.Client.Options` (struct)
+- `ModelContextProtocol.Client.Settings` (struct)
+- `ModelContextProtocol.Client.Transport` (struct)
+
+### Model_Context_Protocol_Client_Authorization
+
+- `ModelContextProtocol.Client.Authorization` (class)
+
 ### Model_Context_Protocol_Interface
 
 - `ModelContextProtocol.Server.Tool.Description` (struct)

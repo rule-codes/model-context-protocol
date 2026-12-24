@@ -34,8 +34,8 @@ extension ModelContextProtocol.Writer {
         guard let double else { return }
         if let int = Int(exactly: double) {
             self.int(key, int)
-        } else {
-            members.append((key, .number(IETF.RFC.`8259`.Number(double))))
+        } else if let number = IETF.RFC.`8259`.Number(double) {
+            members.append((key, .number(number)))
         }
     }
 

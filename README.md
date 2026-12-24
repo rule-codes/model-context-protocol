@@ -12,6 +12,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Model Context Protocol", package: "model-context-protocol")`
 - `.product(name: "Model Context Protocol Server", package: "model-context-protocol")`
 - `.product(name: "Model Context Protocol Server HTTP", package: "model-context-protocol")`, which needs `traits: ["HTTP"]` on the `.package` line
+- `.product(name: "Model Context Protocol Client", package: "model-context-protocol")`
+- `.product(name: "Model Context Protocol Client HTTP", package: "model-context-protocol")`, which needs `traits: ["ClientHTTP"]` on the `.package` line
+- `.product(name: "Model Context Protocol Client Process", package: "model-context-protocol")`, which needs `traits: ["ClientProcess"]` on the `.package` line
+- `.product(name: "Model Context Protocol Client Authorization", package: "model-context-protocol")`, which needs `traits: ["ClientAuthorization"]` on the `.package` line
 - `.product(name: "Model Context Protocol Interface", package: "model-context-protocol")`, which needs `traits: ["Interface"]` on the `.package` line
 
 ## Products
@@ -19,11 +23,18 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Model Context Protocol` (library)
 - `Model Context Protocol Server` (library)
 - `Model Context Protocol Server HTTP` (library)
+- `Model Context Protocol Client` (library)
+- `Model Context Protocol Client HTTP` (library)
+- `Model Context Protocol Client Process` (library)
+- `Model Context Protocol Client Authorization` (library)
 - `Model Context Protocol Interface` (library)
 
 ## Traits
 
 - `HTTP`
+- `ClientHTTP`
+- `ClientProcess`
+- `ClientAuthorization`
 - `Interface`
 
 ## Platforms

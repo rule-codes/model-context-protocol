@@ -328,6 +328,7 @@ let package = Package(
                 .product(name: "Either", package: "either", condition: .when(traits: ["ClientHTTP"])),
                 .product(name: "HTTP", package: "http", condition: .when(traits: ["ClientHTTP"])),
                 .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["ClientHTTP"])),
+                .product(name: "HTTP Server", package: "http-server", condition: .when(traits: ["HTTP"])),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["ClientHTTP"])),
                 .product(name: "IETF RFC 6750", package: "ietf-rfc-6750", condition: .when(traits: ["ClientHTTP"])),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259", condition: .when(traits: ["ClientHTTP"])),

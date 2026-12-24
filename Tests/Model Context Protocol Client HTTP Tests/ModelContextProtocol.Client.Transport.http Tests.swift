@@ -4,6 +4,7 @@
     import Either
     import HTTP
     import HTTP_Client
+    import HTTP_Server
     import IETF_RFC_3986
     import IETF_RFC_6750
     import IETF_RFC_8259
@@ -346,6 +347,76 @@
                 for await _ in closed.stream { break }
             }
             #expect(site.heard.count == 1)
+        }
+    }
+
+    extension `ModelContextProtocol.Client.Transport.http Tests` {
+        static let offering = MCP.Server.Instance(
+            MCP.Server(
+                info: MCP.Implementation(name: "own", version: "1"),
+                tools: [
+                    MCP.Server.Tool(definition: MCP.Tool(name: "ask", inputSchema: ["type": "object"])) { _, context throws(JSONRPC.Error) in
+                        context.progress(1)
+                        return MCP.Tool.Call.Result(content: [.text(MCP.Content.Text(try await context.roots()[0].uri))])
+                    }
+                ],
+                resources: [MCP.Server.Resource(definition: MCP.Resource(uri: "note://one", name: "one")) { _ in "first" }],
+                prompts: [
+                    MCP.Server.Prompt(definition: MCP.Prompt(name: "greet")) { _, _ in
+                        MCP.Prompt.Get.Result(messages: [MCP.Prompt.Message(role: .user, content: .text(MCP.Content.Text("Hello")))])
+                    }
+                ],
+                completions: [MCP.Server.Completion(of: "who", in: .prompt(name: "greet", title: nil)) { _, _, _ in ["ann"] }]
+            )
+        )
+
+        static func site(_ host: MCP.Server.HTTP) -> HTTP.Client {
+            HTTP.Client(
+                streaming: .answered { request in
+                    switch await host.answer(to: request) {
+                    case .whole(let response):
+                        Response.streamed(response.status, response.headers, response.content.map { HTTP.Client.Body(chunks: [$0]) })
+
+                    case .streamed(let response):
+                        Response.streamed(response.status, response.headers, response.content.map { HTTP.Client.Body($0) })
+                    }
+                }
+            )
+        }
+
+        @Test(arguments: [MCP.Version.`2025-03-26`, .`2025-06-18`, .`2025-11-25`, .`2026-07-28`])
+        func `everything the package's own server offers is used over HTTP`(version: MCP.Version) async throws {
+            let host = MCP.Server.HTTP(Self.offering, sessions: MCP.Server.HTTP.Sessions(unguessable: { "session" }))
+            let settings = MCP.Client.Settings(
+                info: MCP.Implementation(name: "test", version: "1"),
+                versions: [version],
+                answers: MCP.Client.Answers(roots: { () throws(JSONRPC.Error) in [MCP.Root(uri: "file:///work")] })
+            )
+            let transport = MCP.Client.Transport.http(try IETF.RFC.`3986`.URI("https://example.com/mcp"), over: Self.site(host), clock: Clock.Test())
+            let seen = Log<Double>()
+            try await MCP.Client.run(over: transport, as: settings, clock: Clock.Test()) { client throws(MCP.Client.Error) in
+                #expect(client.agreement.version == version)
+                #expect(try await client.resources().map(\.name) == ["one"])
+                #expect(try await client.read(MCP.Resource.Read(uri: "note://one")).contents.map(\.body) == [.text("first")])
+                #expect(try await client.prompts().map(\.name) == ["greet"])
+                #expect(try await client.prompt(MCP.Prompt.Get(name: "greet")).messages.count == 1)
+                let who = MCP.Completion(reference: .prompt(name: "greet", title: nil), argument: .init(name: "who", value: ""))
+                #expect(try await client.complete(who).values == ["ann"])
+                let options = MCP.Client.Options(progress: { progress in seen.append(progress.progress) })
+                let asked = try await client.call(MCP.Tool.Call(name: "ask"), options: options)
+                #expect(asked.content == [.text(MCP.Content.Text("file:///work"))])
+            }
+            #expect(seen.all.first == 1)
+        }
+    }
+
+    extension Response {
+        static func streamed(
+            _ status: IETF.RFC.`9110`.Status,
+            _ headers: IETF.RFC.`9110`.Message.Headers,
+            _ content: HTTP.Client.Body?
+        ) -> IETF.RFC.`9110`.Message.Response<HTTP.Client.Body> {
+            IETF.RFC.`9110`.Message.Response(status: status, headers: headers, content: content)
         }
     }
 #endif

@@ -1,19 +1,46 @@
 import IETF_RFC_8259
 public import JSON
+public import JSON_RPC
 public import Model_Context_Protocol
 
 extension ModelContextProtocol.Server {
     @frozen public struct Tool {
         public var definition: ModelContextProtocol.Tool
-        public var call: @Sendable (JSON) async -> ModelContextProtocol.Tool.Call.Result
+        public var answer: Answer
 
-        public init(
-            definition: ModelContextProtocol.Tool,
-            call: @escaping @Sendable (JSON) async -> ModelContextProtocol.Tool.Call.Result
-        ) {
+        public init(definition: ModelContextProtocol.Tool, answer: @escaping Answer) {
             self.definition = definition
-            self.call = call
+            self.answer = answer
         }
+    }
+}
+
+extension ModelContextProtocol.Server.Tool {
+    public typealias Answer =
+        @Sendable (_ arguments: JSON, _ context: ModelContextProtocol.Server.Context) async throws(JSON_RPC::JSONRPC.Error)
+        -> ModelContextProtocol.Tool.Call.Result
+}
+
+extension ModelContextProtocol.Server.Tool {
+    public init(
+        definition: ModelContextProtocol.Tool,
+        call: @escaping @Sendable (JSON) async -> ModelContextProtocol.Tool.Call.Result
+    ) {
+        self.init(definition: definition, answer: { arguments, _ in await call(arguments) })
+    }
+
+    public var call: @Sendable (JSON) async -> ModelContextProtocol.Tool.Call.Result {
+        get {
+            let answer = answer
+            return { arguments in
+                do throws(JSON_RPC::JSONRPC.Error) {
+                    return try await answer(arguments, ModelContextProtocol.Server.Context(withoutClientIn: .`2025-11-25`))
+                } catch {
+                    return .failure(error.message)
+                }
+            }
+        }
+        set { answer = { arguments, _ in await newValue(arguments) } }
     }
 }
 

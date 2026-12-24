@@ -1,0 +1,25 @@
+import JSON_RPC
+import Model_Context_Protocol
+
+extension ModelContextProtocol.Server.Work {
+    struct State {
+        var task: ModelContextProtocol.Task
+        var questions = 0
+        var route: (id: JSON_RPC::JSONRPC.ID, send: @Sendable (String) -> Void)?
+        var queued: [String] = []
+    }
+}
+
+extension ModelContextProtocol.Server.Work.State {
+    mutating func move(
+        to status: ModelContextProtocol.Task.Status,
+        at time: String,
+        message: String? = nil
+    ) -> ModelContextProtocol.Task? {
+        guard !task.status.isTerminal else { return nil }
+        task.status = status
+        task.statusMessage = message
+        task.lastUpdatedAt = time
+        return task
+    }
+}

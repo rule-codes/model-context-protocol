@@ -42,6 +42,10 @@ let package = Package(
             targets: ["Model Context Protocol Client Authorization"]
         ),
         .library(
+            name: "Model Context Protocol Server Stream",
+            targets: ["Model Context Protocol Server Stream"]
+        ),
+        .library(
             name: "Model Context Protocol Interface",
             targets: ["Model Context Protocol Interface"]
         ),
@@ -62,6 +66,10 @@ let package = Package(
         .trait(
             name: "ClientAuthorization",
             description: "Model Context Protocol Client Authorization: a token for a server that asks for one, over oauth"
+        ),
+        .trait(
+            name: "Stream",
+            description: "Model Context Protocol Server Stream: the server over a stream of lines, such as standard input and output"
         ),
         .trait(
             name: "Interface",
@@ -106,14 +114,26 @@ let package = Package(
         .package(
             url: "https://github.com/rule-codes/thread",
             branch: "main",
-            traits: [.defaults, .trait(name: "Event", condition: .when(traits: ["ClientProcess"]))]
+            traits: [.defaults, .trait(name: "Event", condition: .when(traits: ["ClientProcess", "Stream"]))]
         ),
         .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["Macros", "Operation"]),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
+        .package(
+            url: "https://github.com/rule-codes/ietf-rfc-9110",
+            branch: "main",
+            traits: [.trait(name: "Coder", condition: .when(traits: ["HTTP"]))]
+        ),
         .package(url: "https://github.com/rule-codes/ietf-rfc-6750", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-6838", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-6454", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-6570", branch: "main"),
+        .package(url: "https://github.com/rule-codes/async", branch: "main"),
+        .package(url: "https://github.com/rule-codes/calendar", branch: "main", traits: ["Gregorian"]),
+        .package(url: "https://github.com/rule-codes/lock", branch: "main"),
+        .package(url: "https://github.com/rule-codes/http-server", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iterator", branch: "main"),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/rule-codes/operation", branch: "main"),
     ],
@@ -129,16 +149,36 @@ let package = Package(
             name: "Model Context Protocol Server",
             dependencies: [
                 .target(name: "Model Context Protocol"),
+                .product(name: "Async Promise", package: "async"),
+                .product(name: "Calendar Gregorian", package: "calendar"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "JSON", package: "json"),
                 .product(name: "JSON RPC", package: "json-rpc"),
+                .product(name: "Lock", package: "lock"),
+                .product(name: "Time", package: "time"),
+                .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 6570", package: "ietf-rfc-6570"),
+                .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
             ]
         ),
         .target(
             name: "Model Context Protocol Server HTTP",
             dependencies: [
+                .target(name: "Model Context Protocol"),
                 .target(name: "Model Context Protocol Server"),
+                .product(name: "Async Promise", package: "async", condition: .when(traits: ["HTTP"])),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["HTTP"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["HTTP"])),
+                .product(name: "HTTP Server", package: "http-server", condition: .when(traits: ["HTTP"])),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648", condition: .when(traits: ["HTTP"])),
+                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259", condition: .when(traits: ["HTTP"])),
+                .product(name: "JSON", package: "json", condition: .when(traits: ["HTTP"])),
+                .product(name: "JSON RPC", package: "json-rpc", condition: .when(traits: ["HTTP"])),
+                .product(name: "Lock", package: "lock", condition: .when(traits: ["HTTP"])),
+                .product(name: "WHATWG HTML", package: "whatwg-html", condition: .when(traits: ["HTTP"])),
+                .product(name: "WHATWG HTML Server Sent Events", package: "whatwg-html", condition: .when(traits: ["HTTP"])),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["HTTP"])),
                 .product(name: "IETF RFC 6750", package: "ietf-rfc-6750", condition: .when(traits: ["HTTP"])),
                 .product(name: "IETF RFC 6454", package: "ietf-rfc-6454", condition: .when(traits: ["HTTP"])),
@@ -202,6 +242,21 @@ let package = Package(
             ]
         ),
         .target(
+            name: "Model Context Protocol Server Stream",
+            dependencies: [
+                .target(name: "Model Context Protocol"),
+                .target(name: "Model Context Protocol Server"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Stream"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Stream"])),
+                .product(name: "Iterator", package: "iterator", condition: .when(traits: ["Stream"])),
+                .product(name: "Kernel", package: "kernel", condition: .when(platforms: posix, traits: ["Stream"])),
+                .product(name: "Kernel Event", package: "kernel", condition: .when(platforms: posix, traits: ["Stream"])),
+                .product(name: "Stream", package: "stream", condition: .when(traits: ["Stream"])),
+                .product(name: "Thread Event", package: "thread", condition: .when(platforms: posix, traits: ["Stream"])),
+                .product(name: "Thread Event Stream", package: "thread", condition: .when(platforms: posix, traits: ["Stream"])),
+            ]
+        ),
+        .target(
             name: "Model Context Protocol Interface",
             dependencies: [
                 .target(name: "Model Context Protocol Server"),
@@ -226,7 +281,26 @@ let package = Package(
             name: "Model Context Protocol Server Tests",
             dependencies: [
                 .target(name: "Model Context Protocol Server"),
+                .product(name: "Async Promise", package: "async"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "IETF RFC 6570", package: "ietf-rfc-6570"),
+                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
                 .product(name: "JSON", package: "json"),
+                .product(name: "Lock", package: "lock"),
+                .product(name: "Time", package: "time"),
+            ]
+        ),
+        .testTarget(
+            name: "Model Context Protocol Server Stream Tests",
+            dependencies: [
+                .target(name: "Model Context Protocol Server"),
+                .target(name: "Model Context Protocol Server Stream"),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Stream"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Stream"])),
+                .product(name: "Iterator", package: "iterator", condition: .when(traits: ["Stream"])),
+                .product(name: "JSON", package: "json"),
+                .product(name: "Stream", package: "stream", condition: .when(traits: ["Stream"])),
+                .product(name: "Stream Test Support", package: "stream", condition: .when(traits: ["Stream"])),
             ]
         ),
         .testTarget(
@@ -310,6 +384,12 @@ let package = Package(
                 .target(name: "Model Context Protocol Server"),
                 .target(name: "Model Context Protocol Server HTTP"),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["HTTP"])),
+                .product(name: "Async Promise", package: "async", condition: .when(traits: ["HTTP"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["HTTP"])),
+                .product(name: "HTTP Server", package: "http-server", condition: .when(traits: ["HTTP"])),
+                .product(name: "Lock", package: "lock", condition: .when(traits: ["HTTP"])),
+                .product(name: "WHATWG HTML", package: "whatwg-html", condition: .when(traits: ["HTTP"])),
+                .product(name: "WHATWG HTML Server Sent Events", package: "whatwg-html", condition: .when(traits: ["HTTP"])),
                 .product(name: "JSON", package: "json"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["HTTP"])),
                 .product(name: "IETF RFC 6454", package: "ietf-rfc-6454", condition: .when(traits: ["HTTP"])),

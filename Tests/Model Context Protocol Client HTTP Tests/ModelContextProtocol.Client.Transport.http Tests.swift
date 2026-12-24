@@ -119,7 +119,7 @@
             }
             let posts = site.heard.filter { $0.method == .post }
             #expect(posts.allSatisfy { Site.header("Accept", of: $0) == "application/json, text/event-stream" })
-            #expect(Site.header("MCP-Protocol-Version", of: try #require(posts.last)) == "2025-11-25")
+            #expect(Site.header("MCP-Protocol-Version", of: try #require(posts.last)) == "2026-07-28")
         }
 
         @Test

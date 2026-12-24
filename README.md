@@ -16,6 +16,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Model Context Protocol Client HTTP", package: "model-context-protocol")`, which needs `traits: ["ClientHTTP"]` on the `.package` line
 - `.product(name: "Model Context Protocol Client Process", package: "model-context-protocol")`, which needs `traits: ["ClientProcess"]` on the `.package` line
 - `.product(name: "Model Context Protocol Client Authorization", package: "model-context-protocol")`, which needs `traits: ["ClientAuthorization"]` on the `.package` line
+- `.product(name: "Model Context Protocol Server Stream", package: "model-context-protocol")`, which needs `traits: ["Stream"]` on the `.package` line
 - `.product(name: "Model Context Protocol Interface", package: "model-context-protocol")`, which needs `traits: ["Interface"]` on the `.package` line
 
 ## Products
@@ -27,6 +28,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Model Context Protocol Client HTTP` (library)
 - `Model Context Protocol Client Process` (library)
 - `Model Context Protocol Client Authorization` (library)
+- `Model Context Protocol Server Stream` (library)
 - `Model Context Protocol Interface` (library)
 
 ## Traits
@@ -35,6 +37,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ClientHTTP`
 - `ClientProcess`
 - `ClientAuthorization`
+- `Stream`
 - `Interface`
 
 ## Platforms
@@ -214,12 +217,25 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ### Model_Context_Protocol_Server
 
 - `ModelContextProtocol.Server` (struct)
+- `ModelContextProtocol.Server.Completion` (struct)
+- `ModelContextProtocol.Server.Completion.Complete` (typealias)
+- `ModelContextProtocol.Server.Connection` (class)
+- `ModelContextProtocol.Server.Context` (struct)
 - `ModelContextProtocol.Server.Empty` (struct)
 - `ModelContextProtocol.Server.Empty.Coder` (struct)
 - `ModelContextProtocol.Server.Input` (protocol)
+- `ModelContextProtocol.Server.Instance` (class)
 - `ModelContextProtocol.Server.Parameter` (struct)
+- `ModelContextProtocol.Server.Prompt` (struct)
+- `ModelContextProtocol.Server.Prompt.Get` (typealias)
+- `ModelContextProtocol.Server.Resource` (struct)
+- `ModelContextProtocol.Server.Resource.Template` (struct)
+- `ModelContextProtocol.Server.Resource.Template.Read` (typealias)
 - `ModelContextProtocol.Server.Schema` (enum)
+- `ModelContextProtocol.Server.Seal` (struct)
+- `ModelContextProtocol.Server.Tasks` (struct)
 - `ModelContextProtocol.Server.Tool` (struct)
+- `ModelContextProtocol.Server.Tool.Answer` (typealias)
 - `ModelContextProtocol.Server.Tool.Environment` (enum)
 - `ModelContextProtocol.Server.Tool.Outcome` (enum)
 
@@ -227,3 +243,5 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `ModelContextProtocol.Server.Gate` (struct)
 - `ModelContextProtocol.Server.HTTP` (struct)
+- `ModelContextProtocol.Server.HTTP.Sessions` (class)
+- `ModelContextProtocol.Server.HTTP.Sessions.Owner` (typealias)

@@ -8,6 +8,10 @@ extension ModelContextProtocol {
     }
 }
 
+extension ModelContextProtocol.Method: CustomStringConvertible {
+    public var description: String { rawValue }
+}
+
 extension ModelContextProtocol.Method {
     public static let initialize = Self(rawValue: "initialize")
     public static let initialized = Self(rawValue: "notifications/initialized")

@@ -8,6 +8,7 @@
     extension ModelContextProtocol.Server {
         @frozen public struct Gate {
             public var refuse: @Sendable (IETF.RFC.`9110`.Message.Request<[Byte]>) async -> IETF.RFC.`9110`.Message.Response<[Byte]>?
+            public private(set) var checksOrigin: Bool
 
             public init(
                 refuse:
@@ -15,6 +16,7 @@
                     .Response<[Byte]>?
             ) {
                 self.refuse = refuse
+                self.checksOrigin = false
             }
         }
     }
@@ -51,7 +53,7 @@
         public static func origin(
             allows: @escaping @Sendable (IETF.RFC.`6454`.Origin) -> Bool
         ) -> Self {
-            Self { request in
+            var gate = Self { request in
                 let fields = request.headers[.origin]
                 guard !fields.isEmpty else { return nil }
                 guard fields.count == 1, let origin = IETF.RFC.`6454`.Origin(field: fields[0]), allows(origin) else {
@@ -59,6 +61,8 @@
                 }
                 return nil
             }
+            gate.checksOrigin = true
+            return gate
         }
 
         public static func origin(_ origins: [IETF.RFC.`6454`.Origin]) -> Self {

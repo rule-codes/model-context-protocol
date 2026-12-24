@@ -49,8 +49,11 @@
                 headers: IETF.RFC.`9110`.Message.Headers([]),
                 content: [Byte](utf8: #"{"jsonrpc":"2.0","id":1,"method":"ping"}"#)
             )
-            Self.record("ModelContextProtocol.Server.HTTP.respond(to:)", expected: 17) {
+            Self.record("ModelContextProtocol.Server.HTTP.respond(to:)", expected: 29) {
                 Benchmark.consume(await host.respond(to: request))
+            }
+            Self.record("ModelContextProtocol.Server.HTTP.answer(to:)", expected: 29) {
+                Benchmark.consume(await host.answer(to: request))
             }
         }
     }

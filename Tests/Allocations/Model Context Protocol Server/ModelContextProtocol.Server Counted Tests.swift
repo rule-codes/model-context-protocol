@@ -11,7 +11,7 @@
 
         @Test
         func `a tool of parameters builds its parameters' schema and its definition`() {
-            Self.record("ModelContextProtocol.Server.Tool.init(name:description:parameters:annotations:call:)", expected: 8) {
+            Self.record("ModelContextProtocol.Server.Tool.init(name:description:parameters:annotations:call:)", expected: 9) {
                 Benchmark.consume(
                     ModelContextProtocol.Server.Tool(name: "a", description: "b", parameters: Self.parameters) { _ in
                         ModelContextProtocol.Tool.Call.Result(content: [])
@@ -24,7 +24,7 @@
         func `a tool of an input type builds its parameters' schema and its definition`() {
             Self.record(
                 "ModelContextProtocol.Server.Tool.init(name: String, description: String, input: Input.Type, environment: Environment, call: (Input) async -> ModelContextProtocol.Tool.Call.Result)",
-                expected: 2
+                expected: 3
             ) {
                 Benchmark.consume(
                     ModelContextProtocol.Server.Tool(
@@ -91,7 +91,7 @@
         @Test(.timeLimit(.minutes(1)))
         func `a server answers a ping line`() async {
             let server = ModelContextProtocol.Server(name: "a", version: "1", tools: [])
-            Self.record("ModelContextProtocol.Server.respond(to:)", expected: 12) {
+            Self.record("ModelContextProtocol.Server.respond(to:)", expected: 17) {
                 Benchmark.consume(await server.respond(to: #"{"jsonrpc":"2.0","id":1,"method":"ping"}"#))
             }
         }

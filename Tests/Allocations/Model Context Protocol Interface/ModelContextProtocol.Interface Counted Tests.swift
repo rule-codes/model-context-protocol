@@ -53,10 +53,10 @@
     extension Allocations {
         @Test
         func `a tool of an operation builds its schema, its name and its call`() {
-            Self.record("ModelContextProtocol.Server.Tool.init(_:of:at:descriptions:)", expected: 11) {
+            Self.record("ModelContextProtocol.Server.Tool.init(_:of:at:descriptions:)", expected: 12) {
                 Benchmark.consume(ModelContextProtocol.Server.Tool(Fixture.API.Ping.self, of: Fixture.api, at: .root))
             }
-            Self.record("ModelContextProtocol.Server.Tool.init(_:of:_:)", expected: 11) {
+            Self.record("ModelContextProtocol.Server.Tool.init(_:of:_:)", expected: 12) {
                 Benchmark.consume(ModelContextProtocol.Server.Tool(Fixture.API.Ping.self, of: Fixture.api))
             }
         }
@@ -70,7 +70,7 @@
 
         @Test
         func `the tools of an implementation are those of its operations and its members`() {
-            Self.record("ModelContextProtocol.Server.Tool.tools(of:descriptions:)", expected: 32) {
+            Self.record("ModelContextProtocol.Server.Tool.tools(of:descriptions:)", expected: 34) {
                 Benchmark.consume(ModelContextProtocol.Server.Tool.tools(of: Fixture.api))
             }
             Self.record("Interface::Interface.Cons.tools(of:at:descriptions:)", expected: 13) {

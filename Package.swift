@@ -130,7 +130,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-6570", branch: "main"),
         .package(url: "https://github.com/rule-codes/async", branch: "main"),
-        .package(url: "https://github.com/rule-codes/calendar", branch: "main", traits: ["Gregorian"]),
         .package(url: "https://github.com/rule-codes/lock", branch: "main"),
         .package(url: "https://github.com/rule-codes/http-server", branch: "main"),
         .package(url: "https://github.com/rule-codes/iterator", branch: "main"),
@@ -150,7 +149,6 @@ let package = Package(
             dependencies: [
                 .target(name: "Model Context Protocol"),
                 .product(name: "Async Promise", package: "async"),
-                .product(name: "Calendar Gregorian", package: "calendar"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "JSON", package: "json"),
                 .product(name: "JSON RPC", package: "json-rpc"),

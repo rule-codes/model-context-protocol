@@ -1,5 +1,4 @@
 import Async_Promise
-import Calendar_Gregorian
 import IETF_RFC_3339
 import IETF_RFC_8259
 import JSON_RPC
@@ -23,18 +22,21 @@ extension ModelContextProtocol.Server {
             _ tasks: ModelContextProtocol.Server.Tasks,
             milliseconds: Int?,
             told: @escaping @Sendable (ModelContextProtocol.Task) -> Void
-        ) {
+        ) throws(JSON_RPC::JSONRPC.Error) {
             id = tasks.unguessable()
             started = tasks.now()
             now = tasks.now
             self.told = told
+            guard let created = Self.text(started) else {
+                throw JSON_RPC::JSONRPC.Error(code: .internalError, message: "The clock's time is outside the years 0000 to 9999")
+            }
             state = Lock(
                 State(
                     task: ModelContextProtocol.Task(
                         id: id,
                         status: .working,
-                        createdAt: Self.text(started),
-                        lastUpdatedAt: Self.text(started),
+                        createdAt: created,
+                        lastUpdatedAt: created,
                         milliseconds: min(max(milliseconds ?? .max, 0), Self.milliseconds(tasks.longest)),
                         pollIntervalMilliseconds: tasks.poll.map(Self.milliseconds)
                     )
@@ -45,8 +47,12 @@ extension ModelContextProtocol.Server {
 }
 
 extension ModelContextProtocol.Server.Work {
-    static func text(_ instant: Time.Instant) -> String {
-        IETF.RFC.`3339`.DateTime(time: Calendar.Gregorian.Moment(instant), precision: 3).description
+    static func text(_ instant: Time.Instant) -> String? {
+        do throws(IETF.RFC.`3339`.DateTime.Error) {
+            return try IETF.RFC.`3339`.DateTime(instant, precision: 3).description
+        } catch {
+            return nil
+        }
     }
 
     static func milliseconds(_ duration: Duration) -> Int { Int(clamping: duration.attoseconds / 1_000_000_000_000_000) }

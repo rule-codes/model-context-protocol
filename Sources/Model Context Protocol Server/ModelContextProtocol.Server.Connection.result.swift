@@ -263,7 +263,7 @@ extension ModelContextProtocol.Server.Connection {
         sweep(instance.server)
         let version = call.exchange.version
         let send = send
-        let work = ModelContextProtocol.Server.Work(tasks, milliseconds: milliseconds) { task in
+        let work = try ModelContextProtocol.Server.Work(tasks, milliseconds: milliseconds) { task in
             if let line = Self.line(ModelContextProtocol.Task.Changed(task: task), in: version) { send(line) }
         }
         let exchange = ModelContextProtocol.Server.Exchange(version: version, work: work, connection: self, send: send)

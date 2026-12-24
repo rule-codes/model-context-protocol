@@ -187,6 +187,32 @@ struct `ModelContextProtocol.Server.Tasks Tests` {
     }
 
     @Test
+    func `a clock outside the years 0000 to 9999 makes no task`() async throws {
+        let watch = Watch()
+        watch.seconds.withLock { $0 = 253_402_300_800 }
+        let client = try await Self.client([Self.tool("quick", .optional) { _, _ in .failure("quick") }], watch.tasks())
+        #expect(Int(try await client.call(1, "tools/call", #""name":"quick","task":{}"#).error.code) == -32603)
+        #expect(try await client.call(2, "tasks/list").result.tasks.array?.isEmpty == true)
+    }
+
+    @Test
+    func `a change the clock cannot date keeps the date last written`() async throws {
+        let gate = Async.Gate()
+        let tool = Self.tool("slow", .optional) { _, _ in
+            await gate.wait()
+            return .failure("late")
+        }
+        let watch = Watch()
+        let client = try await Self.client([tool], watch.tasks())
+        _ = try await client.call(1, "tools/call", #""name":"slow","task":{"ttl":1000}"#)
+        watch.seconds.withLock { $0 = 253_402_300_800 }
+        gate.open()
+        let changed = try await client.next()
+        #expect(String(changed.params.status) == "failed")
+        #expect(String(changed.params.lastUpdatedAt) == "2023-11-14T22:13:20.000Z")
+    }
+
+    @Test
     func `a task of one client is not there for another`() async throws {
         var server = Fixture.server([Self.tool("quick", .optional) { _, _ in .failure("quick") }])
         server.tasks = Watch().tasks()

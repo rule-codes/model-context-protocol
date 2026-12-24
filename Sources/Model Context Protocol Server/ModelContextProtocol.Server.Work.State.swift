@@ -13,13 +13,13 @@ extension ModelContextProtocol.Server.Work {
 extension ModelContextProtocol.Server.Work.State {
     mutating func move(
         to status: ModelContextProtocol.Task.Status,
-        at time: String,
+        at time: String?,
         message: String? = nil
     ) -> ModelContextProtocol.Task? {
         guard !task.status.isTerminal else { return nil }
         task.status = status
         task.statusMessage = message
-        task.lastUpdatedAt = time
+        if let time { task.lastUpdatedAt = time }
         return task
     }
 }

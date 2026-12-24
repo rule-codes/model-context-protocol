@@ -26,8 +26,17 @@ struct `ModelContextProtocol.Client Tests` {
         clock: some Swift::Clock<Duration> = Clock.Test(),
         _ body: (MCP.Client) async throws(MCP.Client.Error) -> Value
     ) async throws(MCP.Client.Error) -> Value {
+        try await run(over: peer.transport, settings, clock: clock, body)
+    }
+
+    static func run<Value>(
+        over transport: MCP.Client.Transport,
+        _ settings: MCP.Client.Settings,
+        clock: some Swift::Clock<Duration>,
+        _ body: (MCP.Client) async throws(MCP.Client.Error) -> Value
+    ) async throws(MCP.Client.Error) -> Value {
         do throws(Either<MCP.Client.Error, MCP.Client.Error>) {
-            return try await MCP.Client.run(over: peer.transport, as: settings, clock: clock, body)
+            return try await MCP.Client.run(over: transport, as: settings, clock: clock, body)
         } catch {
             switch error {
             case .left(let error), .right(let error): throw error

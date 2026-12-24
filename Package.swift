@@ -311,7 +311,9 @@ let package = Package(
                 .product(name: "Clock Concurrency", package: "clock"),
                 .product(name: "Either", package: "either"),
                 .product(name: "JSON", package: "json"),
+                .product(name: "IETF RFC 6570", package: "ietf-rfc-6570"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
+                .product(name: "Time", package: "time"),
             ]
         ),
         .testTarget(

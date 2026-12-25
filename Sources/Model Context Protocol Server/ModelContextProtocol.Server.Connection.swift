@@ -1,4 +1,5 @@
 import Async_Promise
+import IETF_RFC_3986
 import IETF_RFC_8259
 import JSON
 package import JSON_RPC
@@ -90,7 +91,7 @@ extension ModelContextProtocol.Server.Connection {
                 case .tools: state.declared?.tools
                 case .prompts: state.declared?.prompts
                 case .resources: state.declared?.resources
-                case .resource(let uri): state.subscriptions.contains(uri)
+                case .resource(let uri): state.subscriptions.contains(uri.value)
                 }
             return (isTold == true ? state.version : nil, Swift.Array(state.listeners.values))
         }

@@ -1,3 +1,4 @@
+public import IETF_RFC_6838
 public import IETF_RFC_8259
 public import JSON_RPC
 import Product_Macro
@@ -9,7 +10,7 @@ extension ModelContextProtocol.Resource {
         public var name: String
         public var title: String?
         public var description: String?
-        public var mimeType: String?
+        public var mimeType: IETF.RFC.`6838`.MediaType?
         public var annotations: ModelContextProtocol.Annotations?
         public var icons: [ModelContextProtocol.Icon]?
         public var meta: ModelContextProtocol.Meta?
@@ -27,7 +28,7 @@ extension ModelContextProtocol.Resource.Template {
         let name = try reader.string("name")
         self.init(uriTemplate: uriTemplate, name: name)
         description = try reader.string(ifPresent: "description")
-        mimeType = try reader.string(ifPresent: "mimeType")
+        mimeType = try reader.mediaType(ifPresent: "mimeType")
         annotations = try reader.node(ifPresent: "annotations")
         if version >= .`2025-06-18` {
             title = try reader.string(ifPresent: "title")
@@ -44,7 +45,7 @@ extension ModelContextProtocol.Resource.Template {
         writer.string("uriTemplate", uriTemplate)
         writer.string("name", name)
         writer.string("description", description)
-        writer.string("mimeType", mimeType)
+        writer.string("mimeType", mimeType?.description)
         try writer.node("annotations", annotations)
         if version >= .`2025-06-18` {
             writer.string("title", title)

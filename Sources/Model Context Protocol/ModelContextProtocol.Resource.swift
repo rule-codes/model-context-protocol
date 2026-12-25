@@ -1,3 +1,5 @@
+public import IETF_RFC_3986
+public import IETF_RFC_6838
 public import IETF_RFC_8259
 public import JSON_RPC
 import Product_Macro
@@ -5,11 +7,11 @@ import Product_Macro
 extension ModelContextProtocol {
     @Memberwise
     @frozen public struct Resource: ModelContextProtocol.Representable {
-        public var uri: String
+        public var uri: IETF.RFC.`3986`.URI
         public var name: String
         public var title: String?
         public var description: String?
-        public var mimeType: String?
+        public var mimeType: IETF.RFC.`6838`.MediaType?
         public var annotations: ModelContextProtocol.Annotations?
         public var size: Int?
         public var icons: [ModelContextProtocol.Icon]?
@@ -24,11 +26,11 @@ extension ModelContextProtocol.Resource {
         in version: ModelContextProtocol.Version
     ) throws(JSON_RPC::JSONRPC.Error) {
         var reader = try ModelContextProtocol.Reader(value, in: version)
-        let uri = try reader.string("uri")
+        let uri = try reader.uri("uri")
         let name = try reader.string("name")
         self.init(uri: uri, name: name)
         description = try reader.string(ifPresent: "description")
-        mimeType = try reader.string(ifPresent: "mimeType")
+        mimeType = try reader.mediaType(ifPresent: "mimeType")
         annotations = try reader.node(ifPresent: "annotations")
         size = try reader.int(ifPresent: "size")
         if version >= .`2025-06-18` {
@@ -43,10 +45,10 @@ extension ModelContextProtocol.Resource {
         in version: ModelContextProtocol.Version
     ) throws(JSON_RPC::JSONRPC.Error) -> IETF.RFC.`8259`.Value {
         var writer = ModelContextProtocol.Writer(in: version)
-        writer.string("uri", uri)
+        writer.string("uri", uri.value)
         writer.string("name", name)
         writer.string("description", description)
-        writer.string("mimeType", mimeType)
+        writer.string("mimeType", mimeType?.description)
         try writer.node("annotations", annotations)
         writer.int("size", size)
         if version >= .`2025-06-18` {

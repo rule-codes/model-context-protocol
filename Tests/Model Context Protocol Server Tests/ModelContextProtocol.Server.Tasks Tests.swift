@@ -1,5 +1,6 @@
 import Async_Promise
 import Cardinal
+import IETF_RFC_3986
 import JSON
 import Lock
 import Model_Context_Protocol_Server
@@ -92,7 +93,7 @@ struct `ModelContextProtocol.Server.Tasks Tests` {
     @Test
     func `a task that asks waits for its result to be fetched, and then goes on`() async throws {
         let tool = Self.tool("ask", .required) { _, context throws(JSONRPC.Error) in
-            ModelContextProtocol.Tool.Call.Result(value: .object([("root", .string(try await context.roots()[0].uri))]))
+            ModelContextProtocol.Tool.Call.Result(value: .object([("root", .string(try await context.roots()[0].uri.value))]))
         }
         let client = try await Self.client([tool], Watch().tasks(), capabilities: #"{"roots":{}}"#)
         client.ask(1, "tools/call", #""name":"ask","task":{}"#)

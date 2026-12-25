@@ -1,5 +1,6 @@
 import Clock_Concurrency
 import Either
+import IETF_RFC_3986
 import IETF_RFC_8259
 import JSON
 import Model_Context_Protocol_Client
@@ -129,9 +130,9 @@ extension `ModelContextProtocol.Client Tests` {
             }
         }
         try await Self.run(peer) { client throws(MCP.Client.Error) in
-            #expect(try await client.resources().map(\.uri) == ["a:1", "a:2"])
+            #expect(try await client.resources().map(\.uri.value) == ["a:1", "a:2"])
             #expect(try await client.templates().map(\.uriTemplate) == ["a:{n}"])
-            #expect(try await client.read(MCP.Resource.Read(uri: "a:1")).contents.count == 1)
+            #expect(try await client.read(MCP.Resource.Read(uri: IETF.RFC.`3986`.URI(unchecked: "a:1"))).contents.count == 1)
             #expect(try await client.prompts().map(\.name) == ["greet"])
             #expect(try await client.prompt(MCP.Prompt.Get(name: "greet")).messages.count == 1)
             let completion = MCP.Completion(reference: .prompt(name: "greet", title: nil), argument: .init(name: "language", value: "sw"))
@@ -239,7 +240,7 @@ extension `ModelContextProtocol.Client Tests` {
             MCP.Sampling.CreateMessage.Result(role: .assistant, content: .block(.content(.text(MCP.Content.Text("Paris")))), model: "m")
         },
         elicitation: { _ throws(JSONRPC.Error) in MCP.Elicitation.Create.Result(action: .accept, content: ["name": "octocat"]) },
-        roots: { () throws(JSONRPC.Error) in [MCP.Root(uri: "file:///work")] }
+        roots: { () throws(JSONRPC.Error) in [MCP.Root(uri: IETF.RFC.`3986`.URI(unchecked: "file:///work"))] }
     )
 
     static let questions = [
@@ -501,10 +502,10 @@ extension `ModelContextProtocol.Client Tests` {
         }
         let notices = Log<MCP.Client.Notice>()
         let settings = Self.settings { notice in notices.append(notice) }
-        _ = try await Self.run(peer, settings) { client throws(MCP.Client.Error) in try await client.ask(MCP.Resource.Subscribe(uri: "a:1")) }
+        _ = try await Self.run(peer, settings) { client throws(MCP.Client.Error) in try await client.ask(MCP.Resource.Subscribe(uri: IETF.RFC.`3986`.URI(unchecked: "a:1"))) }
         #expect(
             notices.all == [
-                .tools, .prompts, .resources, .resource(MCP.Resource.Updated(uri: "a:1")),
+                .tools, .prompts, .resources, .resource(MCP.Resource.Updated(uri: IETF.RFC.`3986`.URI(unchecked: "a:1"))),
                 .message(MCP.Logging.Message(level: .info, data: "hello")),
             ]
         )

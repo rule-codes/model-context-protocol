@@ -1,4 +1,5 @@
 import Async_Promise
+import IETF_RFC_3986
 import JSON
 import Model_Context_Protocol_Server
 import Testing
@@ -25,7 +26,7 @@ struct `ModelContextProtocol.Server.Connection Tests` {
         ModelContextProtocol.Server(
             info: ModelContextProtocol.Implementation(name: "live", version: "1"),
             tools: tools,
-            resources: [ModelContextProtocol.Server.Resource(definition: ModelContextProtocol.Resource(uri: "note://one", name: "one")) { _ in "first" }],
+            resources: [ModelContextProtocol.Server.Resource(definition: ModelContextProtocol.Resource(uri: IETF.RFC.`3986`.URI(unchecked: "note://one"), name: "one")) { _ in "first" }],
             logs: logs
         )
     }
@@ -132,7 +133,7 @@ struct `ModelContextProtocol.Server.Connection Tests` {
         let second = try await Client(shared, version)
         #expect(try await first.call(1, "resources/subscribe", #""uri":"note://one""#).result.isObject)
         #expect(Int(try await first.call(2, "resources/subscribe", #""uri":"note://none""#).error.code) == -32002)
-        shared.tell(ModelContextProtocol.Resource.Updated(uri: "note://one"))
+        shared.tell(ModelContextProtocol.Resource.Updated(uri: IETF.RFC.`3986`.URI(unchecked: "note://one")))
         let updated = try await first.next()
         #expect(String(updated.method) == "notifications/resources/updated")
         #expect(String(updated.params.uri) == "note://one")
@@ -141,7 +142,7 @@ struct `ModelContextProtocol.Server.Connection Tests` {
         #expect(String(try await second.next().method) == "notifications/resources/list_changed")
         #expect(try await first.call(3, "resources/list").result.resources.array?.isEmpty == true)
         #expect(try await first.call(4, "resources/unsubscribe", #""uri":"note://one""#).result.isObject)
-        shared.tell(ModelContextProtocol.Resource.Updated(uri: "note://one"))
+        shared.tell(ModelContextProtocol.Resource.Updated(uri: IETF.RFC.`3986`.URI(unchecked: "note://one")))
         shared.update { $0.instructions = "no list changed" }
         #expect(Int(try await first.call(5, "resources/list").id) == 5)
     }
@@ -171,8 +172,8 @@ struct `ModelContextProtocol.Server.Connection Tests` {
         #expect(Bool(acknowledged.params.notifications.toolsListChanged) == true)
         #expect(acknowledged.params.notifications.promptsListChanged.isNull)
         shared.update { $0.resources.removeAll() }
-        shared.tell(ModelContextProtocol.Resource.Updated(uri: "note://two"))
-        shared.tell(ModelContextProtocol.Resource.Updated(uri: "note://one"))
+        shared.tell(ModelContextProtocol.Resource.Updated(uri: IETF.RFC.`3986`.URI(unchecked: "note://two")))
+        shared.tell(ModelContextProtocol.Resource.Updated(uri: IETF.RFC.`3986`.URI(unchecked: "note://one")))
         let updated = try await client.next()
         #expect(String(updated.params.uri) == "note://one")
         #expect(Int(updated.params["_meta"][mark]) == 9)
@@ -206,7 +207,7 @@ struct `ModelContextProtocol.Server.Connection Tests` {
                     Self.tool("where") { _, context throws(JSONRPC.Error) in
                         let roots = try await context.roots()
                         context.log(.info, "found")
-                        return ModelContextProtocol.Tool.Call.Result(value: .object([("root", .string(roots[0].uri))]))
+                        return ModelContextProtocol.Tool.Call.Result(value: .object([("root", .string(roots[0].uri.value))]))
                     }
                 ],
                 logs: true

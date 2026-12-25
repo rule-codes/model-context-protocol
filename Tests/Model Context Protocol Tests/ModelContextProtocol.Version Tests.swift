@@ -1,3 +1,6 @@
+import IETF_RFC_3339
+import IETF_RFC_3986
+import IETF_RFC_6838
 import IETF_RFC_8259
 import JSON_RPC
 import Model_Context_Protocol
@@ -118,14 +121,15 @@ struct `ModelContextProtocol.Version Tests` {
     }
 
     @Test
-    func `content that a revision does not have is refused`() {
-        let audio = MCP.Content.audio(MCP.Content.Media(data: "AA==", mimeType: "audio/wav"))
+    func `content that a revision does not have is refused`() throws {
+        let audio = MCP.Content.audio(MCP.Content.Media(data: "AA==", mimeType: try IETF.RFC.`6838`.MediaType("audio/wav")))
         #expect(Self.refused { try audio.value(in: "2024-11-05") })
         #expect(!Self.refused { try audio.value(in: "2025-03-26") })
-        let link = MCP.Content.resourceLink(MCP.Resource(uri: "file:///a", name: "a"))
+        let link = MCP.Content.resourceLink(MCP.Resource(uri: IETF.RFC.`3986`.URI(unchecked: "file:///a"), name: "a"))
         #expect(Self.refused { try link.value(in: "2025-03-26") })
         #expect(!Self.refused { try link.value(in: "2025-06-18") })
-        let task = MCP.Task(id: "1", status: .working, createdAt: "t", lastUpdatedAt: "t")
+        let date = try IETF.RFC.`3339`.DateTime("2025-01-01T00:00:00Z")
+        let task = MCP.Task(id: "1", status: .working, createdAt: date, lastUpdatedAt: date)
         #expect(Self.refused { try task.value(in: "2026-07-28") })
         #expect(Self.refused { try MCP.Batch(messages: [[:]]).value(in: "2025-06-18") })
     }
@@ -159,7 +163,8 @@ struct `ModelContextProtocol.Version Tests` {
     @Test
     func `tasks of 2025-11-25 fit its schema`() throws {
         let definitions = try Specification.definitions("2025-11-25")
-        let task = MCP.Task(id: "1", status: .inputRequired, createdAt: "t", lastUpdatedAt: "t")
+        let date = try IETF.RFC.`3339`.DateTime("2025-01-01T00:00:00Z")
+        let task = MCP.Task(id: "1", status: .inputRequired, createdAt: date, lastUpdatedAt: date)
         let written: [(String, Value)] = [
             ("Task", try task.value(in: "2025-11-25")),
             ("TaskStatusNotification", try MCP.Task.Changed(task: task).notification(in: "2025-11-25").value),

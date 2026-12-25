@@ -27,7 +27,7 @@ extension ModelContextProtocol.Server {
             started = tasks.now()
             now = tasks.now
             self.told = told
-            guard let created = Self.text(started) else {
+            guard let created = Self.time(started) else {
                 throw JSON_RPC::JSONRPC.Error(code: .internalError, message: "The clock's time is outside the years 0000 to 9999")
             }
             state = Lock(
@@ -47,9 +47,9 @@ extension ModelContextProtocol.Server {
 }
 
 extension ModelContextProtocol.Server.Work {
-    static func text(_ instant: Time.Instant) -> String? {
+    static func time(_ instant: Time.Instant) -> IETF.RFC.`3339`.DateTime? {
         do throws(IETF.RFC.`3339`.DateTime.Error) {
-            return try IETF.RFC.`3339`.DateTime(instant, precision: 3).description
+            return try IETF.RFC.`3339`.DateTime(instant, precision: 3)
         } catch {
             return nil
         }
@@ -73,7 +73,7 @@ extension ModelContextProtocol.Server.Work {
     func pause() {
         let task = state.withLock { state -> ModelContextProtocol.Task? in
             state.questions += 1
-            return state.questions == 1 ? state.move(to: .inputRequired, at: Self.text(now())) : nil
+            return state.questions == 1 ? state.move(to: .inputRequired, at: Self.time(now())) : nil
         }
         if let task { told(task) }
     }
@@ -81,7 +81,7 @@ extension ModelContextProtocol.Server.Work {
     func resume() {
         let task = state.withLock { state -> ModelContextProtocol.Task? in
             state.questions -= 1
-            return state.questions == 0 ? state.move(to: .working, at: Self.text(now())) : nil
+            return state.questions == 0 ? state.move(to: .working, at: Self.time(now())) : nil
         }
         if let task { told(task) }
     }
@@ -92,7 +92,7 @@ extension ModelContextProtocol.Server.Work {
         _ result: Swift::Result<IETF.RFC.`8259`.Value, JSON_RPC::JSONRPC.Error>,
         message: String? = nil
     ) -> ModelContextProtocol.Task? {
-        let task = state.withLock { $0.move(to: status, at: Self.text(now()), message: message) }
+        let task = state.withLock { $0.move(to: status, at: Self.time(now()), message: message) }
         guard let task else { return nil }
         outcome.fulfill(result)
         told(task)

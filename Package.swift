@@ -142,6 +142,9 @@ let package = Package(
             name: "Model Context Protocol",
             dependencies: [
                 .product(name: "JSON RPC", package: "json-rpc"),
+                .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
                 .product(name: "Product Macro", package: "product"),
             ]
@@ -272,6 +275,9 @@ let package = Package(
         .testTarget(
             name: "Model Context Protocol Tests",
             dependencies: [
+                .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
                 .target(name: "Model Context Protocol"),
                 .product(name: "JSON", package: "json"),
                 .product(name: "JSON RPC", package: "json-rpc"),
@@ -282,6 +288,8 @@ let package = Package(
         .testTarget(
             name: "Model Context Protocol Server Tests",
             dependencies: [
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
                 .target(name: "Model Context Protocol Server"),
                 .product(name: "Async Promise", package: "async"),
                 .product(name: "Cardinal", package: "cardinal"),
@@ -295,6 +303,7 @@ let package = Package(
         .testTarget(
             name: "Model Context Protocol Server Stream Tests",
             dependencies: [
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .target(name: "Model Context Protocol Server"),
                 .target(name: "Model Context Protocol Server Stream"),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["Stream"])),
@@ -308,6 +317,7 @@ let package = Package(
         .testTarget(
             name: "Model Context Protocol Client Tests",
             dependencies: [
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .target(name: "Model Context Protocol Client"),
                 .target(name: "Model Context Protocol Server"),
                 .product(name: "Clock Concurrency", package: "clock"),

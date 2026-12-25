@@ -1,3 +1,5 @@
+import IETF_RFC_3986
+
 #if Stream
     import Byte
     import Cardinal
@@ -20,7 +22,7 @@
                     ModelContextProtocol.Server.Tool(
                         definition: ModelContextProtocol.Tool(name: "root", inputSchema: .object(["type": .string("object")])),
                         answer: { _, context throws(JSONRPC.Error) in
-                            ModelContextProtocol.Tool.Call.Result(value: .object([("root", .string(try await context.roots()[0].uri))]))
+                            ModelContextProtocol.Tool.Call.Result(value: .object([("root", .string(try await context.roots()[0].uri.value))]))
                         }
                     )
                 ]

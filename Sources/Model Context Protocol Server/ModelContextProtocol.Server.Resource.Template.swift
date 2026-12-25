@@ -1,3 +1,4 @@
+public import IETF_RFC_3986
 public import IETF_RFC_6570
 public import IETF_RFC_6838
 public import JSON_RPC
@@ -27,7 +28,7 @@ extension ModelContextProtocol.Server.Resource {
                 name: name,
                 title: title,
                 description: description,
-                mimeType: mimeType?.description,
+                mimeType: mimeType,
                 annotations: annotations,
                 icons: icons
             )
@@ -38,6 +39,6 @@ extension ModelContextProtocol.Server.Resource {
 
 extension ModelContextProtocol.Server.Resource.Template {
     public typealias Read =
-        @Sendable (_ uri: String, _ values: [String: String], _ context: ModelContextProtocol.Server.Context)
+        @Sendable (_ uri: IETF.RFC.`3986`.URI, _ values: [String: String], _ context: ModelContextProtocol.Server.Context)
         async throws(JSON_RPC::JSONRPC.Error) -> ModelContextProtocol.Resource.Read.Result?
 }

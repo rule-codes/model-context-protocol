@@ -17,7 +17,7 @@ extension ModelContextProtocol.Server {
     }
 
     func read(
-        _ asked: String,
+        _ asked: IETF.RFC.`3986`.URI,
         _ context: Context
     ) async throws(JSON_RPC::JSONRPC.Error) -> ModelContextProtocol.Resource.Read.Result? {
         if let resource = resources.first(where: { $0.definition.uri == asked }) { return try await resource.read(context) }
@@ -27,14 +27,12 @@ extension ModelContextProtocol.Server {
         return nil
     }
 
-    func holds(_ asked: String) -> Bool {
+    func holds(_ asked: IETF.RFC.`3986`.URI) -> Bool {
         resources.contains { $0.definition.uri == asked } || !matches(asked).isEmpty
     }
 
-    private func matches(_ text: String) -> [(template: Resource.Template, values: [String: String])] {
-        let uri: IETF.RFC.`3986`.URI
-        do throws(IETF.RFC.`3986`.Error) { uri = try IETF.RFC.`3986`.URI(text) } catch { return [] }
-        return templates.compactMap { template in template.matcher.match(uri).map { (template, $0) } }
+    private func matches(_ uri: IETF.RFC.`3986`.URI) -> [(template: Resource.Template, values: [String: String])] {
+        templates.compactMap { template in template.matcher.match(uri).map { (template, $0) } }
     }
 
     func prompt(
@@ -60,7 +58,7 @@ extension ModelContextProtocol.Server {
             guard prompts.contains(where: { $0.definition.name == name }) else { throw .invalid("Unknown prompt: \(name)") }
 
         case .resource(let uri):
-            guard templates.contains(where: { $0.definition.uriTemplate == uri }) || resources.contains(where: { $0.definition.uri == uri })
+            guard templates.contains(where: { $0.definition.uriTemplate == uri }) || resources.contains(where: { $0.definition.uri.value == uri })
             else { throw .missing(resource: uri, in: context.version) }
         }
         let completion = completions.first { $0.argument == request.argument.name && $0.completes(request.reference) }

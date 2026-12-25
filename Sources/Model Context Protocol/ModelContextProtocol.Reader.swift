@@ -1,3 +1,6 @@
+internal import IETF_RFC_3339
+internal import IETF_RFC_3986
+internal import IETF_RFC_6838
 internal import IETF_RFC_8259
 internal import JSON_RPC
 
@@ -54,6 +57,45 @@ extension ModelContextProtocol.Reader {
 
     mutating func string(ifPresent key: String) throws(JSON_RPC::JSONRPC.Error) -> String? {
         try optional(key, \.string)
+    }
+
+    mutating func parsed<T, E: Swift::Error>(
+        ifPresent key: String,
+        _ parse: (String) throws(E) -> T
+    ) throws(JSON_RPC::JSONRPC.Error) -> T? {
+        guard let text = try string(ifPresent: key) else { return nil }
+        do throws(E) {
+            return try parse(text)
+        } catch {
+            throw Self.invalid("invalid \(key)")
+        }
+    }
+
+    mutating func uri(ifPresent key: String) throws(JSON_RPC::JSONRPC.Error) -> IETF.RFC.`3986`.URI? {
+        try parsed(ifPresent: key) { text throws(IETF.RFC.`3986`.Error) in try IETF.RFC.`3986`.URI(text) }
+    }
+
+    mutating func uri(_ key: String) throws(JSON_RPC::JSONRPC.Error) -> IETF.RFC.`3986`.URI {
+        guard let value = try uri(ifPresent: key) else { throw Self.invalid("missing \(key)") }
+        return value
+    }
+
+    mutating func mediaType(ifPresent key: String) throws(JSON_RPC::JSONRPC.Error) -> IETF.RFC.`6838`.MediaType? {
+        try parsed(ifPresent: key) { text throws(IETF.RFC.`6838`.MediaType.Error) in try IETF.RFC.`6838`.MediaType(text) }
+    }
+
+    mutating func mediaType(_ key: String) throws(JSON_RPC::JSONRPC.Error) -> IETF.RFC.`6838`.MediaType {
+        guard let value = try mediaType(ifPresent: key) else { throw Self.invalid("missing \(key)") }
+        return value
+    }
+
+    mutating func dateTime(ifPresent key: String) throws(JSON_RPC::JSONRPC.Error) -> IETF.RFC.`3339`.DateTime? {
+        try parsed(ifPresent: key) { text throws(IETF.RFC.`3339`.DateTime.Error) in try IETF.RFC.`3339`.DateTime(text) }
+    }
+
+    mutating func dateTime(_ key: String) throws(JSON_RPC::JSONRPC.Error) -> IETF.RFC.`3339`.DateTime {
+        guard let value = try dateTime(ifPresent: key) else { throw Self.invalid("missing \(key)") }
+        return value
     }
 
     mutating func bool(ifPresent key: String) throws(JSON_RPC::JSONRPC.Error) -> Bool? {

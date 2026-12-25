@@ -16,7 +16,7 @@ struct `ModelContextProtocol.Client.run Tests` {
     }
 
     static func resource(_ name: String) -> MCP.Server.Resource {
-        MCP.Server.Resource(definition: MCP.Resource(uri: "note://\(name)", name: name)) { _ in "the text of \(name)" }
+        MCP.Server.Resource(definition: MCP.Resource(uri: IETF.RFC.`3986`.URI(unchecked: "note://\(name)"), name: name)) { _ in "the text of \(name)" }
     }
 
     static func prompt(_ name: String) -> MCP.Server.Prompt {
@@ -85,8 +85,8 @@ extension `ModelContextProtocol.Client.run Tests` {
             #expect(client.agreement.version == version)
             #expect(try await client.resources().map(\.name) == ["one", "two", "three"])
             #expect(try await client.templates().map(\.uriTemplate) == ["user://{name}"])
-            #expect(try await client.read(MCP.Resource.Read(uri: "note://two")).contents.map(\.body) == [.text("the text of two")])
-            #expect(try await client.read(MCP.Resource.Read(uri: "user://ann")).contents.map(\.body) == [.text("I am ann")])
+            #expect(try await client.read(MCP.Resource.Read(uri: IETF.RFC.`3986`.URI(unchecked: "note://two"))).contents.map(\.body) == [.text("the text of two")])
+            #expect(try await client.read(MCP.Resource.Read(uri: IETF.RFC.`3986`.URI(unchecked: "user://ann"))).contents.map(\.body) == [.text("I am ann")])
         }
     }
 
@@ -105,7 +105,7 @@ extension `ModelContextProtocol.Client.run Tests` {
     func `a resource that is not there is refused`(version: MCP.Version) async throws {
         let host = MCP.Server.Instance(try Self.server(version))
         let error = await #expect(throws: MCP.Client.Error.self) {
-            try await Self.run(host) { client throws(MCP.Client.Error) in try await client.read(MCP.Resource.Read(uri: "note://none")) }
+            try await Self.run(host) { client throws(MCP.Client.Error) in try await client.read(MCP.Resource.Read(uri: IETF.RFC.`3986`.URI(unchecked: "note://none"))) }
         }
         guard case .refused(let refusal) = error else {
             Issue.record("not refused: \(String(describing: error))")
@@ -134,7 +134,7 @@ extension `ModelContextProtocol.Client.run Tests` {
         elicitation: { question throws(JSONRPC.Error) in
             MCP.Elicitation.Create.Result(action: .accept, content: ["name": .string("\(question.message) Ann")])
         },
-        roots: { () throws(JSONRPC.Error) in [MCP.Root(uri: "file:///a")] }
+        roots: { () throws(JSONRPC.Error) in [MCP.Root(uri: IETF.RFC.`3986`.URI(unchecked: "file:///a"))] }
     )
 
     @Test(arguments: MCP.Version.all)
@@ -142,7 +142,7 @@ extension `ModelContextProtocol.Client.run Tests` {
         let tool = Self.tool("asks") { _, context throws(JSONRPC.Error) in
             let message = MCP.Sampling.Message(role: .user, content: Self.text("Say hi"))
             let reply = try await context.sample(MCP.Sampling.CreateMessage(messages: [message], maxTokens: 10))
-            let roots = try await context.roots().map(\.uri)
+            let roots = try await context.roots().map(\.uri.value)
             return MCP.Tool.Call.Result(content: [.text(MCP.Content.Text("\(reply.model), \(roots)"))])
         }
         let host = MCP.Server.Instance(try Self.server(version, tools: [tool]))
@@ -258,8 +258,8 @@ extension `ModelContextProtocol.Client.run Tests` {
             server.prompts.append(prompt("new"))
             server.resources.append(resource("new"))
         }
-        host.tell(MCP.Resource.Updated(uri: "note://one"))
-        host.tell(MCP.Resource.Updated(uri: "note://two"))
+        host.tell(MCP.Resource.Updated(uri: IETF.RFC.`3986`.URI(unchecked: "note://one")))
+        host.tell(MCP.Resource.Updated(uri: IETF.RFC.`3986`.URI(unchecked: "note://two")))
     }
 
     static func name(_ notice: MCP.Client.Notice) -> String {
@@ -267,7 +267,7 @@ extension `ModelContextProtocol.Client.run Tests` {
         case .tools: "tools"
         case .prompts: "prompts"
         case .resources: "resources"
-        case .resource(let updated): updated.uri
+        case .resource(let updated): updated.uri.value
         case .listening: "listening"
         case .message, .elicitation, .task: "other"
         }
@@ -278,13 +278,13 @@ extension `ModelContextProtocol.Client.run Tests` {
         let notices = Log<MCP.Client.Notice>()
         let host = MCP.Server.Instance(try Self.server(version))
         try await Self.run(host, Fixture.settings { notices.append($0) }) { client throws(MCP.Client.Error) in
-            _ = try await client.ask(MCP.Resource.Subscribe(uri: "note://one"))
+            _ = try await client.ask(MCP.Resource.Subscribe(uri: IETF.RFC.`3986`.URI(unchecked: "note://one")))
             Self.change(host)
             #expect(try await client.tools().map(\.name) == ["none", "new"])
             #expect(Set(notices.all.map(Self.name)) == ["tools", "prompts", "resources", "note://one"])
             let told = notices.all.count
-            _ = try await client.ask(MCP.Resource.Unsubscribe(uri: "note://one"))
-            host.tell(MCP.Resource.Updated(uri: "note://one"))
+            _ = try await client.ask(MCP.Resource.Unsubscribe(uri: IETF.RFC.`3986`.URI(unchecked: "note://one")))
+            host.tell(MCP.Resource.Updated(uri: IETF.RFC.`3986`.URI(unchecked: "note://one")))
             _ = try await client.ask(MCP.Ping())
             #expect(notices.all.count == told)
         }

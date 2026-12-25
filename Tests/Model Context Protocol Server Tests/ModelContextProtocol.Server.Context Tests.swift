@@ -1,4 +1,5 @@
 import Async_Promise
+import IETF_RFC_3986
 import JSON
 import Model_Context_Protocol_Server
 import Testing
@@ -136,12 +137,13 @@ struct `ModelContextProtocol.Server.Context Tests` {
         let server = ModelContextProtocol.Server(
             info: ModelContextProtocol.Implementation(name: "asks", version: "1"),
             resources: [
-                ModelContextProtocol.Server.Resource(definition: ModelContextProtocol.Resource(uri: "root://first", name: "first")) { context throws(JSONRPC.Error) in try await context.roots()[0].uri
+                ModelContextProtocol.Server.Resource(definition: ModelContextProtocol.Resource(uri: IETF.RFC.`3986`.URI(unchecked: "root://first"), name: "first")) { context throws(JSONRPC.Error) in
+                    try await context.roots()[0].uri.value
                 }
             ],
             prompts: [
                 ModelContextProtocol.Server.Prompt(definition: ModelContextProtocol.Prompt(name: "root")) { _, context throws(JSONRPC.Error) in
-                    ModelContextProtocol.Prompt.Get.Result(description: try await context.roots()[0].uri, messages: [])
+                    ModelContextProtocol.Prompt.Get.Result(description: try await context.roots()[0].uri.value, messages: [])
                 }
             ]
         )

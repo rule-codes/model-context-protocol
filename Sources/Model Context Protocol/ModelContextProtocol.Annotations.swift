@@ -1,3 +1,4 @@
+public import IETF_RFC_3339
 public import IETF_RFC_8259
 public import JSON_RPC
 
@@ -5,13 +6,13 @@ extension ModelContextProtocol {
     @frozen public struct Annotations: ModelContextProtocol.Representable {
         public var audience: [ModelContextProtocol.Role]?
         public var priority: Double?
-        public var lastModified: String?
+        public var lastModified: IETF.RFC.`3339`.DateTime?
         public var other: IETF.RFC.`8259`.Object
 
         public init(
             audience: [ModelContextProtocol.Role]? = nil,
             priority: Double? = nil,
-            lastModified: String? = nil,
+            lastModified: IETF.RFC.`3339`.DateTime? = nil,
             other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
         ) {
             self.audience = audience
@@ -35,7 +36,7 @@ extension ModelContextProtocol.Annotations {
             audience = roles
         }
         priority = try reader.double(ifPresent: "priority")
-        if version >= .`2025-06-18` { lastModified = try reader.string(ifPresent: "lastModified") }
+        if version >= .`2025-06-18` { lastModified = try reader.dateTime(ifPresent: "lastModified") }
         other = reader.other
     }
 
@@ -45,7 +46,7 @@ extension ModelContextProtocol.Annotations {
         var writer = ModelContextProtocol.Writer(in: version)
         writer.strings("audience", audience?.map(\.rawValue))
         writer.double("priority", priority)
-        if version >= .`2025-06-18` { writer.string("lastModified", lastModified) }
+        if version >= .`2025-06-18` { writer.string("lastModified", lastModified?.description) }
         return writer.value(keeping: other)
     }
 }

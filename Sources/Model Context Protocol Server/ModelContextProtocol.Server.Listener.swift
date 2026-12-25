@@ -1,4 +1,5 @@
 import Async_Promise
+import IETF_RFC_3986
 import JSON_RPC
 import Lock
 import Model_Context_Protocol
@@ -37,7 +38,7 @@ extension ModelContextProtocol.Server.Listener {
             case .tools: filter.toolsListChanged == true
             case .prompts: filter.promptsListChanged == true
             case .resources: filter.resourcesListChanged == true
-            case .resource(let uri): filter.resourceSubscriptions?.contains(uri) == true
+            case .resource(let uri): filter.resourceSubscriptions?.contains(uri.value) == true
             }
         guard isWanted, let line = change.line(in: version, meta: meta) else { return }
         let isReady = waiting.withLock { waiting in

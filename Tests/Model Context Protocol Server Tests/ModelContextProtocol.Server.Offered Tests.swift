@@ -1,4 +1,5 @@
 import IETF_RFC_6570
+import IETF_RFC_6838
 import JSON
 import Model_Context_Protocol_Server
 import Testing
@@ -10,9 +11,11 @@ struct `ModelContextProtocol.Server.Offered Tests` {
         ModelContextProtocol.Server(
             info: ModelContextProtocol.Implementation(name: "offers", version: "1"),
             resources: [
-                ModelContextProtocol.Server.Resource(definition: ModelContextProtocol.Resource(uri: "note://one", name: "one", mimeType: "text/plain")) { _ in "first" },
-                ModelContextProtocol.Server.Resource(definition: ModelContextProtocol.Resource(uri: "note://two", name: "two")) { _ in "second" },
-                ModelContextProtocol.Server.Resource(definition: ModelContextProtocol.Resource(uri: "note://three", name: "three")) { _ in "third" },
+                ModelContextProtocol.Server.Resource(
+                    definition: ModelContextProtocol.Resource(uri: IETF.RFC.`3986`.URI(unchecked: "note://one"), name: "one", mimeType: try IETF.RFC.`6838`.MediaType("text/plain"))
+                ) { _ in "first" },
+                ModelContextProtocol.Server.Resource(definition: ModelContextProtocol.Resource(uri: IETF.RFC.`3986`.URI(unchecked: "note://two"), name: "two")) { _ in "second" },
+                ModelContextProtocol.Server.Resource(definition: ModelContextProtocol.Resource(uri: IETF.RFC.`3986`.URI(unchecked: "note://three"), name: "three")) { _ in "third" },
             ],
             templates: [
                 try ModelContextProtocol.Server.Resource.Template(

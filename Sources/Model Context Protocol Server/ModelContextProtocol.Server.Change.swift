@@ -1,3 +1,4 @@
+public import IETF_RFC_3986
 import Model_Context_Protocol
 
 extension ModelContextProtocol.Server {
@@ -5,7 +6,7 @@ extension ModelContextProtocol.Server {
         case tools
         case prompts
         case resources
-        case resource(String)
+        case resource(IETF.RFC.`3986`.URI)
     }
 }
 

@@ -25,9 +25,7 @@ extension ModelContextProtocol {
 extension ModelContextProtocol.Server {
     public init(
         name: String,
-        // swift-linter:disable:next raw concept
-        // REASON: MCP Implementation.version is a free string in the protocol (Version.Semantic and Version.Tools refuse what servers may send); ModelContextProtocol.Implementation holds it raw for the same reason.
-        version: String,
+        version: ModelContextProtocol.Implementation.Version,
         instructions: String? = nil,
         tools: [ModelContextProtocol.Server.Tool]
     ) {

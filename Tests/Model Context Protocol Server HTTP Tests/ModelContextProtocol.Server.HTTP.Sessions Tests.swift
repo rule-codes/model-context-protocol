@@ -133,7 +133,7 @@
         }
 
         static let roots = tool("roots") { _, context throws(JSONRPC.Error) in
-            ModelContextProtocol.Tool.Call.Result(value: .object([("root", .string(try await context.roots()[0].uri))]))
+            ModelContextProtocol.Tool.Call.Result(value: .object([("root", .string(try await context.roots()[0].uri.value))]))
         }
 
         @Test(arguments: [ModelContextProtocol.Version.`2025-03-26`, .`2025-06-18`, .`2025-11-25`])

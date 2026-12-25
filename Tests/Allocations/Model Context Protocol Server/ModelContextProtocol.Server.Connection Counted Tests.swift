@@ -63,7 +63,7 @@
 
         @Test
         func `a resource of a text holds its function in one closure`() {
-            let definition = ModelContextProtocol.Resource(uri: "a:b", name: "a")
+            let definition = ModelContextProtocol.Resource(uri: IETF.RFC.`3986`.URI(unchecked: "a:b"), name: "a")
             Self.record("ModelContextProtocol.Server.Resource.init(definition:text:)", expected: 1) {
                 Benchmark.consume(ModelContextProtocol.Server.Resource(definition: definition) { _ in "a" })
             }

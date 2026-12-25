@@ -1,3 +1,4 @@
+import IETF_RFC_3339
 import JSON_RPC
 import Model_Context_Protocol
 
@@ -13,7 +14,7 @@ extension ModelContextProtocol.Server.Work {
 extension ModelContextProtocol.Server.Work.State {
     mutating func move(
         to status: ModelContextProtocol.Task.Status,
-        at time: String?,
+        at time: IETF.RFC.`3339`.DateTime?,
         message: String? = nil
     ) -> ModelContextProtocol.Task? {
         guard !task.status.isTerminal else { return nil }

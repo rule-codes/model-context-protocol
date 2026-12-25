@@ -357,10 +357,10 @@
                 tools: [
                     MCP.Server.Tool(definition: MCP.Tool(name: "ask", inputSchema: ["type": "object"])) { _, context throws(JSONRPC.Error) in
                         context.progress(1)
-                        return MCP.Tool.Call.Result(content: [.text(MCP.Content.Text(try await context.roots()[0].uri))])
+                        return MCP.Tool.Call.Result(content: [.text(MCP.Content.Text(try await context.roots()[0].uri.value))])
                     }
                 ],
-                resources: [MCP.Server.Resource(definition: MCP.Resource(uri: "note://one", name: "one")) { _ in "first" }],
+                resources: [MCP.Server.Resource(definition: MCP.Resource(uri: IETF.RFC.`3986`.URI(unchecked: "note://one"), name: "one")) { _ in "first" }],
                 prompts: [
                     MCP.Server.Prompt(definition: MCP.Prompt(name: "greet")) { _, _ in
                         MCP.Prompt.Get.Result(messages: [MCP.Prompt.Message(role: .user, content: .text(MCP.Content.Text("Hello")))])
@@ -390,14 +390,14 @@
             let settings = MCP.Client.Settings(
                 info: MCP.Implementation(name: "test", version: "1"),
                 versions: [version],
-                answers: MCP.Client.Answers(roots: { () throws(JSONRPC.Error) in [MCP.Root(uri: "file:///work")] })
+                answers: MCP.Client.Answers(roots: { () throws(JSONRPC.Error) in [MCP.Root(uri: IETF.RFC.`3986`.URI(unchecked: "file:///work"))] })
             )
             let transport = MCP.Client.Transport.http(try IETF.RFC.`3986`.URI("https://example.com/mcp"), over: Self.site(host), clock: Clock.Test())
             let seen = Log<Double>()
             try await MCP.Client.run(over: transport, as: settings, clock: Clock.Test()) { client throws(MCP.Client.Error) in
                 #expect(client.agreement.version == version)
                 #expect(try await client.resources().map(\.name) == ["one"])
-                #expect(try await client.read(MCP.Resource.Read(uri: "note://one")).contents.map(\.body) == [.text("first")])
+                #expect(try await client.read(MCP.Resource.Read(uri: IETF.RFC.`3986`.URI(unchecked: "note://one"))).contents.map(\.body) == [.text("first")])
                 #expect(try await client.prompts().map(\.name) == ["greet"])
                 #expect(try await client.prompt(MCP.Prompt.Get(name: "greet")).messages.count == 1)
                 let who = MCP.Completion(reference: .prompt(name: "greet", title: nil), argument: .init(name: "who", value: ""))

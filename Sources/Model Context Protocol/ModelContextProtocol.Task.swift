@@ -1,3 +1,4 @@
+public import IETF_RFC_3339
 public import IETF_RFC_8259
 public import JSON_RPC
 import Product_Macro
@@ -8,8 +9,8 @@ extension ModelContextProtocol {
         public var id: String
         public var status: ModelContextProtocol.Task.Status
         public var statusMessage: String?
-        public var createdAt: String
-        public var lastUpdatedAt: String
+        public var createdAt: IETF.RFC.`3339`.DateTime
+        public var lastUpdatedAt: IETF.RFC.`3339`.DateTime
         public var milliseconds: Int?
         public var pollIntervalMilliseconds: Int?
         public var meta: ModelContextProtocol.Meta?
@@ -27,8 +28,8 @@ extension ModelContextProtocol.Task {
         let id = try reader.string("taskId")
         let status = try reader.required("status") { $0.string.flatMap(ModelContextProtocol.Task.Status.init(rawValue:)) }
         let statusMessage = try reader.string(ifPresent: "statusMessage")
-        let createdAt = try reader.string("createdAt")
-        let lastUpdatedAt = try reader.string("lastUpdatedAt")
+        let createdAt = try reader.dateTime("createdAt")
+        let lastUpdatedAt = try reader.dateTime("lastUpdatedAt")
         let ttl = try reader.required("ttl") { $0.isNull || $0.number?.int != nil ? $0 : nil }
         let poll = try reader.int(ifPresent: "pollInterval")
         let meta: ModelContextProtocol.Meta? = try reader.node(ifPresent: "_meta")
@@ -53,8 +54,8 @@ extension ModelContextProtocol.Task {
         writer.string("taskId", id)
         writer.string("status", status.rawValue)
         writer.string("statusMessage", statusMessage)
-        writer.string("createdAt", createdAt)
-        writer.string("lastUpdatedAt", lastUpdatedAt)
+        writer.string("createdAt", createdAt.description)
+        writer.string("lastUpdatedAt", lastUpdatedAt.description)
         if let milliseconds { writer.int("ttl", milliseconds) } else { writer.put("ttl", .null) }
         writer.int("pollInterval", pollIntervalMilliseconds)
         try writer.node("_meta", meta)

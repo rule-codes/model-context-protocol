@@ -1,3 +1,4 @@
+public import IETF_RFC_6838
 public import IETF_RFC_8259
 public import JSON_RPC
 import Product_Macro
@@ -6,7 +7,7 @@ extension ModelContextProtocol {
     @Memberwise
     @frozen public struct Icon: ModelContextProtocol.Representable {
         public var source: String
-        public var mimeType: String?
+        public var mimeType: IETF.RFC.`6838`.MediaType?
         public var sizes: [String]?
         public var theme: ModelContextProtocol.Icon.Theme?
         public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
@@ -21,7 +22,7 @@ extension ModelContextProtocol.Icon {
         var reader = try ModelContextProtocol.Reader(value, in: version)
         try reader.require(.`2025-11-25`, "an icon")
         let source = try reader.string("src")
-        let mimeType = try reader.string(ifPresent: "mimeType")
+        let mimeType = try reader.mediaType(ifPresent: "mimeType")
         let sizes = try reader.strings(ifPresent: "sizes")
         let theme = try reader.optional("theme") { $0.string.flatMap(ModelContextProtocol.Icon.Theme.init(rawValue:)) }
         self.init(source: source, mimeType: mimeType, sizes: sizes, theme: theme, other: reader.other)
@@ -32,7 +33,7 @@ extension ModelContextProtocol.Icon {
     ) throws(JSON_RPC::JSONRPC.Error) -> IETF.RFC.`8259`.Value {
         var writer = ModelContextProtocol.Writer(in: version)
         writer.string("src", source)
-        writer.string("mimeType", mimeType)
+        writer.string("mimeType", mimeType?.description)
         writer.strings("sizes", sizes)
         writer.string("theme", theme?.rawValue)
         return writer.value(keeping: other)

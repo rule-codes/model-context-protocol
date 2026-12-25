@@ -1,5 +1,6 @@
 import Async_Promise
 import Cardinal
+import IETF_RFC_3986
 import IETF_RFC_8259
 import JSON
 import JSON_RPC
@@ -89,23 +90,25 @@ extension ModelContextProtocol.Server.Connection {
             ).value(in: version)
 
         case .resourcesRead:
+            try Self.named(parameters, in: version)
             let uri = try ModelContextProtocol.Resource.Read(parameters, in: version).uri
             return try await reply(in: call.exchange) { () throws(JSON_RPC::JSONRPC.Error) in
                 guard let result = try await server.read(uri, self.context(of: call)) else {
-                    throw .missing(resource: uri, in: version)
+                    throw .missing(resource: uri.value, in: version)
                 }
                 return result
             }
 
         case .resourcesSubscribe:
+            try Self.named(parameters, in: version)
             let uri = try ModelContextProtocol.Resource.Subscribe(parameters, in: version).uri
-            guard server.holds(uri) else { throw .missing(resource: uri, in: version) }
-            state.withLock { _ = $0.subscriptions.insert(uri) }
+            guard server.holds(uri) else { throw .missing(resource: uri.value, in: version) }
+            state.withLock { _ = $0.subscriptions.insert(uri.value) }
             return .object(IETF.RFC.`8259`.Object())
 
         case .resourcesUnsubscribe:
             let uri = try ModelContextProtocol.Resource.Unsubscribe(parameters, in: version).uri
-            state.withLock { _ = $0.subscriptions.remove(uri) }
+            state.withLock { _ = $0.subscriptions.remove(uri.value) }
             return .object(IETF.RFC.`8259`.Object())
 
         case .promptsList:

@@ -1,27 +1,15 @@
 public import IETF_RFC_8259
 public import JSON_RPC
+import Product_Macro
 
 extension ModelContextProtocol.Tool.Call {
+    @Memberwise
     @frozen public struct Result: ModelContextProtocol.Representable {
         public var content: [ModelContextProtocol.Content]
         public var structuredContent: IETF.RFC.`8259`.Value?
         public var isError: Bool?
         public var meta: ModelContextProtocol.Meta?
-        public var other: IETF.RFC.`8259`.Object
-
-        public init(
-            content: [ModelContextProtocol.Content],
-            structuredContent: IETF.RFC.`8259`.Value? = nil,
-            isError: Bool? = nil,
-            meta: ModelContextProtocol.Meta? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
-        ) {
-            self.content = content
-            self.structuredContent = structuredContent
-            self.isError = isError
-            self.meta = meta
-            self.other = other
-        }
+        public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
     }
 }
 

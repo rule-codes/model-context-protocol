@@ -1,27 +1,15 @@
 public import IETF_RFC_8259
 public import JSON_RPC
+import Product_Macro
 
 extension ModelContextProtocol.Logging {
+    @Memberwise
     @frozen public struct Message: ModelContextProtocol.Notification {
         public var level: ModelContextProtocol.Logging.Level
         public var logger: String?
         public var data: IETF.RFC.`8259`.Value
         public var meta: ModelContextProtocol.Meta?
-        public var other: IETF.RFC.`8259`.Object
-
-        public init(
-            level: ModelContextProtocol.Logging.Level,
-            logger: String? = nil,
-            data: IETF.RFC.`8259`.Value,
-            meta: ModelContextProtocol.Meta? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
-        ) {
-            self.level = level
-            self.logger = logger
-            self.data = data
-            self.meta = meta
-            self.other = other
-        }
+        public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
     }
 }
 

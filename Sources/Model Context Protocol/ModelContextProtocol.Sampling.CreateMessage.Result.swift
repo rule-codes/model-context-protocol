@@ -1,30 +1,16 @@
 public import IETF_RFC_8259
 public import JSON_RPC
+import Product_Macro
 
 extension ModelContextProtocol.Sampling.CreateMessage {
+    @Memberwise
     @frozen public struct Result: ModelContextProtocol.Representable {
         public var role: ModelContextProtocol.Role
         public var content: ModelContextProtocol.Sampling.Message.Body
         public var model: String
         public var stopReason: String?
         public var meta: ModelContextProtocol.Meta?
-        public var other: IETF.RFC.`8259`.Object
-
-        public init(
-            role: ModelContextProtocol.Role,
-            content: ModelContextProtocol.Sampling.Message.Body,
-            model: String,
-            stopReason: String? = nil,
-            meta: ModelContextProtocol.Meta? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
-        ) {
-            self.role = role
-            self.content = content
-            self.model = model
-            self.stopReason = stopReason
-            self.meta = meta
-            self.other = other
-        }
+        public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
     }
 }
 

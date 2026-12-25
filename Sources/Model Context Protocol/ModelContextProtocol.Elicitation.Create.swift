@@ -1,27 +1,15 @@
 public import IETF_RFC_8259
 public import JSON_RPC
+import Product_Macro
 
 extension ModelContextProtocol.Elicitation {
+    @Memberwise
     @frozen public struct Create: ModelContextProtocol.Request {
         public var message: String
         public var mode: ModelContextProtocol.Elicitation.Create.Mode
         public var task: ModelContextProtocol.Task.Metadata?
         public var meta: ModelContextProtocol.Meta?
-        public var other: IETF.RFC.`8259`.Object
-
-        public init(
-            message: String,
-            mode: ModelContextProtocol.Elicitation.Create.Mode,
-            task: ModelContextProtocol.Task.Metadata? = nil,
-            meta: ModelContextProtocol.Meta? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
-        ) {
-            self.message = message
-            self.mode = mode
-            self.task = task
-            self.meta = meta
-            self.other = other
-        }
+        public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
     }
 }
 

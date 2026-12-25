@@ -1,7 +1,9 @@
 public import IETF_RFC_8259
 public import JSON_RPC
+import Product_Macro
 
 extension ModelContextProtocol {
+    @Memberwise
     @frozen public struct Implementation: ModelContextProtocol.Representable {
         public var name: String
         // swift-linter:disable:next raw concept
@@ -11,27 +13,7 @@ extension ModelContextProtocol {
         public var description: String?
         public var websiteURL: String?
         public var icons: [ModelContextProtocol.Icon]?
-        public var other: IETF.RFC.`8259`.Object
-
-        // swift-linter:disable:next raw concept
-        // REASON: MCP's Implementation.version is any string the implementer chooses, and the protocol doesn't constrain it to Version.Semantic or Version.Tools
-        public init(
-            name: String,
-            version: String,
-            title: String? = nil,
-            description: String? = nil,
-            websiteURL: String? = nil,
-            icons: [ModelContextProtocol.Icon]? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
-        ) {
-            self.name = name
-            self.version = version
-            self.title = title
-            self.description = description
-            self.websiteURL = websiteURL
-            self.icons = icons
-            self.other = other
-        }
+        public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
     }
 }
 

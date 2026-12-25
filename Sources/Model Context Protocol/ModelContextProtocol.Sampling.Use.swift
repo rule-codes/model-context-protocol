@@ -1,27 +1,15 @@
 public import IETF_RFC_8259
 public import JSON_RPC
+import Product_Macro
 
 extension ModelContextProtocol.Sampling {
+    @Memberwise
     @frozen public struct Use: ModelContextProtocol.Representable {
         public var id: String
         public var name: String
         public var input: IETF.RFC.`8259`.Object
         public var meta: ModelContextProtocol.Meta?
-        public var other: IETF.RFC.`8259`.Object
-
-        public init(
-            id: String,
-            name: String,
-            input: IETF.RFC.`8259`.Object,
-            meta: ModelContextProtocol.Meta? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
-        ) {
-            self.id = id
-            self.name = name
-            self.input = input
-            self.meta = meta
-            self.other = other
-        }
+        public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
     }
 }
 

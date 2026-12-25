@@ -1,30 +1,16 @@
 public import IETF_RFC_8259
 public import JSON_RPC
+import Product_Macro
 
 extension ModelContextProtocol.Discover {
+    @Memberwise
     @frozen public struct Result: ModelContextProtocol.Representable {
         public var supportedVersions: [ModelContextProtocol.Version]
         public var capabilities: ModelContextProtocol.Capabilities.Server
         public var instructions: String?
-        public var cache: ModelContextProtocol.Cache
+        public var cache: ModelContextProtocol.Cache = ModelContextProtocol.Cache()
         public var meta: ModelContextProtocol.Meta?
-        public var other: IETF.RFC.`8259`.Object
-
-        public init(
-            supportedVersions: [ModelContextProtocol.Version],
-            capabilities: ModelContextProtocol.Capabilities.Server,
-            instructions: String? = nil,
-            cache: ModelContextProtocol.Cache = ModelContextProtocol.Cache(),
-            meta: ModelContextProtocol.Meta? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
-        ) {
-            self.supportedVersions = supportedVersions
-            self.capabilities = capabilities
-            self.instructions = instructions
-            self.cache = cache
-            self.meta = meta
-            self.other = other
-        }
+        public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
     }
 }
 

@@ -1,27 +1,15 @@
 public import IETF_RFC_8259
 public import JSON_RPC
+import Product_Macro
 
 extension ModelContextProtocol.Sampling {
+    @Memberwise
     @frozen public struct Preferences: ModelContextProtocol.Representable {
         public var hints: [ModelContextProtocol.Sampling.Hint]?
         public var costPriority: Double?
         public var speedPriority: Double?
         public var intelligencePriority: Double?
-        public var other: IETF.RFC.`8259`.Object
-
-        public init(
-            hints: [ModelContextProtocol.Sampling.Hint]? = nil,
-            costPriority: Double? = nil,
-            speedPriority: Double? = nil,
-            intelligencePriority: Double? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
-        ) {
-            self.hints = hints
-            self.costPriority = costPriority
-            self.speedPriority = speedPriority
-            self.intelligencePriority = intelligencePriority
-            self.other = other
-        }
+        public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
     }
 }
 

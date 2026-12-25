@@ -1,7 +1,9 @@
 public import IETF_RFC_8259
 public import JSON_RPC
+import Product_Macro
 
 extension ModelContextProtocol.Capabilities {
+    @Memberwise
     @frozen public struct Client: ModelContextProtocol.Representable {
         public var experimental: IETF.RFC.`8259`.Object?
         public var roots: ModelContextProtocol.Capabilities.Roots?
@@ -9,25 +11,7 @@ extension ModelContextProtocol.Capabilities {
         public var elicitation: ModelContextProtocol.Capabilities.Elicitation?
         public var tasks: IETF.RFC.`8259`.Object?
         public var extensions: IETF.RFC.`8259`.Object?
-        public var other: IETF.RFC.`8259`.Object
-
-        public init(
-            experimental: IETF.RFC.`8259`.Object? = nil,
-            roots: ModelContextProtocol.Capabilities.Roots? = nil,
-            sampling: ModelContextProtocol.Capabilities.Sampling? = nil,
-            elicitation: ModelContextProtocol.Capabilities.Elicitation? = nil,
-            tasks: IETF.RFC.`8259`.Object? = nil,
-            extensions: IETF.RFC.`8259`.Object? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
-        ) {
-            self.experimental = experimental
-            self.roots = roots
-            self.sampling = sampling
-            self.elicitation = elicitation
-            self.tasks = tasks
-            self.extensions = extensions
-            self.other = other
-        }
+        public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
     }
 }
 

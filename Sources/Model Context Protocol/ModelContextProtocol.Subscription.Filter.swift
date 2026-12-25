@@ -1,27 +1,15 @@
 public import IETF_RFC_8259
 public import JSON_RPC
+import Product_Macro
 
 extension ModelContextProtocol.Subscription {
+    @Memberwise
     @frozen public struct Filter: ModelContextProtocol.Representable {
         public var toolsListChanged: Bool?
         public var promptsListChanged: Bool?
         public var resourcesListChanged: Bool?
         public var resourceSubscriptions: [String]?
-        public var other: IETF.RFC.`8259`.Object
-
-        public init(
-            toolsListChanged: Bool? = nil,
-            promptsListChanged: Bool? = nil,
-            resourcesListChanged: Bool? = nil,
-            resourceSubscriptions: [String]? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
-        ) {
-            self.toolsListChanged = toolsListChanged
-            self.promptsListChanged = promptsListChanged
-            self.resourcesListChanged = resourcesListChanged
-            self.resourceSubscriptions = resourceSubscriptions
-            self.other = other
-        }
+        public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
     }
 }
 

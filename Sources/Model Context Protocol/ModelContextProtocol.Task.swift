@@ -1,7 +1,9 @@
 public import IETF_RFC_8259
 public import JSON_RPC
+import Product_Macro
 
 extension ModelContextProtocol {
+    @Memberwise
     @frozen public struct Task: ModelContextProtocol.Representable {
         public var id: String
         public var status: ModelContextProtocol.Task.Status
@@ -11,29 +13,7 @@ extension ModelContextProtocol {
         public var milliseconds: Int?
         public var pollIntervalMilliseconds: Int?
         public var meta: ModelContextProtocol.Meta?
-        public var other: IETF.RFC.`8259`.Object
-
-        public init(
-            id: String,
-            status: ModelContextProtocol.Task.Status,
-            statusMessage: String? = nil,
-            createdAt: String,
-            lastUpdatedAt: String,
-            milliseconds: Int? = nil,
-            pollIntervalMilliseconds: Int? = nil,
-            meta: ModelContextProtocol.Meta? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
-        ) {
-            self.id = id
-            self.status = status
-            self.statusMessage = statusMessage
-            self.createdAt = createdAt
-            self.lastUpdatedAt = lastUpdatedAt
-            self.milliseconds = milliseconds
-            self.pollIntervalMilliseconds = pollIntervalMilliseconds
-            self.meta = meta
-            self.other = other
-        }
+        public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
     }
 }
 

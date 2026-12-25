@@ -1,27 +1,15 @@
 public import IETF_RFC_8259
 public import JSON_RPC
+import Product_Macro
 
 extension ModelContextProtocol.Prompt.List {
+    @Memberwise
     @frozen public struct Result: ModelContextProtocol.Representable {
         public var prompts: [ModelContextProtocol.Prompt]
         public var nextCursor: String?
-        public var cache: ModelContextProtocol.Cache
+        public var cache: ModelContextProtocol.Cache = ModelContextProtocol.Cache()
         public var meta: ModelContextProtocol.Meta?
-        public var other: IETF.RFC.`8259`.Object
-
-        public init(
-            prompts: [ModelContextProtocol.Prompt],
-            nextCursor: String? = nil,
-            cache: ModelContextProtocol.Cache = ModelContextProtocol.Cache(),
-            meta: ModelContextProtocol.Meta? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
-        ) {
-            self.prompts = prompts
-            self.nextCursor = nextCursor
-            self.cache = cache
-            self.meta = meta
-            self.other = other
-        }
+        public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
     }
 }
 

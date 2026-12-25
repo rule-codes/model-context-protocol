@@ -1,27 +1,15 @@
 public import IETF_RFC_8259
 public import JSON_RPC
+import Product_Macro
 
 extension ModelContextProtocol.Prompt {
+    @Memberwise
     @frozen public struct Argument: ModelContextProtocol.Representable {
         public var name: String
         public var title: String?
         public var description: String?
         public var isRequired: Bool?
-        public var other: IETF.RFC.`8259`.Object
-
-        public init(
-            name: String,
-            title: String? = nil,
-            description: String? = nil,
-            isRequired: Bool? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
-        ) {
-            self.name = name
-            self.title = title
-            self.description = description
-            self.isRequired = isRequired
-            self.other = other
-        }
+        public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
     }
 }
 

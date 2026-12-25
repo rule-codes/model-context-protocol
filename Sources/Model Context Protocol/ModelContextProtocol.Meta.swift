@@ -1,7 +1,9 @@
 public import IETF_RFC_8259
 public import JSON_RPC
+import Product_Macro
 
 extension ModelContextProtocol {
+    @Memberwise
     @frozen public struct Meta: ModelContextProtocol.Representable {
         public var progressToken: ModelContextProtocol.Progress.Token?
         public var protocolVersion: ModelContextProtocol.Version?
@@ -11,29 +13,7 @@ extension ModelContextProtocol {
         public var serverInfo: ModelContextProtocol.Implementation?
         public var subscriptionID: JSON_RPC::JSONRPC.ID?
         public var relatedTaskID: String?
-        public var other: IETF.RFC.`8259`.Object
-
-        public init(
-            progressToken: ModelContextProtocol.Progress.Token? = nil,
-            protocolVersion: ModelContextProtocol.Version? = nil,
-            clientInfo: ModelContextProtocol.Implementation? = nil,
-            clientCapabilities: ModelContextProtocol.Capabilities.Client? = nil,
-            logLevel: ModelContextProtocol.Logging.Level? = nil,
-            serverInfo: ModelContextProtocol.Implementation? = nil,
-            subscriptionID: JSON_RPC::JSONRPC.ID? = nil,
-            relatedTaskID: String? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
-        ) {
-            self.progressToken = progressToken
-            self.protocolVersion = protocolVersion
-            self.clientInfo = clientInfo
-            self.clientCapabilities = clientCapabilities
-            self.logLevel = logLevel
-            self.serverInfo = serverInfo
-            self.subscriptionID = subscriptionID
-            self.relatedTaskID = relatedTaskID
-            self.other = other
-        }
+        public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
     }
 }
 

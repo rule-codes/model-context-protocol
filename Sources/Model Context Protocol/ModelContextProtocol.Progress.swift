@@ -1,30 +1,16 @@
 public import IETF_RFC_8259
 public import JSON_RPC
+import Product_Macro
 
 extension ModelContextProtocol {
+    @Memberwise
     @frozen public struct Progress: ModelContextProtocol.Notification {
         public var token: ModelContextProtocol.Progress.Token
         public var progress: Double
         public var total: Double?
         public var message: String?
         public var meta: ModelContextProtocol.Meta?
-        public var other: IETF.RFC.`8259`.Object
-
-        public init(
-            token: ModelContextProtocol.Progress.Token,
-            progress: Double,
-            total: Double? = nil,
-            message: String? = nil,
-            meta: ModelContextProtocol.Meta? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
-        ) {
-            self.token = token
-            self.progress = progress
-            self.total = total
-            self.message = message
-            self.meta = meta
-            self.other = other
-        }
+        public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
     }
 }
 

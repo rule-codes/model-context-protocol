@@ -1,7 +1,9 @@
 public import IETF_RFC_8259
 public import JSON_RPC
+import Product_Macro
 
 extension ModelContextProtocol {
+    @Memberwise
     @frozen public struct Resource: ModelContextProtocol.Representable {
         public var uri: String
         public var name: String
@@ -12,31 +14,7 @@ extension ModelContextProtocol {
         public var size: Int?
         public var icons: [ModelContextProtocol.Icon]?
         public var meta: ModelContextProtocol.Meta?
-        public var other: IETF.RFC.`8259`.Object
-
-        public init(
-            uri: String,
-            name: String,
-            title: String? = nil,
-            description: String? = nil,
-            mimeType: String? = nil,
-            annotations: ModelContextProtocol.Annotations? = nil,
-            size: Int? = nil,
-            icons: [ModelContextProtocol.Icon]? = nil,
-            meta: ModelContextProtocol.Meta? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
-        ) {
-            self.uri = uri
-            self.name = name
-            self.title = title
-            self.description = description
-            self.mimeType = mimeType
-            self.annotations = annotations
-            self.size = size
-            self.icons = icons
-            self.meta = meta
-            self.other = other
-        }
+        public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
     }
 }
 

@@ -1,30 +1,16 @@
 public import IETF_RFC_8259
 public import JSON_RPC
+import Product_Macro
 
 extension ModelContextProtocol.Tool {
+    @Memberwise
     @frozen public struct Call: ModelContextProtocol.Request {
         public var name: String
         public var arguments: IETF.RFC.`8259`.Object?
         public var task: ModelContextProtocol.Task.Metadata?
         public var retry: ModelContextProtocol.Input.Retry?
         public var meta: ModelContextProtocol.Meta?
-        public var other: IETF.RFC.`8259`.Object
-
-        public init(
-            name: String,
-            arguments: IETF.RFC.`8259`.Object? = nil,
-            task: ModelContextProtocol.Task.Metadata? = nil,
-            retry: ModelContextProtocol.Input.Retry? = nil,
-            meta: ModelContextProtocol.Meta? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
-        ) {
-            self.name = name
-            self.arguments = arguments
-            self.task = task
-            self.retry = retry
-            self.meta = meta
-            self.other = other
-        }
+        public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
     }
 }
 

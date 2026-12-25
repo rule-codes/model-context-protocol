@@ -1,7 +1,9 @@
 public import IETF_RFC_8259
 public import JSON_RPC
+import Product_Macro
 
 extension ModelContextProtocol.Capabilities {
+    @Memberwise
     @frozen public struct Server: ModelContextProtocol.Representable {
         public var experimental: IETF.RFC.`8259`.Object?
         public var logging: IETF.RFC.`8259`.Object?
@@ -11,29 +13,7 @@ extension ModelContextProtocol.Capabilities {
         public var tools: ModelContextProtocol.Capabilities.Tools?
         public var tasks: IETF.RFC.`8259`.Object?
         public var extensions: IETF.RFC.`8259`.Object?
-        public var other: IETF.RFC.`8259`.Object
-
-        public init(
-            experimental: IETF.RFC.`8259`.Object? = nil,
-            logging: IETF.RFC.`8259`.Object? = nil,
-            completions: IETF.RFC.`8259`.Object? = nil,
-            prompts: ModelContextProtocol.Capabilities.Prompts? = nil,
-            resources: ModelContextProtocol.Capabilities.Resources? = nil,
-            tools: ModelContextProtocol.Capabilities.Tools? = nil,
-            tasks: IETF.RFC.`8259`.Object? = nil,
-            extensions: IETF.RFC.`8259`.Object? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
-        ) {
-            self.experimental = experimental
-            self.logging = logging
-            self.completions = completions
-            self.prompts = prompts
-            self.resources = resources
-            self.tools = tools
-            self.tasks = tasks
-            self.extensions = extensions
-            self.other = other
-        }
+        public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
     }
 }
 

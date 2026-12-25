@@ -116,6 +116,7 @@ let package = Package(
             branch: "main",
             traits: [.defaults, .trait(name: "Event", condition: .when(traits: ["ClientProcess", "Stream"]))]
         ),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
         .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["Macros", "Operation"]),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(
@@ -142,6 +143,7 @@ let package = Package(
             dependencies: [
                 .product(name: "JSON RPC", package: "json-rpc"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(
@@ -159,6 +161,7 @@ let package = Package(
                 .product(name: "IETF RFC 6570", package: "ietf-rfc-6570"),
                 .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(
@@ -189,6 +192,7 @@ let package = Package(
                 .product(name: "Either", package: "either"),
                 .product(name: "JSON RPC", package: "json-rpc"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(

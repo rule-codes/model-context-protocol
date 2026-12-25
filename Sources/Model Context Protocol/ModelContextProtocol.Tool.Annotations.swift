@@ -1,30 +1,16 @@
 public import IETF_RFC_8259
 public import JSON_RPC
+import Product_Macro
 
 extension ModelContextProtocol.Tool {
+    @Memberwise
     @frozen public struct Annotations: ModelContextProtocol.Representable {
         public var title: String?
         public var readOnlyHint: Bool?
         public var destructiveHint: Bool?
         public var idempotentHint: Bool?
         public var openWorldHint: Bool?
-        public var other: IETF.RFC.`8259`.Object
-
-        public init(
-            title: String? = nil,
-            readOnlyHint: Bool? = nil,
-            destructiveHint: Bool? = nil,
-            idempotentHint: Bool? = nil,
-            openWorldHint: Bool? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
-        ) {
-            self.title = title
-            self.readOnlyHint = readOnlyHint
-            self.destructiveHint = destructiveHint
-            self.idempotentHint = idempotentHint
-            self.openWorldHint = openWorldHint
-            self.other = other
-        }
+        public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
     }
 }
 

@@ -1,27 +1,15 @@
 public import IETF_RFC_8259
 public import JSON_RPC
+import Product_Macro
 
 extension ModelContextProtocol {
+    @Memberwise
     @frozen public struct Icon: ModelContextProtocol.Representable {
         public var source: String
         public var mimeType: String?
         public var sizes: [String]?
         public var theme: ModelContextProtocol.Icon.Theme?
-        public var other: IETF.RFC.`8259`.Object
-
-        public init(
-            source: String,
-            mimeType: String? = nil,
-            sizes: [String]? = nil,
-            theme: ModelContextProtocol.Icon.Theme? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
-        ) {
-            self.source = source
-            self.mimeType = mimeType
-            self.sizes = sizes
-            self.theme = theme
-            self.other = other
-        }
+        public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
     }
 }
 

@@ -1,27 +1,15 @@
 public import IETF_RFC_8259
 public import JSON_RPC
+import Product_Macro
 
 extension ModelContextProtocol {
+    @Memberwise
     @frozen public struct Initialize: ModelContextProtocol.Request {
         public var protocolVersion: ModelContextProtocol.Version
         public var capabilities: ModelContextProtocol.Capabilities.Client
         public var clientInfo: ModelContextProtocol.Implementation
         public var meta: ModelContextProtocol.Meta?
-        public var other: IETF.RFC.`8259`.Object
-
-        public init(
-            protocolVersion: ModelContextProtocol.Version,
-            capabilities: ModelContextProtocol.Capabilities.Client,
-            clientInfo: ModelContextProtocol.Implementation,
-            meta: ModelContextProtocol.Meta? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
-        ) {
-            self.protocolVersion = protocolVersion
-            self.capabilities = capabilities
-            self.clientInfo = clientInfo
-            self.meta = meta
-            self.other = other
-        }
+        public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
     }
 }
 

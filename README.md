@@ -101,6 +101,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ModelContextProtocol.Icon` (struct)
 - `ModelContextProtocol.Icon.Theme` (enum)
 - `ModelContextProtocol.Implementation` (struct)
+- `ModelContextProtocol.Implementation.Version` (struct)
 - `ModelContextProtocol.Initialize` (struct)
 - `ModelContextProtocol.Initialize.Answer` (typealias)
 - `ModelContextProtocol.Initialize.Result` (struct)

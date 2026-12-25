@@ -42,7 +42,7 @@ struct `ModelContextProtocol.Version Tests` {
                 (trip, definition) = (request.response, request.answer)
             }
             let written: Value
-            do {
+            do throws(any Swift.Error) {
                 written = try trip(message, version)
             } catch {
                 Issue.record("\(origin) \(message): \(error)")

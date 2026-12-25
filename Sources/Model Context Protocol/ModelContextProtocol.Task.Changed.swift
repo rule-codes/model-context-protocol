@@ -5,14 +5,16 @@ extension ModelContextProtocol.Task {
     @frozen public struct Changed: ModelContextProtocol.Notification {
         public var task: ModelContextProtocol.Task
 
-        public var meta: ModelContextProtocol.Meta? {
-            get { task.meta }
-            set { task.meta = newValue }
-        }
-
         public init(task: ModelContextProtocol.Task) {
             self.task = task
         }
+    }
+}
+
+extension ModelContextProtocol.Task.Changed {
+    public var meta: ModelContextProtocol.Meta? {
+        get { task.meta }
+        set { task.meta = newValue }
     }
 }
 

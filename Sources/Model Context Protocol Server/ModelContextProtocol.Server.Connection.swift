@@ -138,6 +138,8 @@ extension ModelContextProtocol.Server.Connection {
 }
 
 extension ModelContextProtocol.Server.Connection {
+    package static let unheard: @Sendable (String) -> Void = { _ in }
+
     package static func line(_ response: JSON_RPC::JSONRPC.Response) -> String { JSON(response.value).serialize() }
 
     package static func line(_ responses: [JSON_RPC::JSONRPC.Response]) -> String {

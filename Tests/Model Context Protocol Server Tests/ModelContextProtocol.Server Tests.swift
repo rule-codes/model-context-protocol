@@ -168,4 +168,28 @@ struct `ModelContextProtocol.Server Tests` {
         let response = try JSON.parse(line)
         #expect(Int(response.error.code) == -32603)
     }
+
+    @Test
+    func `a tool that is given another call answers with it`() async throws {
+        var tool = ModelContextProtocol.Server.Tool(name: "say", description: "Says.", parameters: []) { _ in .failure("old") }
+        tool.call = { arguments in ModelContextProtocol.Tool.Call.Result(value: .object([("said", arguments["text"])])) }
+        let server = ModelContextProtocol.Server(name: "s", version: "1", tools: [tool])
+        let line = try #require(
+            await server.respond(to: #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"say","arguments":{"text":"new"}}}"#)
+        )
+        #expect(String(try JSON.parse(line).result.structuredContent.said) == "new")
+    }
+
+    @Test
+    func `one line at a time only the answer comes back, not what the tool told before it`() async throws {
+        let tool = `ModelContextProtocol.Server.Connection Tests`.tool("steps") { _, context throws(JSONRPC.Error) in
+            context.progress(1)
+            return ModelContextProtocol.Tool.Call.Result(value: .object([("done", true)]))
+        }
+        let server = ModelContextProtocol.Server(name: "s", version: "1", tools: [tool])
+        let line = try #require(
+            await server.respond(to: #"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"steps","_meta":{"progressToken":"p"}}}"#)
+        )
+        #expect(Bool(try JSON.parse(line).result.structuredContent.done) == true)
+    }
 }

@@ -81,8 +81,9 @@
             let events = Events()
             let connection = ModelContextProtocol.Server.Connection(
                 to: instance,
-                isLive: isSelfContained && form == .events
-            ) { _ in }
+                isLive: isSelfContained && form == .events,
+                send: ModelContextProtocol.Server.Connection.unheard
+            )
             let arrival = connection.accept(line, in: version) { if form == .events { events.append($0) } }
             switch arrival {
             case .nothing:
@@ -134,7 +135,7 @@
             _ sessions: Sessions
         ) -> IETF.RFC.`9110`.Message.Response<[Byte]> {
             let session = sessions.new(instance, for: request)
-            guard case .answered(let response) = session.connection.accept(line, to: { _ in }) else {
+            guard case .answered(let response) = session.connection.accept(line, to: ModelContextProtocol.Server.Connection.unheard) else {
                 session.close()
                 return Self.empty(.badRequest)
             }

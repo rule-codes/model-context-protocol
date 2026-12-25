@@ -259,4 +259,25 @@ struct `ModelContextProtocol.Server.Context Tests` {
         let result = await Self.interview.call(.object([]))
         #expect(result.isError == true)
     }
+
+    @Test
+    func `every answer so far is kept until the last question is answered`() async throws {
+        let tool = Fixture.tool("three") { _, context throws(JSONRPC.Error) in
+            for key in ["b", "a", "c"] {
+                guard try await context.elicit(Self.form, as: key).action == .accept else { return .failure(key) }
+            }
+            return ModelContextProtocol.Tool.Call.Result(value: .object([("done", true)]))
+        }
+        let client = try await Client(Fixture.server([tool]), .`2026-07-28`, capabilities: #"{"elicitation":{}}"#)
+        var answer = try await client.call(1, "tools/call", #""name":"three""#)
+        for (id, key) in [(2, "b"), (3, "a"), (4, "c")] {
+            #expect(answer.result.inputRequests.object?.map { $0.key } == [key])
+            answer = try await client.call(
+                id,
+                "tools/call",
+                #""name":"three","requestState":\#(answer.result.requestState.serialize()),"inputResponses":{"\#(key)":{"action":"accept"}}"#
+            )
+        }
+        #expect(Bool(answer.result.structuredContent.done) == true)
+    }
 }

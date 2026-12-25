@@ -312,6 +312,10 @@ let package = Package(
                 .product(name: "JSON", package: "json"),
                 .product(name: "Stream", package: "stream", condition: .when(traits: ["Stream"])),
                 .product(name: "Stream Test Support", package: "stream", condition: .when(traits: ["Stream"])),
+                .product(name: "Kernel", package: "kernel", condition: .when(platforms: posix, traits: ["Stream"])),
+                .product(name: "Kernel Event", package: "kernel", condition: .when(platforms: posix, traits: ["Stream"])),
+                .product(name: "Thread Event", package: "thread", condition: .when(platforms: posix, traits: ["Stream"])),
+                .product(name: "Thread Event Stream", package: "thread", condition: .when(platforms: posix, traits: ["Stream"])),
             ]
         ),
         .testTarget(

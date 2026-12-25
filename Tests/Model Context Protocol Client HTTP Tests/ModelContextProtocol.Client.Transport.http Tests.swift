@@ -419,4 +419,44 @@
             IETF.RFC.`9110`.Message.Response(status: status, headers: headers, content: content)
         }
     }
+
+    extension `ModelContextProtocol.Client.Transport.http Tests` {
+        @Test
+        func `a number is mirrored, and a mark inside a choice leaves the tool out`() async throws {
+            let tools = #"""
+                {"resultType":"complete","ttlMs":0,"cacheScope":"private","tools":[
+                {"name":"count","inputSchema":{"type":"object","properties":{"n":{"type":"integer","x-mcp-header":"N"}}}},
+                {"name":"choice","inputSchema":{"type":"object","anyOf":[{"properties":{"a":{"type":"string","x-mcp-header":"A"}}}]}}]}
+                """#
+            let site = Site { _, message in
+                switch String(message.method) {
+                case "server/discover": Site.json(message, Site.discovered)
+                case "tools/list": Site.json(message, tools)
+                default: Site.json(message, #"{"resultType":"complete","content":[]}"#)
+                }
+            }
+            let names = try await Self.run(site.client) { client throws(MCP.Client.Error) in
+                let names = try await client.tools().map(\.name)
+                _ = try await client.call(MCP.Tool.Call(name: "count", arguments: ["n": 5]))
+                return names
+            }
+            #expect(names == ["count"])
+            #expect(Site.header("Mcp-Param-N", of: try #require(site.heard.last)) == "5")
+        }
+
+        @Test
+        func `a refusal that says why is told with its reason`() async throws {
+            let site = Site { _, message in
+                Site.opening(message)
+                    ?? Site.response(
+                        .badRequest,
+                        "application/json",
+                        #"{"jsonrpc":"2.0","id":\#(message.id.serialize()),"error":{"code":-32602,"message":"no such tool"}}"#
+                    )
+            }
+            await #expect(throws: MCP.Client.Error.refused(JSONRPC.Error(code: .invalidParams, message: "no such tool"))) {
+                try await Self.run(site.client) { client throws(MCP.Client.Error) in try await client.call(MCP.Tool.Call(name: "none")) }
+            }
+        }
+    }
 #endif

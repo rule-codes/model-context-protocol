@@ -83,8 +83,9 @@ extension ModelContextProtocol.Server.Exchange {
     func key(of method: ModelContextProtocol.Method, named name: String?) -> String {
         if let name { return name }
         let place = state.withLock { state in
-            state.counts[method, default: 0] += 1
-            return state.counts[method, default: 0]
+            let place = state.counts[method, default: 0] + 1
+            state.counts[method] = place
+            return place
         }
         return "\(method)-\(place)"
     }

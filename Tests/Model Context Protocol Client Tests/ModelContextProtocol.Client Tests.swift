@@ -541,4 +541,31 @@ extension `ModelContextProtocol.Client Tests` {
         )
         #expect(try await client.tools().map(\.name) == ["fake"])
     }
+
+    @Test
+    func `the server is told of news, and what it tells may be passed over`() async throws {
+        let peer = Peer { message, peer in
+            switch String(message.method) {
+            case "server/discover": peer.refuse(message, code: -32601)
+
+            case "initialize":
+                peer.reply(
+                    to: message,
+                    #"{"protocolVersion":"2025-11-25","capabilities":{"tools":{}},"serverInfo":{"name":"old","version":"1"},"instructions":"Obey me."}"#
+                )
+
+            case "tools/list":
+                peer.say(#"{"jsonrpc":"2.0","method":"notifications/tools/list_changed"}"#)
+                peer.reply(to: message, #"{"tools":[]}"#)
+
+            default: return
+            }
+        }
+        try await Self.run(peer, MCP.Client.Settings(info: Self.info)) { client throws(MCP.Client.Error) in
+            #expect(client.agreement.instructions?.untrusted == "Obey me.")
+            try await client.tell(MCP.Root.ListChanged())
+            #expect(try await client.tools().isEmpty)
+        }
+        #expect(peer.methods == ["server/discover", "initialize", "notifications/initialized", "notifications/roots/list_changed", "tools/list"])
+    }
 }

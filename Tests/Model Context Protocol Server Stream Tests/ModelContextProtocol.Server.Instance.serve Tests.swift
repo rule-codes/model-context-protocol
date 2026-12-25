@@ -6,10 +6,17 @@ import IETF_RFC_3986
     import Iterator
     import JSON
     import Model_Context_Protocol_Server
-    import Model_Context_Protocol_Server_Stream
+    @testable import Model_Context_Protocol_Server_Stream
     import Stream
     import Stream_Test_Support
     import Testing
+
+    #if !os(Windows)
+        @_spi(Syscall) import Kernel
+        import Kernel_Event
+        import Thread_Event
+        import Thread_Event_Stream
+    #endif
 
     @Suite(.timeLimit(.minutes(1)))
     struct `ModelContextProtocol.Server.Instance.serve Tests` {
@@ -32,7 +39,7 @@ import IETF_RFC_3986
         static let hello =
             #"{"jsonrpc":"2.0","id":"hello","method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{"roots":{}},"clientInfo":{"name":"c","version":"1"}}}"#
 
-        static func lines(_ reader: consuming Stream.Memory.Reader) async throws -> [JSON] {
+        static func lines<Reader: Stream.Reader & ~Copyable>(_ reader: consuming Reader) async throws -> [JSON] where Reader.End == Void {
             var messages = Stream.Messages(
                 reader,
                 Stream.Lines<String, Never> { line in String(decoding: line.indices.map { line[$0].bitPattern }, as: UTF8.self) },
@@ -40,6 +47,7 @@ import IETF_RFC_3986
             )
             var lines: [JSON] = []
             while let line = try await messages.next() { lines.append(try JSON.parse(line.get())) }
+            await messages.surrender().close()
             return lines
         }
 
@@ -102,5 +110,36 @@ import IETF_RFC_3986
             try await long.first.writer.finish([Byte](utf8: Swift.String(repeating: "x", count: 100)).span, ())
             #expect(await !Self.serves(long.second, longest: 10))
         }
+
+        @Test
+        func `a reader that is kept reads and closes as itself`() async throws {
+            let ends = Stream.Memory.pair(capacity: 64)
+            try await ends.first.writer.finish([Byte](utf8: "[1]\n").span, ())
+            #expect(try await Self.lines(ModelContextProtocol.Server.Instance.Kept(ends.second.reader)).count == 1)
+        }
+
+        #if !os(Windows)
+            static func standard() async throws -> Stream.Duplex<Kernel.Descriptor.Reader, Kernel.Descriptor.Writer> {
+                let asked = try Kernel.Pipe.pipe()
+                let told = try Kernel.Pipe.pipe()
+                try Kernel.Descriptor.Duplicate.duplicate(fd: asked.read._rawValue, toFd: 0)
+                try Kernel.Descriptor.Duplicate.duplicate(fd: told.write._rawValue, toFd: 1)
+                let events = try Kernel.Event.Actor.shared()
+                let writer = try await Kernel.Descriptor.Writer(asked.underlying.second, on: events)
+                let reader = try await Kernel.Descriptor.Reader(told.underlying.first, on: events)
+                return Stream.Duplex(reader: reader, writer: writer)
+            }
+
+            @Test
+            func `a program serves its client over standard input and output`() async {
+                await #expect(processExitsWith: .success) {
+                    let client = try await Self.standard()
+                    try await client.writer.finish([Byte](utf8: Self.hello + "\n").span, ())
+                    try await Self.shared.serve()
+                    let answers = try await Self.lines(client.reader)
+                    #expect(answers.map { String($0.id) } == ["hello"])
+                }
+            }
+        #endif
     }
 #endif

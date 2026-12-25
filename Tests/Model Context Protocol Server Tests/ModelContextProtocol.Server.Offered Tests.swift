@@ -260,4 +260,36 @@ struct `ModelContextProtocol.Server.Offered Tests` {
         new.connection.receive(lines)
         #expect(Int(try await new.next().error.code) == -32600)
     }
+
+    @Test
+    func `an argument of a resource without a template has no completion`() async throws {
+        let client = try await Client(`ModelContextProtocol.Server.Connection Tests`.server([]), .`2025-11-25`)
+        #expect(try await client.call(1, "completion/complete").error.isObject)
+        var server = `ModelContextProtocol.Server.Connection Tests`.server([])
+        server.completions = [ModelContextProtocol.Server.Completion(of: "who", in: .prompt(name: "none", title: nil)) { _, _, _ in ["Ann"] }]
+        let offering = try await Client(server, .`2025-11-25`)
+        func complete(_ id: Int, _ uri: String) async throws -> JSON {
+            try await offering.call(id, "completion/complete", #""ref":{"type":"ref/resource","uri":"\#(uri)"},"argument":{"name":"who","value":"a"}"#)
+        }
+        #expect(try await complete(1, "note://one").result.completion.values.array?.isEmpty == true)
+        #expect(Int(try await complete(2, "note://none").error.code) == -32002)
+    }
+
+    @Test
+    func `the initialize of a batch is refused under its own id`() async throws {
+        let client = try await Client(try Self.server(), .`2025-03-26`)
+        client.connection.receive(#"[{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}},{"jsonrpc":"2.0","id":2,"method":"ping"}]"#)
+        let answers = try #require(try await client.next().array)
+        #expect(answers.contains { Int($0.id) == 1 && Int($0.error.code) == -32600 })
+        #expect(answers.contains { Int($0.id) == 2 && $0.result.isObject })
+    }
+
+    @Test
+    func `a template that comes later is told to the clients that know of resources`() async throws {
+        let shared = ModelContextProtocol.Server.Instance(try Self.server())
+        let client = try await Client(shared, .`2025-11-25`)
+        let template = try ModelContextProtocol.Server.Resource.Template(try IETF.RFC.`6570`.Template("later://{id}"), name: "later") { _, _, _ in nil }
+        shared.update { $0.templates.append(template) }
+        #expect(String(try await client.next().method) == "notifications/resources/list_changed")
+    }
 }

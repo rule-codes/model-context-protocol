@@ -3,7 +3,7 @@
     import IETF_RFC_9110
     import JSON
     import Model_Context_Protocol_Server
-    import Model_Context_Protocol_Server_HTTP
+    @testable import Model_Context_Protocol_Server_HTTP
     import Testing
     import WHATWG_HTML_Server_Sent_Events
 
@@ -171,6 +171,17 @@
             #expect(String(try await events.message().method) == "notifications/cancelled")
             #expect(Int(try await events.message().id) == 1)
             #expect(await events.next() == nil)
+        }
+
+        @Test
+        func `a stream is read by a reader that names no actor`() async throws {
+            let events = ModelContextProtocol.Server.HTTP.Events()
+            events.append("one")
+            let read = events.read()
+            let reading = try #require(read)
+            var iterator = reading.makeAsyncIterator()
+            let chunk = await iterator.next()
+            #expect(chunk.map { String(decoding: $0.map(\.bitPattern), as: UTF8.self) } == "data: one\n\n")
         }
     }
 #endif

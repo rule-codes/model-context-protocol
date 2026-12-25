@@ -224,4 +224,24 @@ struct `ModelContextProtocol.Server.Tasks Tests` {
         #expect(Int(try await two.call(1, "tasks/get", #""taskId":"task-1""#).error.code) == -32602)
         #expect(try await two.call(2, "tasks/list").result.tasks.array?.isEmpty == true)
     }
+
+    @Test
+    func `a client that no longer waits for a result leaves its task at work`() async throws {
+        let gate = Async.Gate()
+        let tool = Self.tool("slow", .required) { _, _ throws(JSONRPC.Error) in
+            await gate.wait()
+            return ModelContextProtocol.Tool.Call.Result(value: .object([("done", true)]))
+        }
+        let client = try await Self.client([tool], Watch().tasks())
+        _ = try await client.call(1, "tools/call", #""name":"slow","task":{}"#)
+        client.ask(2, "tasks/result", #""taskId":"task-1""#)
+        #expect(try await client.call(3, "ping").result.isObject)
+        client.connection.receive(#"{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":2}}"#)
+        #expect(String(try await client.call(4, "tasks/get", #""taskId":"task-1""#).result.status) == "working")
+        gate.open()
+        var result = try await client.call(5, "tasks/result", #""taskId":"task-1""#)
+        while !result.method.isNull { result = try await client.next() }
+        #expect(Int(result.id) == 5)
+        #expect(Bool(result.result.structuredContent.done) == true)
+    }
 }

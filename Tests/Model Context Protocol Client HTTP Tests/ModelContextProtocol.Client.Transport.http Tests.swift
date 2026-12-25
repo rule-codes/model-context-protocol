@@ -378,7 +378,7 @@
                         Response.streamed(response.status, response.headers, response.content.map { HTTP.Client.Body(chunks: [$0]) })
 
                     case .streamed(let response):
-                        Response.streamed(response.status, response.headers, response.content.map { HTTP.Client.Body($0) })
+                        Response.streamed(response.status, response.headers, response.content.map(Response.body))
                     }
                 }
             )
@@ -411,6 +411,19 @@
     }
 
     extension Response {
+        static func body(_ chunks: HTTP.Server.Answer.Chunks) -> HTTP.Client.Body {
+            HTTP.Client.Body {
+                var iterator = chunks.makeAsyncIterator()
+                return HTTP.Client.Reader { () async throws(HTTP.Client.Error) -> [Byte]? in
+                    do throws(HTTP.Server.Answer.Chunks.Error) {
+                        return try await iterator.next(isolation: #isolation)
+                    } catch {
+                        throw .interrupted
+                    }
+                }
+            }
+        }
+
         static func streamed(
             _ status: IETF.RFC.`9110`.Status,
             _ headers: IETF.RFC.`9110`.Message.Headers,

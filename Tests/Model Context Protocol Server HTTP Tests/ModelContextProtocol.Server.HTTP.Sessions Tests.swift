@@ -30,14 +30,18 @@
         }
 
         final class Events {
-            var iterator: any AsyncIteratorProtocol<[Byte], Never>
+            var iterator: HTTP_Server::HTTP.Server.Answer.Chunks.Iterator
             var parser = WHATWG.HTML.Event.Stream.Parser()
 
-            init(_ chunks: any AsyncSequence<[Byte], Never> & Sendable) { iterator = chunks.makeAsyncIterator() }
+            init(_ chunks: HTTP_Server::HTTP.Server.Answer.Chunks) { iterator = chunks.makeAsyncIterator() }
 
             func next() async -> Event? {
-                while let chunk = await iterator.next(isolation: nil) {
-                    if let event = parser.parse(chunk.map(\.bitPattern)).first { return event }
+                do throws(HTTP_Server::HTTP.Server.Answer.Chunks.Error) {
+                    while let chunk = try await iterator.next(isolation: nil) {
+                        if let event = parser.parse(chunk.map(\.bitPattern)).first { return event }
+                    }
+                } catch {
+                    Issue.record(error)
                 }
                 return nil
             }

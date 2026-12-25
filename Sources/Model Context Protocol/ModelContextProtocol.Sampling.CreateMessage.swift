@@ -21,7 +21,6 @@ extension ModelContextProtocol.Sampling {
             messages: [ModelContextProtocol.Sampling.Message],
             modelPreferences: ModelContextProtocol.Sampling.Preferences? = nil,
             systemPrompt: String? = nil,
-            includeContext: ModelContextProtocol.Sampling.Context? = nil,
             temperature: Double? = nil,
             maxTokens: Int,
             stopSequences: [String]? = nil,
@@ -30,7 +29,8 @@ extension ModelContextProtocol.Sampling {
             toolChoice: ModelContextProtocol.Sampling.Choice? = nil,
             task: ModelContextProtocol.Task.Metadata? = nil,
             meta: ModelContextProtocol.Meta? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
+            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object(),
+            includeContext: ModelContextProtocol.Sampling.Context? = nil
         ) {
             self.messages = messages
             self.modelPreferences = modelPreferences
@@ -77,7 +77,6 @@ extension ModelContextProtocol.Sampling.CreateMessage {
             messages: messages,
             modelPreferences: modelPreferences,
             systemPrompt: systemPrompt,
-            includeContext: includeContext,
             temperature: temperature,
             maxTokens: maxTokens,
             stopSequences: stopSequences,
@@ -86,7 +85,8 @@ extension ModelContextProtocol.Sampling.CreateMessage {
             toolChoice: toolChoice,
             task: task,
             meta: meta,
-            other: reader.other
+            other: reader.other,
+            includeContext: includeContext
         )
     }
 

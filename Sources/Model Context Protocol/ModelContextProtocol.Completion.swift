@@ -12,9 +12,9 @@ extension ModelContextProtocol {
         public init(
             reference: ModelContextProtocol.Completion.Reference,
             argument: ModelContextProtocol.Completion.Argument,
-            context: ModelContextProtocol.Completion.Context? = nil,
             meta: ModelContextProtocol.Meta? = nil,
-            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
+            other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object(),
+            context: ModelContextProtocol.Completion.Context? = nil
         ) {
             self.reference = reference
             self.argument = argument
@@ -41,7 +41,7 @@ extension ModelContextProtocol.Completion {
         let argument: ModelContextProtocol.Completion.Argument = try reader.node("argument")
         let context: ModelContextProtocol.Completion.Context? = version >= .`2025-06-18` ? try reader.node(ifPresent: "context") : nil
         let meta: ModelContextProtocol.Meta? = try reader.node(ifPresent: "_meta")
-        self.init(reference: reference, argument: argument, context: context, meta: meta, other: reader.other)
+        self.init(reference: reference, argument: argument, meta: meta, other: reader.other, context: context)
     }
 
     public func value(

@@ -76,9 +76,10 @@ extension ModelContextProtocol.Writer {
         guard let map else { return }
         var values: [(key: String, value: IETF.RFC.`8259`.Value)] = []
         values.reserveCapacity(map.count)
-        for (name, node) in map.sorted(by: { $0.key < $1.key }) {
+        for (name, node) in map {
             values.append((name, try node.value(in: version)))
         }
+        values.sort { $0.key < $1.key }
         members.append((key, .object(IETF.RFC.`8259`.Object(values))))
     }
 

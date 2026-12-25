@@ -67,11 +67,8 @@ extension ModelContextProtocol.Elicitation.Property {
                 try reader.require(.`2025-11-25`, "titled options")
                 kind = .choice(.titled(try Self.options(titled, in: version)), default: chosen)
             } else if let values = try reader.strings(ifPresent: "enum") {
-                if let names = try reader.strings(ifPresent: "enumNames") {
-                    kind = .choice(.named(values, names: names), default: chosen)
-                } else {
-                    kind = .choice(.plain(values), default: chosen)
-                }
+                let names = try reader.strings(ifPresent: "enumNames")
+                kind = .choice(names.map { .named(values, names: $0) } ?? .plain(values), default: chosen)
             } else {
                 let format = try reader.optional("format") {
                     $0.string.flatMap(ModelContextProtocol.Elicitation.Format.init(rawValue:))

@@ -33,12 +33,12 @@ extension ModelContextProtocol.Resource.Contents {
         var reader = try ModelContextProtocol.Reader(value, in: version)
         let uri = try reader.string("uri")
         let mimeType = try reader.string(ifPresent: "mimeType")
-        let body: ModelContextProtocol.Resource.Contents.Body
-        if let text = try reader.string(ifPresent: "text") {
-            body = .text(text)
-        } else {
-            body = .blob(try reader.string("blob"))
-        }
+        let body: ModelContextProtocol.Resource.Contents.Body =
+            if let text = try reader.string(ifPresent: "text") {
+                .text(text)
+            } else {
+                .blob(try reader.string("blob"))
+            }
         let meta: ModelContextProtocol.Meta? = version >= .`2025-06-18` ? try reader.node(ifPresent: "_meta") : nil
         self.init(uri: uri, mimeType: mimeType, body: body, meta: meta, other: reader.other)
     }

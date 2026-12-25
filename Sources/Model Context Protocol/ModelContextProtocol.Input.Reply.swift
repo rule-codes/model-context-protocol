@@ -14,13 +14,14 @@ extension ModelContextProtocol.Input.Reply {
         _ value: IETF.RFC.`8259`.Value,
         in version: ModelContextProtocol.Version
     ) throws(JSON_RPC::JSONRPC.Error) {
-        if !version.initializes, value["resultType"]?.string == "input_required" {
-            self = .inputRequired(try ModelContextProtocol.Input.Required(value, in: version))
-        } else if version == .`2025-11-25`, value["task"]?.object != nil {
-            self = .task(try ModelContextProtocol.Task.Created(value, in: version))
-        } else {
-            self = .complete(try Result(value, in: version))
-        }
+        self =
+            if !version.initializes, value["resultType"]?.string == "input_required" {
+                .inputRequired(try ModelContextProtocol.Input.Required(value, in: version))
+            } else if version == .`2025-11-25`, value["task"]?.object != nil {
+                .task(try ModelContextProtocol.Task.Created(value, in: version))
+            } else {
+                .complete(try Result(value, in: version))
+            }
     }
 
     public func value(

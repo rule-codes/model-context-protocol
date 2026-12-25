@@ -15,13 +15,14 @@ extension ModelContextProtocol.Input.Response {
         in version: ModelContextProtocol.Version
     ) throws(JSON_RPC::JSONRPC.Error) {
         try ModelContextProtocol.Reader(value, in: version).require(.`2026-07-28`, "an input response")
-        if value["action"] != nil {
-            self = .elicitation(try ModelContextProtocol.Elicitation.Create.Result(value, in: version))
-        } else if value["roots"] != nil {
-            self = .roots(try ModelContextProtocol.Root.List.Result(value, in: version))
-        } else {
-            self = .sampling(try ModelContextProtocol.Sampling.CreateMessage.Result(value, in: version))
-        }
+        self =
+            if value["action"] != nil {
+                .elicitation(try ModelContextProtocol.Elicitation.Create.Result(value, in: version))
+            } else if value["roots"] != nil {
+                .roots(try ModelContextProtocol.Root.List.Result(value, in: version))
+            } else {
+                .sampling(try ModelContextProtocol.Sampling.CreateMessage.Result(value, in: version))
+            }
     }
 
     public func value(

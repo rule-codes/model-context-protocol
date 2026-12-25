@@ -20,7 +20,7 @@ extension ModelContextProtocol.Server {
 
         init(
             _ tasks: ModelContextProtocol.Server.Tasks,
-            milliseconds: Int?,
+            timeToLive: Duration?,
             told: @escaping @Sendable (ModelContextProtocol.Task) -> Void
         ) throws(JSON_RPC::JSONRPC.Error) {
             id = tasks.unguessable()
@@ -37,8 +37,8 @@ extension ModelContextProtocol.Server {
                         status: .working,
                         createdAt: created,
                         lastUpdatedAt: created,
-                        milliseconds: min(max(milliseconds ?? .max, 0), Self.milliseconds(tasks.longest)),
-                        pollIntervalMilliseconds: tasks.poll.map(Self.milliseconds)
+                        timeToLive: min(max(timeToLive ?? tasks.longest, .zero), tasks.longest),
+                        pollInterval: tasks.poll
                     )
                 )
             )
@@ -55,17 +55,15 @@ extension ModelContextProtocol.Server.Work {
         }
     }
 
-    static func milliseconds(_ duration: Duration) -> Int { Int(clamping: duration.attoseconds / 1_000_000_000_000_000) }
-
     var task: ModelContextProtocol.Task { state.withLock { $0.task } }
 
     var isOver: Bool { task.status.isTerminal }
 
     func isExpired(at now: Time.Instant) -> Bool {
-        guard let milliseconds = task.milliseconds else { return false }
+        guard let timeToLive = task.timeToLive else { return false }
         let seconds = Int128(now.seconds) - Int128(started.seconds)
         let nanoseconds = Int128(now.nanoseconds) - Int128(started.nanoseconds)
-        return seconds * 1_000_000_000 + nanoseconds >= Int128(milliseconds) * 1_000_000
+        return (seconds * 1_000_000_000 + nanoseconds) * 1_000_000_000 >= timeToLive.attoseconds
     }
 }
 

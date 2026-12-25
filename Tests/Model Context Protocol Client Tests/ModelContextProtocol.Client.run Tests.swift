@@ -345,7 +345,7 @@ extension `ModelContextProtocol.Client.run Tests` {
 
     static func task(_ client: MCP.Client, _ name: String) async -> String? {
         do throws(MCP.Client.Error) {
-            _ = try await client.call(MCP.Tool.Call(name: name, task: MCP.Task.Metadata(milliseconds: 1_000)))
+            _ = try await client.call(MCP.Tool.Call(name: name, task: MCP.Task.Metadata(timeToLive: .seconds(1))))
             return nil
         } catch {
             guard case .task(let created) = error else { return nil }

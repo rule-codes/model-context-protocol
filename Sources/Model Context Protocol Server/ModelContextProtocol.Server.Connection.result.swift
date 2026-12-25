@@ -212,7 +212,7 @@ extension ModelContextProtocol.Server.Connection {
                 )
             }
             if let task = request.task {
-                return try begin(tool, arguments, tasks, milliseconds: task.milliseconds, for: call)
+                return try begin(tool, arguments, tasks, timeToLive: task.timeToLive, for: call)
             }
         }
         return try await reply(in: call.exchange) { () throws(JSON_RPC::JSONRPC.Error) in
@@ -260,13 +260,13 @@ extension ModelContextProtocol.Server.Connection {
         _ tool: ModelContextProtocol.Server.Tool,
         _ arguments: JSON,
         _ tasks: ModelContextProtocol.Server.Tasks,
-        milliseconds: Int?,
+        timeToLive: Duration?,
         for call: ModelContextProtocol.Server.Call
     ) throws(JSON_RPC::JSONRPC.Error) -> IETF.RFC.`8259`.Value {
         sweep(instance.server)
         let version = call.exchange.version
         let send = send
-        let work = try ModelContextProtocol.Server.Work(tasks, milliseconds: milliseconds) { task in
+        let work = try ModelContextProtocol.Server.Work(tasks, timeToLive: timeToLive) { task in
             if let line = Self.line(ModelContextProtocol.Task.Changed(task: task), in: version) { send(line) }
         }
         let exchange = ModelContextProtocol.Server.Exchange(version: version, work: work, connection: self, send: send)

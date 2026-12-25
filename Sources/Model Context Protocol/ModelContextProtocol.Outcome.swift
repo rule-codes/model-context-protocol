@@ -11,9 +11,9 @@ extension ModelContextProtocol.Reader {
 
     mutating func cache() throws(JSON_RPC::JSONRPC.Error) -> ModelContextProtocol.Cache {
         guard !version.initializes else { return ModelContextProtocol.Cache() }
-        let milliseconds = max(try int(ifPresent: "ttlMs") ?? 0, 0)
+        let timeToLive = max(try duration(ifPresent: "ttlMs") ?? .zero, .zero)
         let scope = try optional("cacheScope") { $0.string.flatMap(ModelContextProtocol.Cache.Scope.init(rawValue:)) }
-        return ModelContextProtocol.Cache(milliseconds: milliseconds, scope: scope ?? .private)
+        return ModelContextProtocol.Cache(timeToLive: timeToLive, scope: scope ?? .private)
     }
 }
 
@@ -28,7 +28,7 @@ extension ModelContextProtocol.Writer {
 
     mutating func cache(_ cache: ModelContextProtocol.Cache) {
         guard !version.initializes else { return }
-        int("ttlMs", cache.milliseconds)
+        duration("ttlMs", cache.timeToLive)
         string("cacheScope", cache.scope.rawValue)
     }
 }

@@ -3,14 +3,14 @@ public import JSON_RPC
 
 extension ModelContextProtocol.Task {
     @frozen public struct Metadata: ModelContextProtocol.Representable {
-        public var milliseconds: Int?
+        public var timeToLive: Duration?
         public var other: IETF.RFC.`8259`.Object
 
         public init(
-            milliseconds: Int? = nil,
+            timeToLive: Duration? = nil,
             other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
         ) {
-            self.milliseconds = milliseconds
+            self.timeToLive = timeToLive
             self.other = other
         }
     }
@@ -23,8 +23,8 @@ extension ModelContextProtocol.Task.Metadata {
     ) throws(JSON_RPC::JSONRPC.Error) {
         var reader = try ModelContextProtocol.Reader(value, in: version)
         try reader.require(only: .`2025-11-25`, "Metadata")
-        let milliseconds: Int? = try reader.int(ifPresent: "ttl")
-        self.init(milliseconds: milliseconds, other: reader.other)
+        let timeToLive = try reader.duration(ifPresent: "ttl")
+        self.init(timeToLive: timeToLive, other: reader.other)
     }
 
     public func value(
@@ -32,7 +32,7 @@ extension ModelContextProtocol.Task.Metadata {
     ) throws(JSON_RPC::JSONRPC.Error) -> IETF.RFC.`8259`.Value {
         var writer = ModelContextProtocol.Writer(in: version)
         try writer.require(only: .`2025-11-25`, "Metadata")
-        writer.int("ttl", milliseconds)
+        writer.duration("ttl", timeToLive)
         return writer.value(keeping: other)
     }
 }

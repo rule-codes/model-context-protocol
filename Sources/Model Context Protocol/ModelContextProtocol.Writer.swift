@@ -30,6 +30,10 @@ extension ModelContextProtocol.Writer {
         if let int { members.append((key, .number(IETF.RFC.`8259`.Number(int)))) }
     }
 
+    mutating func duration(_ key: String, _ duration: Duration?) {
+        int(key, duration.map { Int(clamping: $0.attoseconds / 1_000_000_000_000_000) })
+    }
+
     mutating func double(_ key: String, _ double: Double?) {
         guard let double else { return }
         if let int = Int(exactly: double) {

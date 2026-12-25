@@ -11,8 +11,8 @@ extension ModelContextProtocol {
         public var statusMessage: String?
         public var createdAt: IETF.RFC.`3339`.DateTime
         public var lastUpdatedAt: IETF.RFC.`3339`.DateTime
-        public var milliseconds: Int?
-        public var pollIntervalMilliseconds: Int?
+        public var timeToLive: Duration?
+        public var pollInterval: Duration?
         public var meta: ModelContextProtocol.Meta?
         public var other: IETF.RFC.`8259`.Object = IETF.RFC.`8259`.Object()
     }
@@ -31,7 +31,7 @@ extension ModelContextProtocol.Task {
         let createdAt = try reader.dateTime("createdAt")
         let lastUpdatedAt = try reader.dateTime("lastUpdatedAt")
         let ttl = try reader.required("ttl") { $0.isNull || $0.number?.int != nil ? $0 : nil }
-        let poll = try reader.int(ifPresent: "pollInterval")
+        let pollInterval = try reader.duration(ifPresent: "pollInterval")
         let meta: ModelContextProtocol.Meta? = try reader.node(ifPresent: "_meta")
         self.init(
             id: id,
@@ -39,8 +39,8 @@ extension ModelContextProtocol.Task {
             statusMessage: statusMessage,
             createdAt: createdAt,
             lastUpdatedAt: lastUpdatedAt,
-            milliseconds: ttl.number?.int,
-            pollIntervalMilliseconds: poll,
+            timeToLive: ttl.number?.int.map { .milliseconds($0) },
+            pollInterval: pollInterval,
             meta: meta,
             other: reader.other
         )
@@ -56,8 +56,8 @@ extension ModelContextProtocol.Task {
         writer.string("statusMessage", statusMessage)
         writer.string("createdAt", createdAt.description)
         writer.string("lastUpdatedAt", lastUpdatedAt.description)
-        if let milliseconds { writer.int("ttl", milliseconds) } else { writer.put("ttl", .null) }
-        writer.int("pollInterval", pollIntervalMilliseconds)
+        if let timeToLive { writer.duration("ttl", timeToLive) } else { writer.put("ttl", .null) }
+        writer.duration("pollInterval", pollInterval)
         try writer.node("_meta", meta)
         return writer.value(keeping: other)
     }

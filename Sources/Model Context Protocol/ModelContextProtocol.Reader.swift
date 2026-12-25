@@ -106,6 +106,10 @@ extension ModelContextProtocol.Reader {
         try optional(key) { $0.number?.int }
     }
 
+    mutating func duration(ifPresent key: String) throws(JSON_RPC::JSONRPC.Error) -> Duration? {
+        try int(ifPresent: key).map { .milliseconds($0) }
+    }
+
     mutating func double(ifPresent key: String) throws(JSON_RPC::JSONRPC.Error) -> Double? {
         try optional(key) { $0.number?.double }
     }

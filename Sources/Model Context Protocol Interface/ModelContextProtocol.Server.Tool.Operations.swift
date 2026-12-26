@@ -62,7 +62,7 @@
             }
             let shape = Head.Input.coder.shape
             let schema: JSON =
-                if case .object = shape {
+                if case .object = shape.unnamed {
                     shape.described(by: description?.members ?? [:]).schema
                 } else {
                     .object([("type", .string("object"))])

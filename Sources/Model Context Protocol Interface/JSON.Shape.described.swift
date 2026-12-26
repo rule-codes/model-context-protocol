@@ -18,7 +18,8 @@
             case .array(let element): .array(element.described(by: texts, below: names))
             case .optional(let wrapped): .optional(wrapped.described(by: texts, below: names))
             case .dictionary(let value): .dictionary(value.described(by: texts, below: names))
-            case .any, .string, .boolean, .integer, .number, .choice: self
+            case .named(let name, let shape): .named(name, shape.described(by: texts, below: names))
+            case .any, .string, .boolean, .integer, .number, .choice, .reference: self
             }
         }
     }

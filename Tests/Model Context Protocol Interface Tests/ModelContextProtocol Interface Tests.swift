@@ -69,6 +69,23 @@
             }
 
             @Test
+            func `A tool with an argument that holds itself defines it once and refers to it`() async throws {
+                let api = Outline.API(count: { input in input.root.items.count })
+                let server = ModelContextProtocol.Server(name: "outline", version: "1.0.0", tools: ModelContextProtocol.Server.Tool.tools(of: api))
+                let tools = try await `ModelContextProtocol Interface Tests`.list(server)
+                #expect(
+                    tools.first?.inputSchema
+                        == (try JSON.parse(
+                            #"""
+                            {"type":"object","properties":{"root":{"$ref":"#/$defs/Item"}},"required":["root"],"$defs":{"Item":{"type":"object","properties":{"title":{"type":"string"},"items":{"type":"array","items":{"$ref":"#/$defs/Item"}}},"required":["title","items"]}}}
+                            """#
+                        ))
+                )
+                let answer = try await `ModelContextProtocol Interface Tests`.call("count", #"{"root":{"title":"a","items":[{"title":"b","items":[]}]}}"#, on: server)
+                #expect(Bool(answer.isError) == false)
+            }
+
+            @Test
             func `A call reads its arguments by the listed keys and returns the output as structured content and text`() async throws {
                 let created = try await `ModelContextProtocol Interface Tests`.call("parcels_create", #"{"draft":{"label":"lamp","weight":2},"rush_order":true}"#)
                 #expect(Bool(created.isError) == false)

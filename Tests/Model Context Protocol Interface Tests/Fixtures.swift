@@ -72,6 +72,22 @@
         }
     }
 
+    enum Outline {
+
+        @Coded
+        struct Item: Hashable, Sendable {
+            var title: String
+            var items: [Item]
+        }
+
+        @Interface(inputConformances: ["JSON.Coded", "Swift.Sendable"], inputAttributes: "@Coded")
+        struct API: API.Interface, Sendable {
+            protocol Interface {
+                func count(root: Outline.Item) async -> Int
+            }
+        }
+    }
+
     enum Vault {
 
         struct Token: Sendable {

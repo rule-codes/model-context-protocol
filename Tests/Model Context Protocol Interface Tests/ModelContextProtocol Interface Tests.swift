@@ -46,6 +46,11 @@
             }
 
             @Test
+            func `An interface that offers less gives tools for what it offers only`() {
+                #expect(ModelContextProtocol.Server.Tool.tools(of: Vault.API.fake).map(\.definition.name) == ["count"])
+            }
+
+            @Test
             func `A tool's schema is the keys its input's coder reads, with the required ones listed`() async throws {
                 let tools = try await `ModelContextProtocol Interface Tests`.list()
                 #expect(

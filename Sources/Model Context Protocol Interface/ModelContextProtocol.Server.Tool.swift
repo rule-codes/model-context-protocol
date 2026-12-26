@@ -8,11 +8,11 @@
             descriptions: [Description] = []
         ) -> [Self]
         where
-            Root.Structure.Operations: Operations,
-            Root.Structure.Members: Members
+            Root.Offered.Operations: Operations,
+            Root.Offered.Members: Members
         {
-            Root.Structure.Operations.tools(of: implementation, at: .root, descriptions: descriptions)
-                + Root.Structure.Members.tools(of: implementation, below: .root, descriptions: descriptions)
+            Root.Offered.Operations.tools(of: implementation, at: .root, descriptions: descriptions)
+                + Root.Offered.Members.tools(of: implementation, below: .root, descriptions: descriptions)
         }
     }
 #endif

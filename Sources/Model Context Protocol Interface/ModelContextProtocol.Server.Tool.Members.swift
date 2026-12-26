@@ -26,8 +26,8 @@
     extension Interface::Interface.Cons: ModelContextProtocol.Server.Tool.Members
     where
         Head: Interface::Interface.Member,
-        Head.Value.Offered.Operations: ModelContextProtocol.Server.Tool.Operations,
-        Head.Value.Offered.Members: ModelContextProtocol.Server.Tool.Members,
+        Head.Value.Structure.Offered.Operations: ModelContextProtocol.Server.Tool.Operations,
+        Head.Value.Structure.Offered.Members: ModelContextProtocol.Server.Tool.Members,
         Tail: ModelContextProtocol.Server.Tool.Members,
         Tail.Parent == Head.Owner
     {
@@ -37,8 +37,8 @@
             descriptions: [ModelContextProtocol.Server.Tool.Description]
         ) -> [ModelContextProtocol.Server.Tool] {
             let child = path.appending(Head.self)
-            return Head.Value.Offered.Operations.tools(of: root, at: child, descriptions: descriptions)
-                + Head.Value.Offered.Members.tools(of: root, below: child, descriptions: descriptions)
+            return Head.Value.Structure.Offered.Operations.tools(of: root, at: child, descriptions: descriptions)
+                + Head.Value.Structure.Offered.Members.tools(of: root, below: child, descriptions: descriptions)
                 + Tail.tools(of: root, below: path, descriptions: descriptions)
         }
     }

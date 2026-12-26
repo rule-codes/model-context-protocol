@@ -1,5 +1,6 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
+    import Cardinal
     import JSON
     import JSON_RPC
     import Model_Context_Protocol

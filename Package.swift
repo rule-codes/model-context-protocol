@@ -141,6 +141,7 @@ let package = Package(
         .target(
             name: "Model Context Protocol",
             dependencies: [
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "JSON RPC", package: "json-rpc"),
                 .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),

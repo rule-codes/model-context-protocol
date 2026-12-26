@@ -1,3 +1,4 @@
+internal import Cardinal
 internal import IETF_RFC_3339
 internal import IETF_RFC_3986
 internal import IETF_RFC_6838
@@ -100,6 +101,14 @@ extension ModelContextProtocol.Reader {
 
     mutating func bool(ifPresent key: String) throws(JSON_RPC::JSONRPC.Error) -> Bool? {
         try optional(key, \.bool)
+    }
+
+    static func cardinal(_ value: IETF.RFC.`8259`.Value) -> Cardinal? {
+        value.number?.int.flatMap(UInt.init(exactly:)).map { Cardinal($0) }
+    }
+
+    mutating func cardinal(ifPresent key: String) throws(JSON_RPC::JSONRPC.Error) -> Cardinal? {
+        try optional(key, Self.cardinal)
     }
 
     mutating func int(ifPresent key: String) throws(JSON_RPC::JSONRPC.Error) -> Int? {

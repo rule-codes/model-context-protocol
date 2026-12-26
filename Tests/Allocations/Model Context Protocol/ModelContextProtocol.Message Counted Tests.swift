@@ -1,5 +1,6 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
+    import Cardinal
     import IETF_RFC_3339
     import IETF_RFC_3986
     import IETF_RFC_6838

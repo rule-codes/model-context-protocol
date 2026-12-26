@@ -67,7 +67,7 @@ extension ModelContextProtocol.Server {
         return ModelContextProtocol.Completion.Result(
             completion: ModelContextProtocol.Completion.Values(
                 values: Swift.Array(values.prefix(100)),
-                total: values.count,
+                total: Cardinal(UInt(values.count)),
                 hasMore: values.count > 100
             )
         )

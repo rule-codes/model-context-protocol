@@ -1,3 +1,4 @@
+internal import Cardinal
 internal import IETF_RFC_8259
 internal import JSON_RPC
 
@@ -28,6 +29,10 @@ extension ModelContextProtocol.Writer {
 
     mutating func int(_ key: String, _ int: Int?) {
         if let int { members.append((key, .number(IETF.RFC.`8259`.Number(int)))) }
+    }
+
+    mutating func cardinal(_ key: String, _ cardinal: Cardinal?) {
+        if let cardinal { members.append((key, .number(IETF.RFC.`8259`.Number(UInt(cardinal))))) }
     }
 
     mutating func duration(_ key: String, _ duration: Duration?) {

@@ -64,6 +64,12 @@ struct `ModelContextProtocol.Representable Tests` {
     }
 
     @Test
+    func `a negative token limit is refused`() throws {
+        let value = Specification.Value(try JSON.parse(#"{"messages":[],"maxTokens":-1}"#))
+        #expect(throws: JSONRPC.Error.self) { try ModelContextProtocol.Sampling.CreateMessage(value, in: "2025-06-18") }
+    }
+
+    @Test
     func `what is told of a task carries the marks of the task`() throws {
         let text = #"{"taskId":"1","status":"working","createdAt":"2025-11-25T10:30:00Z","lastUpdatedAt":"2025-11-25T10:30:00Z","ttl":60000}"#
         var changed = try ModelContextProtocol.Task.Changed(Specification.Value(try JSON.parse(text)), in: "2025-11-25")

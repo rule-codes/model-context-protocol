@@ -1,3 +1,4 @@
+public import Cardinal
 public import IETF_RFC_8259
 public import JSON_RPC
 
@@ -8,7 +9,7 @@ extension ModelContextProtocol.Sampling {
         public var systemPrompt: String?
         public var includeContext: ModelContextProtocol.Sampling.Context?
         public var temperature: Double?
-        public var maxTokens: Int
+        public var maxTokens: Cardinal
         public var stopSequences: [String]?
         public var metadata: IETF.RFC.`8259`.Object?
         public var tools: [ModelContextProtocol.Tool]?
@@ -22,7 +23,7 @@ extension ModelContextProtocol.Sampling {
             modelPreferences: ModelContextProtocol.Sampling.Preferences? = nil,
             systemPrompt: String? = nil,
             temperature: Double? = nil,
-            maxTokens: Int,
+            maxTokens: Cardinal,
             stopSequences: [String]? = nil,
             metadata: IETF.RFC.`8259`.Object? = nil,
             tools: [ModelContextProtocol.Tool]? = nil,
@@ -66,7 +67,7 @@ extension ModelContextProtocol.Sampling.CreateMessage {
         let systemPrompt: String? = try reader.string(ifPresent: "systemPrompt")
         let includeContext: ModelContextProtocol.Sampling.Context? = try reader.optional("includeContext") { $0.string.flatMap(ModelContextProtocol.Sampling.Context.init(rawValue:)) }
         let temperature: Double? = try reader.double(ifPresent: "temperature")
-        let maxTokens: Int = try reader.required("maxTokens", { $0.number?.int })
+        let maxTokens: Cardinal = try reader.required("maxTokens", ModelContextProtocol.Reader.cardinal)
         let stopSequences: [String]? = try reader.strings(ifPresent: "stopSequences")
         let metadata: IETF.RFC.`8259`.Object? = try reader.object(ifPresent: "metadata")
         let tools: [ModelContextProtocol.Tool]? = version >= .`2025-11-25` ? try reader.nodes(ifPresent: "tools") : nil
@@ -99,7 +100,7 @@ extension ModelContextProtocol.Sampling.CreateMessage {
         writer.string("systemPrompt", systemPrompt)
         try writer.node("includeContext", includeContext)
         writer.double("temperature", temperature)
-        writer.int("maxTokens", maxTokens)
+        writer.cardinal("maxTokens", maxTokens)
         writer.strings("stopSequences", stopSequences)
         writer.object("metadata", metadata)
         if version >= .`2025-11-25` { try writer.nodes("tools", tools) }

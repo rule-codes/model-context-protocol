@@ -35,6 +35,10 @@
         ) async -> Result<Void, Stream::Stream.Messages<Reader, Stream::Stream.Lines<String, Never>>.Failure>
         where Reader.End == Void {
             guard let reader else { return .success(()) }
+            guard limit > .zero else {
+                await reader.close()
+                return .failure(.limit)
+            }
             let texts = Stream::Stream.Lines<String, Never> { line in
                 var bytes: [UInt8] = []
                 bytes.reserveCapacity(line.count)

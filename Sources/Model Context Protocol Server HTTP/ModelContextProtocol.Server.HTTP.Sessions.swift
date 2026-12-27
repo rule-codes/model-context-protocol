@@ -51,8 +51,9 @@
             let dropped = state.withLock { state in
                 state.sessions[session.name] = session
                 state.order.append(session.name)
-                guard state.order.count > limit else { return nil as ModelContextProtocol.Server.HTTP.Session? }
-                return state.sessions.removeValue(forKey: state.order.removeFirst())
+                guard state.order.count > limit, let oldest = state.order.first else { return nil as ModelContextProtocol.Server.HTTP.Session? }
+                state.order.removeFirst()
+                return state.sessions.removeValue(forKey: oldest)
             }
             dropped?.close()
         }

@@ -58,14 +58,14 @@ extension ModelContextProtocol.Method {
         case .toolsList, .toolsCall, .toolsListChanged, .resourcesList, .resourceTemplatesList, .resourcesRead,
             .resourcesUpdated, .resourcesListChanged, .promptsList, .promptsGet, .promptsListChanged,
             .completionComplete, .loggingMessage, .progress, .cancelled:
-            return first...last
+            return Self.revisions(first, last)
 
         case .initialize, .initialized, .ping, .resourcesSubscribe, .resourcesUnsubscribe, .loggingSetLevel,
             .samplingCreateMessage, .rootsList, .rootsListChanged:
-            return first...handshake
+            return Self.revisions(first, handshake)
 
         case .elicitationCreate:
-            return .`2025-06-18`...handshake
+            return Self.revisions(.`2025-06-18`, handshake)
 
         case .elicitationComplete, .tasksGet, .tasksResult, .tasksList, .tasksCancel, .tasksStatus:
             return handshake...handshake
@@ -76,5 +76,12 @@ extension ModelContextProtocol.Method {
         default:
             return nil
         }
+    }
+
+    static func revisions(
+        _ first: ModelContextProtocol.Version,
+        _ last: ModelContextProtocol.Version
+    ) -> ClosedRange<ModelContextProtocol.Version>? {
+        first <= last ? first...last : nil
     }
 }

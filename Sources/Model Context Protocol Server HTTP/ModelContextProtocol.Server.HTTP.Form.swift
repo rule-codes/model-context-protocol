@@ -27,7 +27,7 @@
             guard !fields.isEmpty else { return (true, false) }
             let field = fields.map(\.text).joined(separator: ", ")
             func takes(_ type: IETF.RFC.`9110`.MediaType?) -> Bool {
-                type.map { IETF.RFC.`9110`.Negotiation.selectMediaType(from: [$0], acceptHeader: field) != nil } ?? false
+                type.flatMap { IETF.RFC.`9110`.Negotiation.selectMediaType(from: [$0], acceptHeader: field) } != nil
             }
             return (takes(document), takes(stream))
         }

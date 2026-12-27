@@ -112,6 +112,16 @@
         }
 
         @Test
+        func `a token with a space in it is an invalid token, and a realm that no field can hold is left out`() async {
+            let gate = ModelContextProtocol.Server.Gate.bearer(realm: "a\nb") { _ in true }
+            let spaced = await gate.refuse(Self.request("", fields: [(.authorization, "Bearer a b")]))
+            #expect(spaced?.status == .unauthorized)
+            #expect(spaced.map { Self.field(.wwwAuthenticate, $0) }?.first?.contains("invalid_token") == true)
+            #expect(spaced.map { Self.field(.wwwAuthenticate, $0) }?.first?.contains("realm") == false)
+            #expect(await gate.refuse(Self.request("", fields: [(.authorization, "Bearer a")])) == nil)
+        }
+
+        @Test
         func `two Authorization fields are an invalid request`() async {
             let response = await Self.transport.respond(
                 to: Self.request(

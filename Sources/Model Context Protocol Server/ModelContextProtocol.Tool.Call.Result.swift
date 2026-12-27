@@ -4,10 +4,9 @@ public import Model_Context_Protocol
 
 extension ModelContextProtocol.Tool.Call.Result {
     public init(value: JSON, outcome: ModelContextProtocol.Server.Tool.Outcome = .succeeded, layout: JSON.Layout = .compacted) {
-        let structured = IETF.RFC.`8259`.Value(value)
         self.init(
             content: [.text(ModelContextProtocol.Content.Text(value.serialize(layout: layout)))],
-            structuredContent: structured.object == nil ? nil : structured,
+            structuredContent: IETF.RFC.`8259`.Value(value).object.map(IETF.RFC.`8259`.Value.object),
             isError: outcome == .failed
         )
     }

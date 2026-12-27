@@ -67,13 +67,13 @@
             _ request: IETF.RFC.`9110`.Message.Request<[Byte]>,
             isWhole: Bool
         ) async -> HTTP_Server::HTTP.Server.Answer {
-            switch request.method {
-            case .post:
+            switch (request.method, sessions) {
+            case (.post, _):
                 guard let form = Form(request, isWhole: isWhole) else { return .whole(Self.empty(.notAcceptable)) }
                 return await post(request, as: form)
 
-            case .get where sessions != nil && !isWhole: return resume(request)
-            case .delete where sessions != nil: return .whole(end(request))
+            case (.get, .some(let sessions)) where !isWhole: return resume(request, in: sessions)
+            case (.delete, .some(let sessions)): return .whole(end(request, in: sessions))
 
             default:
                 let allowed = IETF.RFC.`9110`.Field.Value(unchecked: sessions == nil ? "POST" : "GET, POST, DELETE")

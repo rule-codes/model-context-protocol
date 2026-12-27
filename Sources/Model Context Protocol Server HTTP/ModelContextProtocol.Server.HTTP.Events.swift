@@ -86,14 +86,17 @@
             whenGone: @escaping @Sendable () -> Void = {}
         ) -> Reading? {
             let place = state.withLock { state -> (reader: Int, start: Int)? in
+                let start: Int
                 if let last {
                     guard last < state.next, last + 1 >= state.entries.first?.index ?? state.next else { return nil }
+                    start = last + 1
                 } else {
                     guard state.reader == nil else { return nil }
+                    start = state.delivered
                 }
                 state.readers += 1
                 state.reader = state.readers
-                return (state.readers, last.map { $0 + 1 } ?? state.delivered)
+                return (state.readers, start)
             }
             guard let place else { return nil }
             wake()

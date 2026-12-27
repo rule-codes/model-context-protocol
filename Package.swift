@@ -358,6 +358,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Model Context Protocol Client"),
                 .target(name: "Model Context Protocol Client Process"),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["ClientProcess"])),
                 .product(name: "Either", package: "either", condition: .when(traits: ["ClientProcess"])),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259", condition: .when(traits: ["ClientProcess"])),
                 .product(name: "Process", package: "process", condition: .when(traits: ["ClientProcess"])),

@@ -1,7 +1,13 @@
 #if Interface
     import JSON
+    import Model_Context_Protocol_Server
 
     extension JSON.Shape {
+        func input(described texts: [String: String]) -> JSON {
+            guard case .object = unnamed else { return .object([("type", .string("object"))]) }
+            return described(by: texts).schema
+        }
+
         func described(by texts: [String: String], below names: [String] = []) -> Self {
             switch self {
             case .object(let members):

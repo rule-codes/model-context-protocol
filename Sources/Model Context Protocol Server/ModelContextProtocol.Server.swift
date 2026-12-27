@@ -41,15 +41,9 @@ extension ModelContextProtocol.Server {
     public func respond(to line: String) async -> String? {
         let connection = Connection(to: Instance(self), isLive: false, send: Connection.unheard)
         switch connection.accept(line, to: Connection.unheard) {
-        case .nothing: return nil
+        case .nothing, .batch: return nil
         case .refused(let response), .answered(let response): return Connection.line(response)
         case .called(let call): return await call.answer().map(Connection.line)
-
-        case .batch(let calls, var responses):
-            for call in calls {
-                if let response = await call.answer() { responses.append(response) }
-            }
-            return responses.isEmpty ? nil : Connection.line(responses)
         }
     }
 }

@@ -112,6 +112,36 @@ import IETF_RFC_3986
         }
 
         @Test
+        func `where a line may hold nothing, no line is read and the client is let go`() async throws {
+            let ends = Stream.Memory.pair(capacity: 65_536)
+            try await ends.first.writer.finish([Byte](utf8: Self.hello + "\n").span, ())
+            #expect(await !Self.serves(ends.second, longest: 0))
+            #expect(try await Self.lines(ends.first.reader).isEmpty)
+        }
+
+        @Test
+        func `a client that no longer reads is let go`() async throws {
+            let ends = Stream.Memory.pair(capacity: 65_536)
+            try await ends.first.writer.finish([Byte](utf8: Self.hello + "\n").span, ())
+            await ends.first.reader.close()
+            #expect(await Self.serves(ends.second, longest: 65_536))
+        }
+
+        @Test
+        func `a reader that was taken out is closed by who took it`() async throws {
+            let ends = Stream.Memory.pair(capacity: 64)
+            try await ends.first.writer.finish([Byte](utf8: "[1]\n").span, ())
+            var kept = ModelContextProtocol.Server.Instance.Kept(ends.second.reader)
+            let taken = kept.take()
+            await kept.close()
+            guard let taken else {
+                Issue.record("nothing was kept")
+                return
+            }
+            #expect(try await Self.lines(taken).count == 1)
+        }
+
+        @Test
         func `a reader that is kept reads and closes as itself`() async throws {
             let ends = Stream.Memory.pair(capacity: 64)
             try await ends.first.writer.finish([Byte](utf8: "[1]\n").span, ())

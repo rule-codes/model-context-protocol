@@ -30,7 +30,7 @@ extension ModelContextProtocol.Task {
         let statusMessage = try reader.string(ifPresent: "statusMessage")
         let createdAt = try reader.dateTime("createdAt")
         let lastUpdatedAt = try reader.dateTime("lastUpdatedAt")
-        let ttl = try reader.required("ttl") { $0.isNull || $0.number?.int != nil ? $0 : nil }
+        let ttl = try reader.required("ttl") { $0.isNull || $0.number?.int != nil ? $0 : .none }
         let pollInterval = try reader.duration(ifPresent: "pollInterval")
         let meta: ModelContextProtocol.Meta? = try reader.node(ifPresent: "_meta")
         self.init(

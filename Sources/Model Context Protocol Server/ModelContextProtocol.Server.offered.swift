@@ -11,9 +11,11 @@ extension ModelContextProtocol.Server {
         from cursor: String?
     ) throws(JSON_RPC::JSONRPC.Error) -> (items: [Item], next: String?) {
         let start = cursor.map { Int($0) ?? -1 } ?? 0
-        guard start == 0 || items.indices.contains(start) else { throw .invalid("Invalid cursor") }
-        guard let page = page.map({ Int(clamping: $0) }), page > 0, items.count - start > page else { return (Swift.Array(items[start...]), nil) }
-        return (Swift.Array(items[start..<(start + page)]), String(start + page))
+        guard start >= 0, start == 0 || start < items.count else { throw .invalid("Invalid cursor") }
+        let rest = items.dropFirst(start)
+        guard let page = page.map({ Int(clamping: $0) }), page > 0, rest.count > page else { return (Swift.Array(rest), nil) }
+        let shown = rest.prefix(page)
+        return (Swift.Array(shown), String(shown.endIndex))
     }
 
     func read(

@@ -23,7 +23,6 @@ extension ModelContextProtocol.Server.Connection {
     private func offers(_ method: ModelContextProtocol.Method, in version: ModelContextProtocol.Version) -> Bool {
         let offer = instance.offer
         return switch method {
-        case .ping, .discover: true
         case .toolsList, .toolsCall: offer.tools
         case .resourcesList, .resourceTemplatesList, .resourcesRead: offer.resources
         case .resourcesSubscribe, .resourcesUnsubscribe: offer.resources && isLive
@@ -32,7 +31,7 @@ extension ModelContextProtocol.Server.Connection {
         case .loggingSetLevel: offer.logs
         case .subscriptionsListen: isLive
         case .tasksGet, .tasksResult, .tasksList, .tasksCancel: offer.tasks && isLive
-        default: false
+        default: true
         }
     }
 
@@ -172,7 +171,7 @@ extension ModelContextProtocol.Server.Connection {
         return ModelContextProtocol.Server.Context(
             version: version,
             client: version.initializes ? client : call.meta?.clientInfo,
-            capabilities: version.initializes ? capabilities : call.meta?.clientCapabilities ?? .init(),
+            capabilities: call.meta?.clientCapabilities ?? capabilities,
             meta: call.meta,
             exchange: exchange ?? call.exchange
         )

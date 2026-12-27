@@ -70,15 +70,13 @@ extension ModelContextProtocol.Client {
 }
 
 extension ModelContextProtocol.Client {
-    static let rounds = 16
-
     func complete<Question: ModelContextProtocol.Request, Answer>(
         _ question: Question,
         retry: WritableKeyPath<Question, ModelContextProtocol.Input.Retry?>,
         options: ModelContextProtocol.Client.Options
     ) async throws(ModelContextProtocol.Client.Error) -> Answer where Question.Answer == ModelContextProtocol.Input.Reply<Answer> {
         var question = question
-        for _ in 0..<Self.rounds {
+        for _ in 0..<16 {
             switch try await ask(question, options: options) {
             case .complete(let answer):
                 return answer

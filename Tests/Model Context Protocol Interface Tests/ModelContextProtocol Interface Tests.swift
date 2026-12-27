@@ -2,7 +2,7 @@
     import Interface
     import JSON
     import Model_Context_Protocol_Server
-    import Model_Context_Protocol_Interface
+    @testable import Model_Context_Protocol_Interface
     import Synchronization
     import Testing
 
@@ -198,6 +198,14 @@
                 #expect(tools.map { String($0.name) } == ["is_up", "parcels_create", "parcels_look_up", "parcels_cancel", "parcels_labels"])
                 let retrieved = try await `ModelContextProtocol Interface Tests`.call("parcels_look_up", #"{"id":"p-7"}"#, on: server)
                 #expect(String(retrieved.structuredContent.label) == "books")
+            }
+
+            @Test
+            func `An input that is no object is asked for as an object, and a description reaches into a dictionary`() throws {
+                #expect(JSON.Shape.integer.input(described: [:]) == .object([("type", "object")]))
+                let inner = JSON.Shape.object([JSON.Shape.Member(key: "size", shape: .integer, isRequired: false, description: nil)])
+                let shape = JSON.Shape.object([JSON.Shape.Member(key: "boxes", shape: .dictionary(inner), isRequired: false, description: nil)])
+                #expect(String(shape.input(described: ["boxes.size": "How large."]).properties.boxes.additionalProperties.properties.size.description) == "How large.")
             }
 
             @Test

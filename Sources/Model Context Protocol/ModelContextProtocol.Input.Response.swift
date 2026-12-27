@@ -34,9 +34,10 @@ extension ModelContextProtocol.Input.Response {
             return try response.value(in: version)
 
         case .roots(let response):
-            var object = try response.value(in: version).object ?? IETF.RFC.`8259`.Object()
-            object["resultType"] = nil
-            return .object(object)
+            var members = IETF.RFC.`8259`.Object()
+            if let object = try response.value(in: version).object { members = object }
+            members["resultType"] = nil
+            return .object(members)
 
         case .elicitation(let response):
             return try response.value(in: version)

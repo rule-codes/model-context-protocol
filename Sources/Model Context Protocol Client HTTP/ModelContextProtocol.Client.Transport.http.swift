@@ -10,14 +10,7 @@
             over client: HTTP.Client,
             clock: some Swift::Clock<Duration> = ContinuousClock()
         ) -> Self {
-            let post = ModelContextProtocol.Client.Post(endpoint: endpoint, client: client) { duration in
-                do {
-                    try await clock.sleep(for: duration)
-                    return true
-                } catch {
-                    return false
-                }
-            }
+            let post = ModelContextProtocol.Client.Post(endpoint: endpoint, client: client, sleep: ModelContextProtocol.Client.pause(on: clock))
             return Self(
                 send: { message throws(ModelContextProtocol.Client.Error) in try await post.send(message) },
                 receive: { () throws(ModelContextProtocol.Client.Error) in await post.receive() },

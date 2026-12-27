@@ -10,14 +10,7 @@ extension ModelContextProtocol.Client {
         clock: some Swift::Clock<Duration> = ContinuousClock(),
         _ body: (ModelContextProtocol.Client) async throws(Failure) -> Value
     ) async throws(Either<ModelContextProtocol.Client.Error, Failure>) -> Value {
-        let connection = Connection(transport: transport, settings: settings) { duration in
-            do {
-                try await clock.sleep(for: duration)
-                return true
-            } catch {
-                return false
-            }
-        }
+        let connection = Connection(transport: transport, settings: settings, sleep: pause(on: clock))
         let result: Swift::Result<Value, Either<ModelContextProtocol.Client.Error, Failure>> = await withTaskGroup(of: Void.self) { group in
             group.addTask { await connection.read() }
             let result: Swift::Result<Value, Either<ModelContextProtocol.Client.Error, Failure>>

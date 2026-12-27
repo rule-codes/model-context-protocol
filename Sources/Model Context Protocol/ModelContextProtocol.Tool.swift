@@ -25,13 +25,13 @@ extension ModelContextProtocol.Tool {
     ) throws(JSON_RPC::JSONRPC.Error) {
         var reader = try ModelContextProtocol.Reader(value, in: version)
         let name = try reader.string("name")
-        let inputSchema = try reader.required("inputSchema") { $0.object == nil ? nil : $0 }
+        let inputSchema = IETF.RFC.`8259`.Value.object(try reader.required("inputSchema", \.object))
         self.init(name: name, inputSchema: inputSchema)
         description = try reader.string(ifPresent: "description")
         if version >= .`2025-03-26` { annotations = try reader.node(ifPresent: "annotations") }
         if version >= .`2025-06-18` {
             title = try reader.string(ifPresent: "title")
-            outputSchema = try reader.optional("outputSchema") { $0.object == nil ? nil : $0 }
+            outputSchema = try reader.object(ifPresent: "outputSchema").map(IETF.RFC.`8259`.Value.object)
             meta = try reader.node(ifPresent: "_meta")
         }
         if version >= .`2025-11-25` { icons = try reader.nodes(ifPresent: "icons") }

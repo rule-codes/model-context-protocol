@@ -58,17 +58,19 @@
             var response = try await (credential.map { client.authorized(by: $0) } ?? client).stream(request)
             for _ in 0..<2 {
                 guard let demand = ModelContextProtocol.Client.Demand(response) else { return response }
+                let renewed: OAuth.Credential<Store>
                 do throws(OAuth.Error) {
-                    credential = try await renewed(insteadOf: credential, for: demand)
+                    renewed = try await self.renewed(insteadOf: credential, for: demand)
                 } catch {
                     return response
                 }
-                response = try await (credential.map { client.authorized(by: $0) } ?? client).stream(request)
+                credential = renewed
+                response = try await client.authorized(by: renewed).stream(request)
             }
             return response
         }
 
-        private func renewed(
+        func renewed(
             insteadOf old: OAuth.Credential<Store>?,
             for demand: ModelContextProtocol.Client.Demand
         ) async throws(OAuth.Error) -> OAuth.Credential<Store> {

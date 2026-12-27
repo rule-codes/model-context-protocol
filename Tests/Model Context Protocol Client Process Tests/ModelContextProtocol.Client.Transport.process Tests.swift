@@ -1,7 +1,8 @@
 #if ClientProcess && !os(Windows)
+    import Cardinal
     import Either
     import IETF_RFC_8259
-    import Model_Context_Protocol_Client
+    @testable import Model_Context_Protocol_Client
     import Model_Context_Protocol_Client_Process
     import Process
     import Testing
@@ -29,12 +30,13 @@
             _ script: String = script,
             executable: String = "/bin/sh",
             grace: Duration = .seconds(5),
+            size: Cardinal = 67_108_864,
             _ body: (MCP.Client) async throws(MCP.Client.Error) -> Value
         ) async throws(MCP.Client.Error) -> Value {
             let configuration = Process.Spawn.Configuration(executable: executable, arguments: ["-c", script], stderr: .null, grace: grace)
             do throws(Either<MCP.Client.Error, MCP.Client.Error>) {
                 return try await MCP.Client.run(
-                    over: .process(configuration),
+                    over: .process(configuration, size: size),
                     as: MCP.Client.Settings(info: .init(name: "test", version: "1")),
                     body
                 )
@@ -78,6 +80,41 @@
             let script = "trap '' TERM\n" + Self.script + "\nwhile :; do sleep 0.05; done"
             let count = try await Self.run(script, grace: .milliseconds(200)) { client throws(MCP.Client.Error) in try await client.tools().count }
             #expect(count == 1)
+        }
+
+        @Test
+        func `where a message may hold nothing, the program is ended and nothing is heard`() async throws {
+            await #expect(throws: MCP.Client.Error.ended) {
+                try await Self.run(size: 0) { client throws(MCP.Client.Error) in try await client.tools() }
+            }
+        }
+
+        @Test
+        func `a program may be given all the time there is to end`() async throws {
+            let count = try await Self.run(grace: Duration(attoseconds: .max)) { client throws(MCP.Client.Error) in try await client.tools().count }
+            #expect(count == 1)
+        }
+
+        static func transport(_ script: String, executable: String = "/bin/sh") -> MCP.Client.Transport {
+            .process(Process.Spawn.Configuration(executable: executable, arguments: ["-c", script], stderr: .null, grace: .seconds(5)))
+        }
+
+        @Test
+        func `nothing is sent to a program that ended, was closed, or never was`() async throws {
+            let ended = Self.transport("read -r line; exit 0")
+            try await ended.send([:])
+            #expect(try await ended.receive() == nil)
+            await #expect(throws: MCP.Client.Error.ended) { try await ended.send([:]) }
+            await ended.close()
+            let closed = Self.transport("exit 0")
+            await closed.close()
+            #expect(try await closed.receive() == nil)
+            await #expect(throws: MCP.Client.Error.ended) { try await closed.send([:]) }
+            let absent = Self.transport("", executable: "/no/such/program")
+            try await absent.send([:])
+            await #expect(throws: MCP.Client.Error.unreachable) { try await absent.receive() }
+            await #expect(throws: MCP.Client.Error.unreachable) { try await absent.send([:]) }
+            await absent.close()
         }
 
         @Test

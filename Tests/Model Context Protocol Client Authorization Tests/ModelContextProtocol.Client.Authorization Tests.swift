@@ -14,7 +14,7 @@
     import IP_Address
     import JSON
     import Model_Context_Protocol_Client
-    import Model_Context_Protocol_Client_Authorization
+    @testable import Model_Context_Protocol_Client_Authorization
     import Model_Context_Protocol_Client_HTTP
     import OAuth
     import OAuth_Discovery
@@ -39,9 +39,13 @@
 
         private let requests = Log<Request>()
         private let addresses = Log<IETF.RFC.`3986`.URI>()
-        private let demanded: String
+        private let challenge: String
+        private let servers: String
 
-        init(demanding scope: String = "read") { demanded = scope }
+        init(demanding challenge: String = #"Bearer scope="read""#, servers: String = #"["https://auth.example.com"]"#) {
+            self.challenge = challenge
+            self.servers = servers
+        }
 
         var heard: [Request] { requests.all }
 
@@ -63,7 +67,7 @@
             requests.append(request)
             switch request.target.reference ?? "" {
             case "https://api.example.com/.well-known/oauth-protected-resource/mcp":
-                return Self.document(#"{"resource":"\#(Self.api)","authorization_servers":["\#(Self.auth)"],"scopes_supported":["all"]}"#)
+                return Self.document(#"{"resource":"\#(Self.api)","authorization_servers":\#(servers),"scopes_supported":["all"]}"#)
 
             case Self.auth + "/.well-known/oauth-authorization-server":
                 return Self.document(
@@ -81,7 +85,7 @@
 
         private func serve(_ request: Request) -> Response {
             guard let bearer = Self.bearer(request), ["Bearer narrow", "Bearer wide", "Bearer stored"].contains(bearer) else {
-                return Self.document("", status: .unauthorized, challenge: #"Bearer scope="\#(demanded)""#)
+                return Self.document("", status: .unauthorized, challenge: challenge)
             }
             guard request.method == .post else { return Response(status: .methodNotAllowed) }
             let message: JSON
@@ -220,6 +224,58 @@
                 for await status in group { #expect(status == .methodNotAllowed) }
             }
             #expect(world.opened.count == 1)
+        }
+
+        static func refusal(_ world: World) async throws -> OAuth.Error? {
+            let authorization = try world.authorization()
+            await #expect(throws: MCP.Client.Error.status(401)) {
+                try await run(world.client.authorized(by: authorization)) { client throws(MCP.Client.Error) in try await client.tools() }
+            }
+            #expect(world.opened.isEmpty)
+            return await authorization.refusal
+        }
+
+        @Test
+        func `a resource without a server of tokens, or with a scope that is none, is refused before the user is asked`() async throws {
+            #expect(try await Self.refusal(World(servers: "[]")) == .absent(.server))
+            guard case .message = try await Self.refusal(World(demanding: #"Bearer scope="é""#)) else {
+                Issue.record("a scope outside ASCII was asked for")
+                return
+            }
+        }
+
+        @Test(arguments: ["Bearer", "Basic realm=x"])
+        func `where the refusal names no scope, all that the resource has is asked for`(challenge: String) async throws {
+            let world = World(demanding: challenge)
+            _ = try await Self.run(world.client.authorized(by: try world.authorization())) { client throws(MCP.Client.Error) in try await client.tools() }
+            #expect(try #require(world.opened.first).value.contains("scope=all"))
+        }
+
+        @Test
+        func `a server that refuses every token is asked three times`() async throws {
+            let world = World()
+            let requests = Log<Request>()
+            let site = HTTP.Client.answered { request in
+                guard request.target.reference == World.api else { return world.answer(request) }
+                requests.append(request)
+                return World.document("", status: .unauthorized, challenge: "Bearer")
+            }
+            let endpoint = Request(method: .get, target: .resource(try .init(World.api)))
+            #expect(try await site.authorized(by: try world.authorization()).send(endpoint).status == .unauthorized)
+            #expect(requests.all.count == 3)
+        }
+
+        @Test
+        func `who comes with an older token gets the one that replaced it`() async throws {
+            let world = World()
+            let authorization = try world.authorization()
+            let demand = MCP.Client.Demand(response: Response(status: .unauthorized), scope: "read")
+            let first = try await authorization.renewed(insteadOf: nil, for: demand)
+            let second = try await authorization.renewed(insteadOf: nil, for: demand)
+            #expect(first === second)
+            #expect(world.opened.count == 1)
+            _ = try await authorization.renewed(insteadOf: first, for: MCP.Client.Demand(response: Response(status: .unauthorized), scope: ""))
+            #expect(try #require(world.opened.last).value.contains("scope=read"))
         }
 
         @Test

@@ -173,6 +173,71 @@
             #expect(await events.next() == nil)
         }
 
+        @Test(arguments: [
+            (#"{"jsonrpc":"2.0","id":1,"params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}"#, fields("x")),
+            (body("tools/call"), fields("tools/call", "marked")),
+            (body("prompts/get"), fields("prompts/get", "greet")),
+            (body("resources/read"), fields("resources/read", "note://one")),
+        ])
+        func `a field that names what the body does not is refused`(body: String, fields: [(String, String)]) async throws {
+            let reply = await Self.client().send(.post, body, fields)
+            #expect(reply.status == .badRequest)
+            #expect(Int(try reply.json().error.code) == -32020)
+        }
+
+        @Test
+        func `a tool that is not there and an argument that is false pass their fields`() async throws {
+            let unknown = await Self.client().send(.post, Self.body("tools/call", #""name":"none""#), Self.fields("tools/call", "none"))
+            #expect(Int(try unknown.json().error.code) == -32602)
+            let dry = Self.body("tools/call", #""name":"marked","arguments":{"deep":{"dry":false}}"#)
+            #expect(await Self.client().send(.post, dry, Self.fields("tools/call", "marked") + [("Mcp-Param-Dry", "false")]).status == .ok)
+            #expect(await Self.client().send(.post, dry, Self.fields("tools/call", "marked") + [("Mcp-Param-Dry", "true")]).status == .badRequest)
+        }
+
+        @Test
+        func `a client may shake hands with a server that keeps no session`() async throws {
+            let reply = await Self.client().send(.post, Fixture.hello(.`2025-11-25`))
+            #expect(reply.status == .ok)
+            #expect(String(try reply.json().result.protocolVersion) == "2025-11-25")
+            #expect(reply.field("Mcp-Session-Id") == nil)
+        }
+
+        @Test
+        func `each line is read once, by the reader that came last`() async throws {
+            let events = ModelContextProtocol.Server.HTTP.Events(name: 1, retained: 1)
+            let first = try #require(events.read())
+            for line in ["a", "b", "c"] { events.append(line) }
+            #expect(events.read() == nil)
+            #expect(await events.next(from: first.start, for: first.lease.reader)?.line == "a")
+            events.append("d")
+            let second = try #require(events.read(after: 0))
+            #expect(await events.next(from: 1, for: first.lease.reader) == nil)
+            #expect(await events.next(from: second.start, for: second.lease.reader)?.line == "b")
+            #expect(await events.next(from: 2, for: second.lease.reader)?.line == "c")
+            #expect(events.read(after: 4) == nil)
+        }
+
+        @Test
+        func `where no line is kept, a reader may go on only from the last one`() async throws {
+            let events = ModelContextProtocol.Server.HTTP.Events(name: 1, retained: 0)
+            events.append("a")
+            events.append("b")
+            #expect(events.read(after: 0) == nil)
+            let reading = try #require(events.read(after: 1))
+            #expect(reading.start == 2)
+        }
+
+        @Test
+        func `who no longer waits for the first line gets none`() async {
+            let events = ModelContextProtocol.Server.HTTP.Events()
+            let waiting = _Concurrency::Task { await events.first() }
+            waiting.cancel()
+            guard case .response(nil) = await waiting.value else {
+                Issue.record("a line that no one wrote")
+                return
+            }
+        }
+
         @Test
         func `a stream is read by a reader that names no actor`() async throws {
             let events = ModelContextProtocol.Server.HTTP.Events()

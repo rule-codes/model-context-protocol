@@ -60,13 +60,7 @@
             let description = descriptions.first {
                 $0.operation == ObjectIdentifier(Head.self) && ($0.names == nil || $0.names == path.names)
             }
-            let shape = Head.Input.coder.shape
-            let schema: JSON =
-                if case .object = shape.unnamed {
-                    shape.described(by: description?.members ?? [:]).schema
-                } else {
-                    .object([("type", .string("object"))])
-                }
+            let schema = Head.Input.coder.shape.input(described: description?.members ?? [:])
             let names = (description?.prefix.map { [$0] } ?? []) + path.names + [description?.name ?? Head.name]
             self.init(
                 definition: ModelContextProtocol.Tool(

@@ -39,7 +39,7 @@ extension ModelContextProtocol.Client.Connection {
     ) {
         if let end { throw end }
         last += 1
-        let (answer, continuation) = AsyncStream.makeStream(
+        let (answer, continuation) = ModelContextProtocol.Client.channel(
             of: Swift::Result<IETF.RFC.`8259`.Value, ModelContextProtocol.Client.Error>.self
         )
         waiting[.number(IETF.RFC.`8259`.Number(last))] = Waiting(answer: continuation, progress: progress)

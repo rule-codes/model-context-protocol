@@ -46,10 +46,11 @@
         }
 
         func forget(_ events: ModelContextProtocol.Server.HTTP.Events) {
-            guard let name = events.name else { return }
-            state.withLock { state in
-                state.streams[name] = nil
-                state.order.removeAll { $0 == name }
+            if let name = events.name {
+                state.withLock { state in
+                    state.streams[name] = nil
+                    state.order.removeAll { $0 == name }
+                }
             }
         }
 

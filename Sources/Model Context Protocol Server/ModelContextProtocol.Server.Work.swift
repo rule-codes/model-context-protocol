@@ -11,6 +11,7 @@ extension ModelContextProtocol.Server {
     final class Work: Sendable {
         let id: String
         let started: Time.Instant
+        let timeToLive: Duration
         let now: @Sendable () -> Time.Instant
         let told: @Sendable (ModelContextProtocol.Task) -> Void
         let outcome = Async.Promise<Swift::Result<IETF.RFC.`8259`.Value, JSON_RPC::JSONRPC.Error>>()
@@ -26,6 +27,7 @@ extension ModelContextProtocol.Server {
             id = tasks.unguessable()
             started = tasks.now()
             now = tasks.now
+            self.timeToLive = min(max(timeToLive ?? tasks.longest, .zero), tasks.longest)
             self.told = told
             guard let created = Self.time(started) else {
                 throw JSON_RPC::JSONRPC.Error(code: .internalError, message: "The clock's time is outside the years 0000 to 9999")
@@ -37,7 +39,7 @@ extension ModelContextProtocol.Server {
                         status: .working,
                         createdAt: created,
                         lastUpdatedAt: created,
-                        timeToLive: min(max(timeToLive ?? tasks.longest, .zero), tasks.longest),
+                        timeToLive: self.timeToLive,
                         pollInterval: tasks.poll
                     )
                 )
@@ -60,7 +62,6 @@ extension ModelContextProtocol.Server.Work {
     var isOver: Bool { task.status.isTerminal }
 
     func isExpired(at now: Time.Instant) -> Bool {
-        guard let timeToLive = task.timeToLive else { return false }
         let seconds = Int128(now.seconds) - Int128(started.seconds)
         let nanoseconds = Int128(now.nanoseconds) - Int128(started.nanoseconds)
         return (seconds * 1_000_000_000 + nanoseconds) * 1_000_000_000 >= timeToLive.attoseconds

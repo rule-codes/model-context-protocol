@@ -135,13 +135,17 @@
             _ sessions: Sessions
         ) -> IETF.RFC.`9110`.Message.Response<[Byte]> {
             let session = sessions.new(instance, for: request)
-            guard case .answered(let response) = session.connection.accept(line, to: ModelContextProtocol.Server.Connection.unheard) else {
+            let response: JSON_RPC::JSONRPC.Response
+            switch session.connection.accept(line, to: ModelContextProtocol.Server.Connection.unheard) {
+            case .answered(let agreed): response = agreed
+
+            case .refused(let refusal):
+                session.close()
+                return Self.json(.badRequest, ModelContextProtocol.Server.Connection.line(refusal))
+
+            case .nothing, .called, .batch:
                 session.close()
                 return Self.empty(.badRequest)
-            }
-            guard case .success = response.result else {
-                session.close()
-                return Self.json(.badRequest, ModelContextProtocol.Server.Connection.line(response))
             }
             sessions.keep(session)
             var answer = Self.json(.ok, ModelContextProtocol.Server.Connection.line(response))
@@ -163,26 +167,22 @@
                 session.forget(events)
                 return .whole(Self.empty(.accepted))
 
-            case .refused(let response):
+            case .refused(let response), .answered(let response):
                 session.forget(events)
                 return .whole(Self.json(.badRequest, ModelContextProtocol.Server.Connection.line(response)))
 
-            case .answered(let response):
-                session.forget(events)
-                return .whole(Self.response(response, isSelfContained: false))
-
-            case .called(let call) where form == .events && call.mayTalk:
-                if call.version >= .`2025-11-25` { events.append("") }
-                call.start { events.finish($0) }
-                return events.read().map(Self.streamed) ?? .whole(Self.empty(.accepted))
-
             case .called(let call):
+                if form == .events, call.mayTalk, let reading = events.read() {
+                    if call.version >= .`2025-11-25` { events.append("") }
+                    call.start { events.finish($0) }
+                    return Self.streamed(reading)
+                }
                 session.forget(events)
                 return .whole(Self.response(await call.answer(), isSelfContained: false))
 
             case .batch(let calls, let refused):
                 ModelContextProtocol.Server.Call.start(calls, after: refused) { responses in
-                    events.finish(line: ModelContextProtocol.Server.Connection.line(responses))
+                    events.finish(line: responses.isEmpty ? nil : ModelContextProtocol.Server.Connection.line(responses))
                 }
                 if form == .events, let reading = events.read() { return Self.streamed(reading) }
                 let last = await events.next(from: 0, for: nil)

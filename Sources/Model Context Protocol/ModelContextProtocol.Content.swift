@@ -67,6 +67,8 @@ extension ModelContextProtocol.Content {
         }
         var writer = ModelContextProtocol.Writer(in: version)
         writer.string("type", type)
-        return writer.value(keeping: body.object ?? IETF.RFC.`8259`.Object())
+        var other = IETF.RFC.`8259`.Object()
+        if let object = body.object { other = object }
+        return writer.value(keeping: other)
     }
 }

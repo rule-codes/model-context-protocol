@@ -27,7 +27,7 @@
                 self.endpoint = endpoint
                 self.client = client
                 self.sleep = sleep
-                (inbox, outbox) = AsyncStream.makeStream(of: IETF.RFC.`8259`.Value.self)
+                (inbox, outbox) = ModelContextProtocol.Client.channel(of: IETF.RFC.`8259`.Value.self)
             }
         }
     }

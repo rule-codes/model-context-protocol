@@ -472,4 +472,157 @@
             }
         }
     }
+
+    extension `ModelContextProtocol.Client.Transport.http Tests` {
+        static func failing(
+            _ failure: HTTP.Client.Error,
+            when isFailing: @escaping @Sendable (Request) -> Bool,
+            else site: Site
+        ) -> HTTP.Client {
+            HTTP.Client(send: { request throws(HTTP.Client.Error) in
+                if isFailing(request) { throw failure }
+                return try await site.client.send(request)
+            })
+        }
+
+        static func newest(_ answer: @escaping @Sendable (JSON) -> Response) -> Site {
+            Site { _, message in String(message.method) == "server/discover" ? Site.json(message, Site.discovered) : answer(message) }
+        }
+
+        static func failure<Value>(_ client: HTTP.Client, _ body: (MCP.Client) async throws(MCP.Client.Error) -> Value) async throws -> MCP.Client.Error? {
+            do {
+                _ = try await run(client, body)
+                return nil
+            } catch let error as MCP.Client.Error {
+                return error
+            }
+        }
+
+        @Test
+        func `a line that is no HTTP and one that breaks off fail as themselves`() async throws {
+            let site = Site { _, message in Site.opening(message) ?? Site.json(message, "{}") }
+            let garbled = Self.failing(.malformed, when: { _ in true }, else: site)
+            guard case .malformed = try await Self.failure(garbled, { _ throws(MCP.Client.Error) in }) else {
+                Issue.record("not malformed")
+                return
+            }
+            let broken = Self.failing(.interrupted, when: { _ in true }, else: site)
+            #expect(try await Self.failure(broken) { _ throws(MCP.Client.Error) in } == .ended)
+        }
+
+        @Test
+        func `an answer without content is no answer`() async throws {
+            let empty = Self.newest { _ in Response(status: .ok) }
+            guard case .malformed = try await Self.failure(empty.client, { client throws(MCP.Client.Error) in try await client.tools() }) else {
+                Issue.record("not malformed")
+                return
+            }
+            let stream = Self.newest { _ in Response(status: .ok, headers: [.init(name: .contentType, value: .init(unchecked: "text/event-stream"))]) }
+            #expect(try await Self.failure(stream.client) { client throws(MCP.Client.Error) in try await client.tools() } == .ended)
+        }
+
+        @Test
+        func `an answer that breaks off fails the call`() async throws {
+            let site = Self.newest { message in Site.json(message, "{}") }
+            let client = HTTP.Client(
+                streaming: HTTP.Client.Streaming { request throws(HTTP.Client.Error) in
+                    guard String(Site.message(request).method) == "tools/list" else { return try await site.client.stream(request) }
+                    return .init(
+                        status: .ok,
+                        headers: [.init(name: .contentType, value: .init(unchecked: "application/json"))],
+                        content: HTTP.Client.Body { HTTP.Client.Reader { () async throws(HTTP.Client.Error) in throw .interrupted } }
+                    )
+                }
+            )
+            #expect(try await Self.failure(client) { client throws(MCP.Client.Error) in try await client.tools() } == .ended)
+        }
+
+        @Test
+        func `an event that is no message is passed over`() async throws {
+            let site = Self.newest { message in
+                Site.events("data: hello\n\ndata: {\"jsonrpc\":\"2.0\",\"id\":\(message.id.serialize()),\"result\":{\"resultType\":\"complete\",\"content\":[]}}\n\n")
+            }
+            let result = try await Self.run(site.client) { client throws(MCP.Client.Error) in try await client.call(MCP.Tool.Call(name: "a", arguments: ["b": 1])) }
+            #expect(result.content.isEmpty)
+        }
+
+        @Test
+        func `a refused listing is a refusal, and a tool without a name is no tool`() async throws {
+            let refused = Self.newest { message in
+                Site.response(.ok, "application/json", #"{"jsonrpc":"2.0","id":\#(message.id.serialize()),"error":{"code":-1,"message":"no"}}"#)
+            }
+            let error = try await Self.failure(refused.client) { client throws(MCP.Client.Error) in try await client.tools() }
+            #expect(error == .refused(JSONRPC.Error(code: .init(rawValue: -1), message: "no")))
+            let nameless = Self.newest { message in
+                Site.json(message, #"{"resultType":"complete","ttlMs":0,"cacheScope":"private","tools":[{"inputSchema":{"type":"object"}}]}"#)
+            }
+            guard case .malformed = try await Self.failure(nameless.client, { client throws(MCP.Client.Error) in try await client.tools() }) else {
+                Issue.record("not malformed")
+                return
+            }
+        }
+
+        @Test
+        func `a schema that is only yes marks nothing, and what is false is mirrored so`() async throws {
+            let tools = #"""
+                {"resultType":"complete","ttlMs":0,"cacheScope":"private","tools":[
+                {"name":"open","inputSchema":{"type":"object","additionalProperties":true,"properties":{"any":true,"dry":{"type":"boolean","x-mcp-header":"Dry"}}}}]}
+                """#
+            let site = Self.newest { message in
+                String(message.method) == "tools/list" ? Site.json(message, tools) : Site.json(message, #"{"resultType":"complete","content":[]}"#)
+            }
+            try await Self.run(site.client) { client throws(MCP.Client.Error) in
+                #expect(try await client.tools().map(\.name) == ["open"])
+                _ = try await client.call(MCP.Tool.Call(name: "open", arguments: ["dry": false]))
+            }
+            #expect(Site.header("Mcp-Param-Dry", of: try #require(site.heard.last)) == "false")
+        }
+
+        @Test
+        func `a session whose end cannot be told is over all the same`() async throws {
+            let site = Site { request, message in
+                if request.method == .get { return Response(status: .methodNotAllowed) }
+                return Site.opening(message, session: "s1") ?? Site.json(message, #"{"tools":[]}"#)
+            }
+            let client = Self.failing(.unreachable, when: { $0.method == .delete }, else: site)
+            #expect(try await Self.run(client) { client throws(MCP.Client.Error) in try await client.tools() }.isEmpty)
+        }
+
+        @Test
+        func `a stream that cannot be taken up is tried five times`() async throws {
+            let clock = Told()
+            let tries = Log<Request>()
+            let site = Site { _, message in Site.opening(message) ?? Site.events("id: e1\ndata:\n\n") }
+            let client = Self.failing(
+                .unreachable,
+                when: { request in
+                    guard Site.header("Last-Event-ID", of: request) == "e1" else { return request.method == .get }
+                    tries.append(request)
+                    return true
+                },
+                else: site
+            )
+            async let time: Void = {
+                for _ in 0..<5 { await clock.pass(.seconds(1)) }
+            }()
+            await #expect(throws: MCP.Client.Error.ended) {
+                try await Self.run(client, clock: clock) { client throws(MCP.Client.Error) in try await client.tools() }
+            }
+            await time
+            #expect(tries.all.count == 5)
+        }
+
+        @Test
+        func `a client that is told twice that it began listens once`() async throws {
+            let site = Site { request, message in
+                if request.method == .get { return Response(status: .methodNotAllowed) }
+                return Site.opening(message) ?? Site.json(message, #"{"tools":[]}"#)
+            }
+            try await Self.run(site.client) { client throws(MCP.Client.Error) in
+                try await client.tell(MCP.Initialized())
+                _ = try await client.tools()
+            }
+            #expect(site.heard.count { $0.method == .get } <= 1)
+        }
+    }
 #endif

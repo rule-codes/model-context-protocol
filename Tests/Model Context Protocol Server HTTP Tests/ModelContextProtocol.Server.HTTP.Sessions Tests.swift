@@ -273,6 +273,89 @@
         }
 
         @Test
+        func `the end of a session ends the streams of its calls`() async throws {
+            let gate = Async.Gate()
+            defer { gate.open() }
+            let tool = Self.tool("wait") { _, context in
+                context.progress(1)
+                await gate.wait()
+                return .failure("end")
+            }
+            let client = try await Self.session(Self.http(Self.instance([tool])))
+            let events = try #require(await client.send(.post, Self.call(1, "wait")).events)
+            _ = await events.next()
+            #expect(Int(try await events.message().params.progress) == 1)
+            #expect(await client.send(.delete).status == .noContent)
+            #expect(await events.next() == nil)
+        }
+
+        @Test
+        func `a batch whose session ends under it is not answered`() async throws {
+            let started = Async.Gate()
+            let gate = Async.Gate()
+            defer { gate.open() }
+            let tool = Self.tool("wait") { _, _ in
+                started.open()
+                await gate.wait()
+                return .failure("end")
+            }
+            var client = try await Self.session(Self.http(Self.instance([tool])), .`2025-03-26`)
+            client.fields[0].1 = "application/json"
+            let plain = client
+            async let reply = plain.send(.post, "[" + Self.call(1, "wait") + "]")
+            await started.wait()
+            #expect(await plain.send(.delete).status == .noContent)
+            gate.open()
+            let answer = await reply
+            #expect(answer.status == .accepted)
+            #expect(answer.text.isEmpty)
+        }
+
+        @Test
+        func `of the calls that ended the last sixteen can be taken up`() async throws {
+            let client = try await Self.session(Self.http(Self.instance([Self.tool("end") { _, _ in .failure("end") }])))
+            for id in 1...18 {
+                let events = try #require(await client.send(.post, Self.call(id, "end")).events)
+                while await events.next() != nil {}
+            }
+            _ = await client.send(.post, Self.call(19, "end")).events?.next()
+            let streams = 20
+            var taken: [Int] = []
+            for name in 1...streams where await client.send(.get, "", [("Last-Event-ID", "\(name)-0")]).status == .ok { taken.append(name) }
+            #expect(taken.count >= 16)
+            #expect(!taken.contains(1))
+        }
+
+        @Test
+        func `an initialize that cannot be read opens no session`() async throws {
+            let http = Self.http(Self.instance())
+            let unnamed = await Client(http: http).send(.post, #"{"jsonrpc":"2.0","method":"initialize"}"#)
+            #expect(unnamed.status == .badRequest)
+            #expect(unnamed.text.isEmpty)
+            let bare = await Client(http: http).send(.post, #"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}"#)
+            #expect(bare.status == .badRequest)
+            #expect(String(try bare.json().error.message) == "missing protocolVersion")
+            #expect(bare.field("Mcp-Session-Id") == nil)
+        }
+
+        @Test
+        func `in a session too a line that is no request is refused`() async throws {
+            let client = try await Self.session(Self.http(Self.instance()))
+            let reply = await client.send(.post, #"{"jsonrpc":"1.0","id":1,"method":"ping"}"#)
+            #expect(reply.status == .badRequest)
+            #expect(Int(try reply.json().error.code) == -32600)
+        }
+
+        @Test
+        func `a server with sessions says which methods it takes`() async throws {
+            let http = Self.http(Self.instance())
+            let put = await Client(http: http).send(.put)
+            #expect(put.status == .methodNotAllowed)
+            #expect(put.field("Allow") == "GET, POST, DELETE")
+            #expect(await Client(http: http, fields: [("Accept", "application/json")]).send(.get).status == .notAcceptable)
+        }
+
+        @Test
         func `a batch is answered whole or streamed`() async throws {
             let client = try await Self.session(Self.http(Self.instance()), .`2025-03-26`)
             let batch = #"[{"jsonrpc":"2.0","id":1,"method":"ping"},{"jsonrpc":"2.0","id":2,"method":"ping"}]"#

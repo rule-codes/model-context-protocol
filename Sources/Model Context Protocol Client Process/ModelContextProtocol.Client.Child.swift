@@ -31,8 +31,8 @@
                 self.configuration = configuration
                 self.size = size
                 self.sleep = sleep
-                (inbox, outbox) = AsyncStream.makeStream(of: IETF.RFC.`8259`.Value.self)
-                (lines, input) = AsyncStream.makeStream(of: [Byte].self)
+                (inbox, outbox) = ModelContextProtocol.Client.channel(of: IETF.RFC.`8259`.Value.self)
+                (lines, input) = ModelContextProtocol.Client.channel(of: [Byte].self)
             }
         }
     }
@@ -127,6 +127,7 @@
 
         nonisolated private func hear(through ends: ModelContextProtocol.Client.Ends) async {
             guard let reader = ends.takeReader() else { return }
+            guard size > .zero else { return input.finish() }
             let decoder = Stream::Stream.Lines { (line: Span<Byte>) throws(IETF.RFC.`8259`.Error) in
                 try IETF.RFC.`8259`.Decode.parse(line)
             }

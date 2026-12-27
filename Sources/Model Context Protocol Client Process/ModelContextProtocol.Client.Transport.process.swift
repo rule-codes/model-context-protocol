@@ -9,14 +9,7 @@
             size: Cardinal = 67_108_864,
             clock: some Swift::Clock<Duration> = ContinuousClock()
         ) -> Self {
-            let child = ModelContextProtocol.Client.Child(configuration, size: size) { duration in
-                do {
-                    try await clock.sleep(for: duration)
-                    return true
-                } catch {
-                    return false
-                }
-            }
+            let child = ModelContextProtocol.Client.Child(configuration, size: size, sleep: ModelContextProtocol.Client.pause(on: clock))
             return Self(
                 send: { message throws(ModelContextProtocol.Client.Error) in try await child.send(message) },
                 receive: { () throws(ModelContextProtocol.Client.Error) in try await child.receive() },

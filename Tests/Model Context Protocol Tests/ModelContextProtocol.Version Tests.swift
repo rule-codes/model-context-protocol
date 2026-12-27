@@ -109,14 +109,16 @@ struct `ModelContextProtocol.Version Tests` {
         for (method, request) in Specification.requests
         where MCP.Method(rawValue: method).revisions?.contains(version) != true {
             let message: Value = ["jsonrpc": "2.0", "id": 1, "method": .string(method), "params": [:]]
+            let read = request.request
             #expect(throws: JSONRPC.Error(code: .methodNotFound, message: "Method not found"), "\(method)") {
-                try request.request(message, version)
+                try read(message, version)
             }
         }
         for (method, notification) in Specification.notifications
         where MCP.Method(rawValue: method).revisions?.contains(version) != true {
             let message: Value = ["jsonrpc": "2.0", "method": .string(method), "params": [:]]
-            #expect(Self.refused { try notification.trip(message, version) }, "\(method)")
+            let trip = notification.trip
+            #expect(Self.refused { try trip(message, version) }, "\(method)")
         }
     }
 

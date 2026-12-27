@@ -46,6 +46,13 @@
             }
 
             @Test
+            func `An interface of several children gives the tools of each, in their order`() {
+                let room = House.Room(enter: { _ in true })
+                let tools = ModelContextProtocol.Server.Tool.tools(of: House.API(attic: room, cellar: room, hall: room))
+                #expect(tools.map(\.definition.name) == ["attic_enter", "cellar_enter", "hall_enter"])
+            }
+
+            @Test
             func `An interface that offers less gives tools for what it offers only`() {
                 #expect(ModelContextProtocol.Server.Tool.tools(of: Vault.API.fake).map(\.definition.name) == ["count"])
             }

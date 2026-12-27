@@ -658,7 +658,30 @@
                 return heard
             }
             #expect(heard == [.tools, .prompts])
+            #expect(gets.all.allSatisfy { Site.header("Accept", of: $0) == "text/event-stream" })
             #expect(Site.header("Last-Event-ID", of: try #require(gets.all.dropFirst().first)) == "g1")
+        }
+
+        @Test(arguments: [false, true])
+        func `a call that is given up while it is sent or while it waits to go on is cancelled`(isSent: Bool) async throws {
+            let clock = Told()
+            let started = AsyncStream.makeStream(of: Void.self)
+            let site = Site { _, message in Site.opening(message) ?? Site.events("id: e1\ndata:\n\n") }
+            let client = HTTP.Client(send: { request throws(HTTP.Client.Error) in
+                let response = try await site.client.send(request)
+                guard String(Site.message(request).method) == "tools/call" else { return response }
+                started.continuation.yield()
+                guard !isSent else { return response }
+                for await _ in AsyncStream<Void>.makeStream().stream {}
+                throw .interrupted
+            })
+            try await Self.run(client, clock: clock) { client throws(MCP.Client.Error) in
+                let call = _Concurrency::Task { try await client.call(MCP.Tool.Call(name: "slow")) }
+                for await _ in started.stream { break }
+                if isSent { await clock.pass(.seconds(1), advancing: false) }
+                call.cancel()
+                await #expect(throws: MCP.Client.Error.cancelled) { try await call.value }
+            }
         }
 
         @Test

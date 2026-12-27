@@ -1,5 +1,6 @@
 #if HTTP
     import Async_Promise
+    import IETF_RFC_3986
     import IETF_RFC_9110
     import JSON
     @testable import Model_Context_Protocol_Server
@@ -37,8 +38,12 @@
             let http = Fixture.http(Fixture.instance(), limit: 1)
             let one = try await Fixture.session(http)
             let events = try #require(await one.send(.get).events)
-            _ = try await Fixture.session(http)
+            let two = try await Fixture.session(http)
             #expect(await events.next() == nil)
+            let three = try await Fixture.session(http)
+            let ping = #"{"jsonrpc":"2.0","id":1,"method":"ping"}"#
+            #expect(await two.send(.post, ping).status == .notFound)
+            #expect(await three.send(.post, ping).status == .ok)
         }
 
         @Test
@@ -77,6 +82,50 @@
             #expect(shared.connections.count == 1)
             events = nil
             #expect(shared.connections.isEmpty)
+        }
+
+        @Test
+        func `a session keeps no stream for what is answered whole`() async throws {
+            let sessions = ModelContextProtocol.Server.HTTP.Sessions(unguessable: { "s" })
+            let session = sessions.new(Fixture.instance(), for: .init(method: .get, target: .origin(path: ["mcp"], query: nil), headers: []))
+            sessions.keep(session)
+            let http = ModelContextProtocol.Server.HTTP(Fixture.instance(), sessions: sessions)
+            let client = Fixture.Client(http: http, fields: [("Accept", "application/json, text/event-stream"), ("Mcp-Session-Id", "s")])
+            _ = await client.send(.post, #"{"jsonrpc":"2.0","method":"notifications/initialized"}"#)
+            #expect(session.stream(1) == nil)
+            #expect(session.stream(0) === session.standing)
+            session.close()
+        }
+
+        @Test
+        func `an initialize that fails leaves no client behind`() async throws {
+            let http = Fixture.http(Fixture.instance())
+            for line in [#"{"jsonrpc":"2.0","method":"initialize"}"#, #"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}"#] {
+                #expect(await Fixture.Client(http: http).send(.post, line).status == .badRequest)
+                #expect(http.instance.connections.isEmpty)
+            }
+        }
+
+        @Test
+        func `a request that is given up before its first line is accepted and stopped`() async throws {
+            let started = Async.Gate()
+            let stopped = Async.Gate()
+            let tool = Fixture.tool("wait") { _, _ in
+                started.open()
+                await withTaskCancellationHandler {
+                    await stopped.wait()
+                } onCancel: {
+                    stopped.open()
+                }
+                return .failure("end")
+            }
+            let client = Whole.client([tool])
+            let sending = _Concurrency::Task { await client.send(.post, Whole.body("tools/call", #""name":"wait""#), Whole.fields("tools/call", "wait")).status }
+            await started.wait()
+            sending.cancel()
+            #expect(await sending.value == .accepted)
+            await stopped.wait()
+            #expect(client.http.instance.connections.isEmpty)
         }
 
         @Test

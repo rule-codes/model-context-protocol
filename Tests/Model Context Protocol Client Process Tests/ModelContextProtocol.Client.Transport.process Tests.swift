@@ -97,6 +97,13 @@
         }
 
         @Test
+        func `a program that said too much and then only listens is ended too`() async throws {
+            await #expect(throws: MCP.Client.Error.ended) {
+                try await Self.run("echo '[1, 2, 3, 4, 5, 6, 7, 8, 9]'; cat > /dev/null", grace: Duration(attoseconds: .max), size: 20) { _ throws(MCP.Client.Error) in }
+            }
+        }
+
+        @Test
         func `a program may be given all the time there is to end`() async throws {
             let count = try await Self.run(grace: Duration(attoseconds: .max)) { client throws(MCP.Client.Error) in try await client.tools().count }
             #expect(count == 1)

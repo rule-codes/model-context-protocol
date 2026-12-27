@@ -19,9 +19,9 @@
             try await base.sleep(until: deadline, tolerance: tolerance)
         }
 
-        func pass(_ duration: Duration) async {
+        func pass(_ duration: Duration, advancing isAdvancing: Bool = true) async {
             for await wanted in slept where wanted == duration { break }
-            await base.advance(by: duration)
+            if isAdvancing { await base.advance(by: duration) }
         }
     }
 #endif

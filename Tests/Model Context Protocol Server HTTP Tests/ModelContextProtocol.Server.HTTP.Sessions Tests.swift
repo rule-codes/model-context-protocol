@@ -320,11 +320,10 @@
                 if id == 5 { #expect(await client.send(.post, #"{"jsonrpc":"2.0","id":99,"method":"ping"}"#).status == .ok) }
             }
             _ = await client.send(.post, Self.call(19, "end")).events?.next()
-            let streams = 20
+            let streams = 22
             var taken: [Int] = []
             for name in 1...streams where await client.send(.get, "", [("Last-Event-ID", "\(name)-0")]).status == .ok { taken.append(name) }
-            #expect(taken.count >= 16)
-            #expect(!taken.contains(1))
+            #expect(taken == [4, 5, 6] + Array(8...21))
         }
 
         @Test

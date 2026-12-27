@@ -15,6 +15,7 @@ struct `ModelContextProtocol.Writer Tests` {
         let what: String?
         let versions: [MCP.Version]
         let text: String
+        let read: @Sendable (Value, MCP.Version) throws -> Void
         let write: @Sendable (Value, MCP.Version, MCP.Version) throws -> Value
     }
 
@@ -24,9 +25,14 @@ struct `ModelContextProtocol.Writer Tests` {
         _ what: String?,
         _ text: String
     ) -> Whole {
-        Whole(testDescription: "\(T.self)", what: what, versions: versions, text: text) { value, from, to in
-            try T(value, in: from).value(in: to)
-        }
+        Whole(
+            testDescription: "\(T.self)",
+            what: what,
+            versions: versions,
+            text: text,
+            read: { value, version in _ = try T(value, in: version) },
+            write: { value, from, to in try T(value, in: from).value(in: to) }
+        )
     }
 
     static func whole<T: MCP.Representable>(_ type: T.Type, _ versions: [MCP.Version], _ text: String) -> Whole { whole(type, versions, nil, text) }
@@ -208,10 +214,26 @@ extension `ModelContextProtocol.Writer Tests` {
                 #expect(Specification.same(written, value), "\(version): \(JSON(written).serialize())")
             } else if let what = whole.what {
                 let refusal = "\(what) is not in revision \(version)"
-                #expect(Fixture.refusal { try whole.write(value, version, version) } == refusal)
+                #expect(Fixture.refusal { try whole.read(value, version) } == refusal)
                 #expect(Fixture.refusal { try whole.write(value, own, version) } == refusal)
             }
         }
+    }
+
+    @Test
+    func `what is read has its values under their names`() throws {
+        let values = Value(try JSON.parse(#"{"values":["a"],"total":3,"hasMore":true}"#))
+        #expect(try MCP.Completion.Values(values, in: "2025-11-25").total == 3)
+        #expect(try MCP.Annotations(Value(try JSON.parse(#"{"priority":0.5}"#)), in: "2025-11-25").priority == 0.5)
+        let result = Value(try JSON.parse(#"{"content":[],"structuredContent":{"a":1}}"#))
+        #expect(try MCP.Tool.Call.Result(result, in: "2025-11-25").structuredContent == ["a": 1])
+        #expect(try MCP.Tool.Call.Result(result, in: "2026-07-28").structuredContent == ["a": 1])
+        let answered = Value(try JSON.parse(#"{"name":"t","inputResponses":{"r":{"action":"decline"}}}"#))
+        #expect(try MCP.Tool.Call(answered, in: "2026-07-28").retry?.responses?.count == 1)
+        #expect(try MCP.Tool.Call(answered, in: "2025-11-25").retry == nil)
+        #expect(try MCP.Tool.Call(["name": "t"], in: "2026-07-28").retry == nil)
+        #expect(try MCP.Tool.Call(["name": "t", "requestState": "s"], in: "2026-07-28").retry?.state == "s")
+        #expect(try Fixture.refusal(of: #"{"progressToken":true}"#, as: MCP.Meta.self, in: "2025-11-25") == "invalid progress token")
     }
 
     @Test

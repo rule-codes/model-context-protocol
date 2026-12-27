@@ -9,6 +9,7 @@ import IETF_RFC_3986
     @testable import Model_Context_Protocol_Server_Stream
     import Stream
     import Stream_Test_Support
+    import Synchronization
     import Testing
 
     #if !os(Windows)
@@ -138,6 +139,45 @@ import IETF_RFC_3986
             try await ends.first.writer.finish([Byte](utf8: text.joined(separator: "\n")).span, ())
             await ends.first.reader.close()
             try await ModelContextProtocol.Server.Instance(ModelContextProtocol.Server(name: "calls", version: "1", tools: [tool])).serve(ends.second)
+        }
+
+        final class Closed: Sendable {
+            // SAFETY: a lock, because a reader is closed by the task that reads and seen by the test. Each access is one read or one write.
+            private let isClosed = Mutex(false)
+
+            var value: Bool { isClosed.withLock { $0 } }
+
+            func close() { isClosed.withLock { $0 = true } }
+        }
+
+        struct Watched: Stream.Reader, ~Copyable {
+            struct Broken: Swift.Error {}
+
+            let closed: Closed
+            let isBroken: Bool
+
+            mutating func read(into output: inout OutputSpan<Byte>) async throws(Broken) -> Void? {
+                if isBroken { throw Broken() }
+                return ()
+            }
+
+            consuming func close() async { closed.close() }
+        }
+
+        @Test(arguments: [(false, 0 as Cardinal), (false, 9), (true, 9)])
+        func `the reader is closed however the reading ends`(isBroken: Bool, longest: Cardinal) async {
+            let closed = Closed()
+            let ends = Stream.Memory.pair(capacity: 64)
+            do {
+                try await Self.shared.serve(Stream.Duplex(reader: Watched(closed: closed, isBroken: isBroken), writer: ends.second.writer), longest: longest)
+                #expect(!isBroken && longest > .zero)
+            } catch {
+                #expect(isBroken || longest == .zero)
+            }
+            #expect(closed.value)
+            let kept = Closed()
+            await ModelContextProtocol.Server.Instance.Kept(Watched(closed: kept, isBroken: false)).close()
+            #expect(kept.value)
         }
 
         @Test

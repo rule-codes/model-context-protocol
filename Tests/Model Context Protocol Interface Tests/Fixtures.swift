@@ -72,6 +72,25 @@
         }
     }
 
+    enum House {
+
+        @Interface(inputConformances: ["JSON.Coded", "Swift.Sendable"], inputAttributes: "@Coded")
+        struct Room: Room.Interface, Sendable {
+            protocol Interface {
+                func enter() async -> Bool
+            }
+        }
+
+        @Interface(inputConformances: ["JSON.Coded", "Swift.Sendable"], inputAttributes: "@Coded")
+        struct API: API.Interface, Sendable {
+            protocol Interface {
+                var attic: House.Room { get }
+                var cellar: House.Room { get }
+                var hall: House.Room { get }
+            }
+        }
+    }
+
     enum Outline {
 
         @Coded

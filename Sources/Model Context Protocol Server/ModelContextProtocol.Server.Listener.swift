@@ -58,9 +58,12 @@ extension ModelContextProtocol.Server.Listener {
 
     private func next() -> [String]? {
         waiting.withLock { waiting in
-            let lines = waiting ?? []
-            waiting = lines.isEmpty ? nil : []
-            return lines.isEmpty ? nil : lines
+            guard let lines = waiting, !lines.isEmpty else {
+                waiting = nil
+                return nil
+            }
+            waiting = []
+            return lines
         }
     }
 }

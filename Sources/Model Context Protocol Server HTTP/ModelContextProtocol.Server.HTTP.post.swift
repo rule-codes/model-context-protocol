@@ -148,14 +148,22 @@
             as form: Form
         ) async -> HTTP_Server::HTTP.Server.Answer {
             let events = session.open()
+            let answer = await self.answer(line, in: session, over: events, as: form)
+            if case .whole = answer { session.forget(events) }
+            return answer
+        }
+
+        private func answer(
+            _ line: String,
+            in session: Session,
+            over events: Events,
+            as form: Form
+        ) async -> HTTP_Server::HTTP.Server.Answer {
             let related = form == .events ? events : session.standing
             switch session.connection.accept(line, to: { related.append($0) }) {
-            case .nothing:
-                session.forget(events)
-                return .whole(Self.empty(.accepted))
+            case .nothing: return .whole(Self.empty(.accepted))
 
             case .refused(let response), .answered(let response):
-                session.forget(events)
                 return .whole(Self.json(.badRequest, ModelContextProtocol.Server.Connection.line(response)))
 
             case .called(let call):
@@ -164,7 +172,6 @@
                     call.start { events.finish($0) }
                     return Self.streamed(reading)
                 }
-                session.forget(events)
                 return .whole(Self.response(await call.answer(), isSelfContained: false))
 
             case .batch(let calls, let refused):
@@ -173,7 +180,6 @@
                 }
                 if form == .events, let reading = events.read() { return Self.streamed(reading) }
                 let last = await events.next(from: 0, for: nil)
-                session.forget(events)
                 return .whole(last.map { Self.json(.ok, $0.line) } ?? Self.empty(.accepted))
             }
         }

@@ -148,10 +148,10 @@ struct `ModelContextProtocol.Server.Context Tests` {
             ]
         )
         let client = try await Client(server, .`2026-07-28`, capabilities: #"{"roots":{}}"#)
-        for (method, name) in [("resources/read", #""uri":"root://first""#), ("prompts/get", #""name":"root""#)] {
-            let first = try await client.call(1, method, name)
+        for (id, method, name) in [(1, "resources/read", #""uri":"root://first""#), (3, "prompts/get", #""name":"root""#)] {
+            let first = try await client.call(id, method, name)
             let key = try #require(first.result.inputRequests.object?.first?.key)
-            let second = try await client.call(2, method, #"\#(name),"inputResponses":{"\#(key)":{"roots":[{"uri":"file:///a"}]}}"#)
+            let second = try await client.call(id + 1, method, #"\#(name),"inputResponses":{"\#(key)":{"roots":[{"uri":"file:///a"}]}}"#)
             #expect(second.serialize().contains("file:///a"))
         }
     }

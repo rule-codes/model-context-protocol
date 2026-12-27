@@ -15,9 +15,11 @@ struct `ModelContextProtocol.Server.Connection.result Tests` {
     static func waiting(until stopped: Async.Gate, after started: Async.Gate = Async.Gate()) -> MCP.Server.Tool {
         Tasks.tool("wait", .optional) { _, _ in
             started.open()
+            let gate = Async.Gate()
             await withTaskCancellationHandler {
-                await stopped.wait()
+                await gate.wait()
             } onCancel: {
+                gate.open()
                 stopped.open()
             }
             return .failure("stopped")
@@ -106,6 +108,52 @@ struct `ModelContextProtocol.Server.Connection.result Tests` {
         let client = try await Tasks.client(tools, Tasks.Watch().tasks())
         #expect(String(try await client.call(1, "tools/call", #""name":"never","task":{}"#).error.message) == "The tool does not run as a task")
         #expect(String(try await client.call(2, "tools/call", #""name":"always""#).error.message) == "The tool runs only as a task")
+    }
+
+    @Test
+    func `a task that is over leaves room for another`() async throws {
+        let client = try await Tasks.client([Tasks.tool("quick", .required) { _, _ in .failure("quick") }], Tasks.Watch().tasks(limit: 1))
+        for (id, name) in [(1, "task-1"), (3, "task-2")] {
+            client.ask(id, "tools/call", #""name":"quick","task":{}"#)
+            var messages = [try await client.next(), try await client.next()]
+            messages.sort { $0.id.isNull && !$1.id.isNull }
+            #expect(String(messages[0].params.status) == "failed")
+            #expect(String(messages[1].result.task.taskId) == name)
+        }
+    }
+
+    @Test
+    func `a question and a listener are forgotten when they are over`() async throws {
+        let tool = Fixture.tool("ask") { _, context throws(JSONRPC.Error) in .failure("\(try await context.roots().count)") }
+        let old = try await Client(Fixture.server([tool]), .`2025-11-25`, capabilities: #"{"roots":{}}"#)
+        old.ask(1, "tools/call", #""name":"ask""#)
+        old.answer(try await old.next(), #"{"roots":[]}"#)
+        _ = try await old.next()
+        #expect(old.connection.state.withLock { $0.asked.isEmpty })
+        let new = try await Client(Fixture.server([]), .`2026-07-28`)
+        _ = try await new.call(9, "subscriptions/listen", #""notifications":{"resourcesListChanged":true}"#)
+        #expect(new.connection.state.withLock { $0.listeners.count } == 1)
+        new.connection.receive(#"{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":9}}"#)
+        await new.connection.idle(but: 9)
+        #expect(new.connection.state.withLock { $0.listeners.isEmpty })
+    }
+
+    @Test
+    func `a client that is done is asked nothing more, and its call ends`() async throws {
+        let tool = Fixture.tool("ask") { _, context throws(JSONRPC.Error) in .failure("\(try await context.roots().count)") }
+        let client = try await Client(Fixture.server([tool]), .`2025-11-25`, capabilities: #"{"roots":{}}"#)
+        client.ask(1, "tools/call", #""name":"ask""#)
+        #expect(String(try await client.next().method) == "roots/list")
+        await client.connection.finish()
+        #expect(String(try await client.next().error.message) == "There is no client to ask")
+    }
+
+    @Test(arguments: MCP.Version.all)
+    func `a handler knows the name of its client`(version: MCP.Version) async throws {
+        let tool = Fixture.tool("who") { _, context in .failure(context.client?.name ?? "nobody") }
+        let client = try await Client(Fixture.server([tool]), version)
+        let meta = version.initializes ? "" : #""io.modelcontextprotocol/clientInfo":{"name":"values","version":"1"}"#
+        #expect(String(try await client.call(1, "tools/call", #""name":"who""#, meta: meta).result.content[0].text)?.contains("values") == true)
     }
 
     @Test

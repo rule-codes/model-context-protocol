@@ -806,6 +806,28 @@ extension `ModelContextProtocol.Client Tests` {
     }
 
     @Test
+    func `a client that leaves does not wait for what it cannot send`() async throws {
+        let clock = Told()
+        let telling = AsyncStream.makeStream(of: Void.self)
+        let peer = Peer.legacy("2025-11-25") { message, _ in
+            if String(message.method) == "tools/list" { await clock.pass(.seconds(5)) }
+        }
+        let transport = MCP.Client.Transport(
+            send: { value throws(MCP.Client.Error) in
+                guard value["method"]?.string == "notifications/cancelled" else { return try await peer.transport.send(value) }
+                telling.continuation.yield()
+                for await _ in AsyncStream<Void>.makeStream().stream {}
+            },
+            receive: { () throws(MCP.Client.Error) in try await peer.transport.receive() },
+            close: { peer.hangUp() }
+        )
+        try await Self.run(over: transport, Self.settings(), clock: clock) { client throws(MCP.Client.Error) in
+            await #expect(throws: MCP.Client.Error.expired) { try await client.tools(options: MCP.Client.Options(limit: .after(.seconds(5)))) }
+            for await _ in telling.stream { break }
+        }
+    }
+
+    @Test
     func `progress of a call that was given up is not told`() async throws {
         let clock = Told()
         let seen = Log<Double>()

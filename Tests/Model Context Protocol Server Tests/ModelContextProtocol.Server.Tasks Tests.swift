@@ -142,13 +142,13 @@ struct `ModelContextProtocol.Server.Tasks Tests` {
             return .failure("asked")
         }
         let client = try await Self.client([failing, throwing], Watch().tasks())
-        for (name, task) in [("fail", "task-1"), ("throw", "task-2")] {
-            client.ask(1, "tools/call", #""name":"\#(name)","task":{}"#)
+        for (id, name, task) in [(1, "fail", "task-1"), (3, "throw", "task-2")] {
+            client.ask(id, "tools/call", #""name":"\#(name)","task":{}"#)
             var messages = [try await client.next(), try await client.next()]
             messages.sort { $0.id.isNull && !$1.id.isNull }
             #expect(String(messages[0].params.status) == "failed")
             #expect(String(messages[0].params.statusMessage)?.isEmpty == false)
-            let result = try await client.call(2, "tasks/result", #""taskId":"\#(task)""#)
+            let result = try await client.call(id + 1, "tasks/result", #""taskId":"\#(task)""#)
             #expect(name == "fail" ? Bool(result.result.isError) == true : Int(result.error.code) == -32603)
         }
     }

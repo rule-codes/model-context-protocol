@@ -35,6 +35,8 @@ extension ModelContextProtocol.Client {
 extension ModelContextProtocol.Client.Connection {
     nonisolated func client() async throws(ModelContextProtocol.Client.Error) -> ModelContextProtocol.Client {
         let agreement = try await agreement()
+        await agree(on: agreement.version)
+        if agreement.version.initializes { try await begin(in: agreement.version) }
         return ModelContextProtocol.Client(
             agreement: agreement,
             info: settings.info,
@@ -57,7 +59,6 @@ extension ModelContextProtocol.Client.Connection {
         }
         guard let version = settings.versions.lazy.filter(known.contains).max(), version != modern else { throw .versions(known) }
         guard !version.initializes else { return try await initialize(known) }
-        await agree(on: version)
         return Self.agreement(on: version, try await discover(version))
     }
 
@@ -116,20 +117,22 @@ extension ModelContextProtocol.Client.Connection {
             within: .standard
         )
         guard spoken.contains(answer.protocolVersion) else { throw .versions([answer.protocolVersion]) }
-        await agree(on: answer.protocolVersion)
-        let news: JSON_RPC::JSONRPC.Request
-        do throws(JSON_RPC::JSONRPC.Error) {
-            news = try ModelContextProtocol.Initialized().notification(in: answer.protocolVersion)
-        } catch {
-            throw .question(error)
-        }
-        try await transport.send(news.value)
         return ModelContextProtocol.Client.Agreement(
             version: answer.protocolVersion,
             capabilities: answer.capabilities,
             info: answer.serverInfo,
             instructions: answer.instructions.map(ModelContextProtocol.Client.Claim.init(untrusted:))
         )
+    }
+
+    nonisolated private func begin(in version: ModelContextProtocol.Version) async throws(ModelContextProtocol.Client.Error) {
+        let news: JSON_RPC::JSONRPC.Request
+        do throws(JSON_RPC::JSONRPC.Error) {
+            news = try ModelContextProtocol.Initialized().notification(in: version)
+        } catch {
+            throw .question(error)
+        }
+        try await transport.send(news.value)
     }
 
     nonisolated private func settle<Question: ModelContextProtocol.Request>(

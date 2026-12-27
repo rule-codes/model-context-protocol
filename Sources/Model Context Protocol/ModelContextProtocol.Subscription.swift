@@ -1,3 +1,3 @@
 extension ModelContextProtocol {
-    @frozen public enum Subscription {}
+    public enum Subscription {}
 }

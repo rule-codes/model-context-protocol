@@ -1,3 +1,3 @@
 extension ModelContextProtocol {
-    @frozen public enum Elicitation {}
+    public enum Elicitation {}
 }

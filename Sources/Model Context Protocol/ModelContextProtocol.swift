@@ -1,1 +1,1 @@
-@frozen public enum ModelContextProtocol {}
+public enum ModelContextProtocol {}

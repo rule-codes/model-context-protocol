@@ -134,8 +134,7 @@
             events.append("a")
             let first = try #require(events.read())
             #expect(await events.next(from: 0, for: first.lease.reader)?.line == "a")
-            let next = _Concurrency::Task { await events.next(from: 1, for: first.lease.reader)?.line }
-            for _ in 0..<100 { await _Concurrency::Task.yield() }
+            let next = _Concurrency::Task.immediate { await events.next(from: 1, for: first.lease.reader)?.line }
             let second = try #require(events.read(after: 0))
             #expect(await next.value == nil)
             events.append("b")

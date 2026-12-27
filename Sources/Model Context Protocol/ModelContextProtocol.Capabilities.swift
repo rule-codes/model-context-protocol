@@ -1,3 +1,3 @@
 extension ModelContextProtocol {
-    @frozen public enum Capabilities {}
+    public enum Capabilities {}
 }

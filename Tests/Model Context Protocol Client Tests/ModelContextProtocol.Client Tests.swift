@@ -789,12 +789,13 @@ extension `ModelContextProtocol.Client Tests` {
     func `a client that leaves stops its answers before it hangs up, and waits for their end`() async throws {
         let started = AsyncStream.makeStream(of: Void.self)
         let stopped = AsyncStream.makeStream(of: Void.self)
+        let hungUp = AsyncStream.makeStream(of: Void.self)
         let ended = Log<Bool>()
         let answers = MCP.Client.Answers(roots: { () throws(JSONRPC.Error) in
             started.continuation.yield()
             for await _ in AsyncStream<Void>.makeStream().stream {}
             stopped.continuation.yield()
-            for _ in 0..<100 { await _Concurrency::Task.yield() }
+            await _Concurrency::Task { for await _ in hungUp.stream { break } }.value
             ended.append(true)
             return []
         })
@@ -811,6 +812,7 @@ extension `ModelContextProtocol.Client Tests` {
             close: {
                 for await _ in stopped.stream { break }
                 peer.hangUp()
+                hungUp.continuation.yield()
             }
         )
         _ = try await Self.run(over: transport, Self.settings(answers: answers), clock: Clock.Test()) { client throws(MCP.Client.Error) in try await client.tools() }

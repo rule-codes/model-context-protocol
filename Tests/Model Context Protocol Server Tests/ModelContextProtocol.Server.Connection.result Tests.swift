@@ -94,7 +94,7 @@ struct `ModelContextProtocol.Server.Connection.result Tests` {
         client.ask(2, "tasks/result", #""taskId":"task-1""#)
         #expect(Int(try await client.call(3, "ping").id) == 3)
         client.connection.receive(#"{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":2}}"#)
-        await client.connection.idle(but: 2)
+        await client.connection.idle()
         gate.open()
         #expect(String(try await client.next().params.status) == "input_required")
         #expect(Int(try await client.call(4, "ping").id) == 4)
@@ -134,7 +134,7 @@ struct `ModelContextProtocol.Server.Connection.result Tests` {
         _ = try await new.call(9, "subscriptions/listen", #""notifications":{"resourcesListChanged":true}"#)
         #expect(new.connection.state.withLock { $0.listeners.count } == 1)
         new.connection.receive(#"{"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":9}}"#)
-        await new.connection.idle(but: 9)
+        await new.connection.idle()
         #expect(new.connection.state.withLock { $0.listeners.isEmpty })
     }
 
@@ -187,7 +187,13 @@ struct `ModelContextProtocol.Server.Connection.result Tests` {
 }
 
 extension ModelContextProtocol.Server.Connection {
-    func idle(but id: Int) async {
-        while state.withLock({ $0.running[.number(.init(id))] != nil }) { await _Concurrency::Task.yield() }
+    func idle() async {
+        let gate = state.withLock { state -> Async.Gate? in
+            guard !state.running.isEmpty else { return nil }
+            let gate = state.idle ?? Async.Gate()
+            state.idle = gate
+            return gate
+        }
+        await gate?.wait()
     }
 }

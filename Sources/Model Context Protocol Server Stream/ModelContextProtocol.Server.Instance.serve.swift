@@ -22,7 +22,8 @@
                     return read
                 },
                 writing: { writer in
-                    if await !Self.write(lines, to: writer) { connection.close() }
+                    await Self.write(lines, to: writer)
+                    connection.close()
                 }
             )
             try read.get()
@@ -59,14 +60,13 @@
         private static func write<Writer: Stream::Stream.Writer & ~Copyable>(
             _ lines: AsyncStream<String>,
             to writer: consuming Writer
-        ) async -> Bool where Writer.End == Void {
+        ) async where Writer.End == Void {
             var writer = writer
             do throws(Writer.Failure) {
                 for await line in lines { try await writer.write([Byte](utf8: line + "\n").span) }
                 try await writer.finish()
-                return true
             } catch {
-                return false
+                return
             }
         }
     }

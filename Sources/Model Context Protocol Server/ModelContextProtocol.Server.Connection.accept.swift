@@ -164,14 +164,15 @@ extension ModelContextProtocol.Server.Connection {
             connection: self,
             send: related
         )
-        let isNew = state.withLock { state in
-            guard state.running[id] == nil else { return false }
+        let refusal = state.withLock { state -> JSON_RPC::JSONRPC.Error? in
+            guard !state.isClosed else { return .cancelled }
+            guard state.running[id] == nil else {
+                return JSON_RPC::JSONRPC.Error(code: .invalidRequest, message: "A request with this id is still running")
+            }
             state.running[id] = exchange
-            return true
+            return nil
         }
-        guard isNew else {
-            throw JSON_RPC::JSONRPC.Error(code: .invalidRequest, message: "A request with this id is still running")
-        }
+        if let refusal { throw refusal }
         return ModelContextProtocol.Server.Call(id: id, request: request, meta: meta, exchange: exchange)
     }
 }

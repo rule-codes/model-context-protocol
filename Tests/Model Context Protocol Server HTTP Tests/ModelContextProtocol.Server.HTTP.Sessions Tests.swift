@@ -317,6 +317,7 @@
             for id in 1...18 {
                 let events = try #require(await client.send(.post, Self.call(id, "end")).events)
                 while await events.next() != nil {}
+                if id == 5 { #expect(await client.send(.post, #"{"jsonrpc":"2.0","id":99,"method":"ping"}"#).status == .ok) }
             }
             _ = await client.send(.post, Self.call(19, "end")).events?.next()
             let streams = 20

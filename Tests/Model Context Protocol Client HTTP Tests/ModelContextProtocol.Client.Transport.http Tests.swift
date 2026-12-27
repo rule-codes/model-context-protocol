@@ -10,7 +10,7 @@
     import IETF_RFC_8259
     import IETF_RFC_9110
     import JSON
-    import Model_Context_Protocol_Client
+    @testable import Model_Context_Protocol_Client
     import Model_Context_Protocol_Client_HTTP
     import Model_Context_Protocol_Server
     import Model_Context_Protocol_Server_HTTP
@@ -119,6 +119,7 @@
                 #expect(said.structuredContent?["said"]?.string == "hi")
             }
             let posts = site.heard.filter { $0.method == .post }
+            #expect(posts.allSatisfy { Site.header("Content-Type", of: $0) == "application/json" })
             #expect(posts.allSatisfy { Site.header("Accept", of: $0) == "application/json, text/event-stream" })
             #expect(Site.header("MCP-Protocol-Version", of: try #require(posts.last)) == "2026-07-28")
         }
@@ -623,6 +624,83 @@
                 _ = try await client.tools()
             }
             #expect(site.heard.count { $0.method == .get } <= 1)
+        }
+    }
+
+    extension `ModelContextProtocol.Client.Transport.http Tests` {
+        @Test
+        func `nothing is heard over a transport that was closed`() async throws {
+            let site = Site { _, message in Site.json(message, "{}") }
+            let transport = MCP.Client.Transport.http(try IETF.RFC.`3986`.URI("https://example.com/mcp"), over: site.client, clock: Clock.Test())
+            await transport.close()
+            #expect(try await transport.receive() == nil)
+        }
+
+        @Test
+        func `the server's own stream is taken up again when it ends`() async throws {
+            let told = AsyncStream.makeStream(of: MCP.Client.Notice.self)
+            let gets = Log<Request>()
+            let site = Site { request, message in
+                if request.method == .get {
+                    gets.append(request)
+                    let kind = gets.all.count == 1 ? "tools" : "prompts"
+                    guard gets.all.count < 3 else { return Response(status: .methodNotAllowed) }
+                    return Site.events("id: g\(gets.all.count)\nretry: 0\ndata: {\"jsonrpc\":\"2.0\",\"method\":\"notifications/\(kind)/list_changed\"}\n\n")
+                }
+                return Site.opening(message, session: "s") ?? Site.json(message, "{}")
+            }
+            let heard = try await Self.run(site.client, telling: told.continuation) { _ throws(MCP.Client.Error) in
+                var heard: [MCP.Client.Notice] = []
+                for await notice in told.stream {
+                    heard.append(notice)
+                    if heard.count == 2 { break }
+                }
+                return heard
+            }
+            #expect(heard == [.tools, .prompts])
+            #expect(Site.header("Last-Event-ID", of: try #require(gets.all.dropFirst().first)) == "g1")
+        }
+
+        @Test
+        func `a listing that comes as a stream leaves out the same tools`() async throws {
+            let site = Self.newest { message in
+                let tools = Self.tools.split(separator: "\n").joined()
+                return Site.events("data: {\"jsonrpc\":\"2.0\",\"id\":\(message.id.serialize()),\"result\":\(tools)}\n\n")
+            }
+            #expect(try await Self.run(site.client) { client throws(MCP.Client.Error) in try await client.tools().map(\.name) } == ["sql"])
+        }
+
+        @Test
+        func `a stream that breaks off is taken up from its last event`() async throws {
+            let clock = Told()
+            let ids = Log<String>()
+            let site = Site { request, message in
+                guard request.method == .get else { return Site.opening(message) ?? Response(status: .notFound) }
+                guard Site.header("Last-Event-ID", of: request) == "e1" else { return Response(status: .methodNotAllowed) }
+                return Site.events("data: {\"jsonrpc\":\"2.0\",\"id\":\(ids.all.first ?? "0"),\"result\":{\"tools\":[]}}\n\n")
+            }
+            let client = HTTP.Client(
+                streaming: HTTP.Client.Streaming { request throws(HTTP.Client.Error) in
+                    let message = Site.message(request)
+                    guard String(message.method) == "tools/list" else { return try await site.client.stream(request) }
+                    ids.append(message.id.serialize())
+                    let said = Log<Bool>()
+                    return .init(
+                        status: .ok,
+                        headers: [.init(name: .contentType, value: .init(unchecked: "text/event-stream"))],
+                        content: HTTP.Client.Body {
+                            HTTP.Client.Reader { () async throws(HTTP.Client.Error) in
+                                guard said.all.isEmpty else { throw .interrupted }
+                                said.append(true)
+                                return [Byte](utf8: "id: e1\ndata:\n\n")
+                            }
+                        }
+                    )
+                }
+            )
+            async let time: Void = clock.pass(.seconds(1))
+            #expect(try await Self.run(client, clock: clock) { client throws(MCP.Client.Error) in try await client.tools() }.isEmpty)
+            await time
         }
     }
 #endif

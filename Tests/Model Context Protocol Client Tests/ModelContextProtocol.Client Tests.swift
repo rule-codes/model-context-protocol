@@ -371,6 +371,7 @@ extension `ModelContextProtocol.Client Tests` {
             }
             for await message in told.stream {
                 #expect(String(message.method) == "notifications/cancelled")
+                #expect(String(message.params.reason) == "The time limit passed.")
                 #expect(Int(message.params.requestId) == peer.heard.last { String($0.method) == "tools/call" }.map(Self.number))
                 break
             }
@@ -768,5 +769,88 @@ extension `ModelContextProtocol.Client Tests` {
         )
         let tools = try await Self.run(over: transport, Self.settings(), clock: Clock.Test()) { client throws(MCP.Client.Error) in try await client.tools() }
         #expect(tools.isEmpty)
+    }
+}
+
+extension `ModelContextProtocol.Client Tests` {
+    @Test
+    func `a client that leaves stops its answers before it hangs up, and waits for their end`() async throws {
+        let started = AsyncStream.makeStream(of: Void.self)
+        let stopped = AsyncStream.makeStream(of: Void.self)
+        let ended = Log<Bool>()
+        let answers = MCP.Client.Answers(roots: { () throws(JSONRPC.Error) in
+            started.continuation.yield()
+            for await _ in AsyncStream<Void>.makeStream().stream {}
+            stopped.continuation.yield()
+            for _ in 0..<100 { await _Concurrency::Task.yield() }
+            ended.append(true)
+            return []
+        })
+        let peer = Peer.legacy("2025-11-25") { message, peer in
+            if String(message.method) == "tools/list" {
+                peer.say(#"{"jsonrpc":"2.0","id":"q","method":"roots/list"}"#)
+                for await _ in started.stream { break }
+                peer.reply(to: message, #"{"tools":[]}"#)
+            }
+        }
+        let transport = MCP.Client.Transport(
+            send: { value throws(MCP.Client.Error) in try await peer.transport.send(value) },
+            receive: { () throws(MCP.Client.Error) in try await peer.transport.receive() },
+            close: {
+                for await _ in stopped.stream { break }
+                peer.hangUp()
+            }
+        )
+        _ = try await Self.run(over: transport, Self.settings(answers: answers), clock: Clock.Test()) { client throws(MCP.Client.Error) in try await client.tools() }
+        #expect(ended.all == [true])
+    }
+
+    @Test
+    func `progress of a call that was given up is not told`() async throws {
+        let clock = Told()
+        let seen = Log<Double>()
+        let peer = Peer.legacy("2025-11-25") { message, peer in
+            switch String(message.method) {
+            case "tools/call": await clock.pass(.seconds(5))
+
+            case "tools/list":
+                let call = peer.heard.first { String($0.method) == "tools/call" }?.params["_meta"].progressToken.serialize() ?? "0"
+                peer.say(#"{"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":\#(call),"progress":1}}"#)
+                peer.reply(to: message, #"{"tools":[]}"#)
+
+            default: return
+            }
+        }
+        try await Self.run(peer, clock: clock) { client throws(MCP.Client.Error) in
+            await #expect(throws: MCP.Client.Error.expired) {
+                try await client.call(
+                    MCP.Tool.Call(name: "slow"),
+                    options: MCP.Client.Options(limit: .after(.seconds(5)), progress: { progress in seen.append(progress.progress) })
+                )
+            }
+            _ = try await client.tools()
+        }
+        #expect(seen.all.isEmpty)
+    }
+
+    @Test
+    func `while hands are shaken the server may ask, and afterwards it says only what their revision has`() async throws {
+        let notices = Log<MCP.Client.Notice>()
+        let peer = Peer { message, peer in
+            switch String(message.method) {
+            case "server/discover": peer.refuse(message, code: -32601)
+            case "initialize": peer.say(#"{"jsonrpc":"2.0","id":"q","method":"ping"}"#)
+
+            case "tools/list":
+                peer.say(#"{"jsonrpc":"2.0","method":"notifications/elicitation/complete","params":{"elicitationId":"e"}}"#)
+                peer.reply(to: message, #"{"tools":[]}"#)
+
+            default:
+                guard String(message.id) == "q", let hello = peer.heard.first(where: { String($0.method) == "initialize" }) else { return }
+                peer.reply(to: hello, #"{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverInfo":{"name":"o","version":"1"}}"#)
+            }
+        }
+        _ = try await Self.run(peer, Self.settings { notice in notices.append(notice) }) { client throws(MCP.Client.Error) in try await client.tools() }
+        #expect(notices.all.isEmpty)
     }
 }

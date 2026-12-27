@@ -68,10 +68,7 @@
 
     extension ModelContextProtocol.Client.Child {
         private func run() async {
-            defer {
-                input.finish()
-                outbox.finish()
-            }
+            defer { outbox.finish() }
             do {
                 let events = try Kernel.Event.Actor.shared()
                 let incoming = try Kernel.Pipe.pipe()

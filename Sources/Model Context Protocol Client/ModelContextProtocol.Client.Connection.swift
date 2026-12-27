@@ -50,9 +50,7 @@ extension ModelContextProtocol.Client.Connection {
         _ id: JSON_RPC::JSONRPC.ID,
         _ result: Swift::Result<IETF.RFC.`8259`.Value, ModelContextProtocol.Client.Error>
     ) {
-        guard let waiting = waiting.removeValue(forKey: id) else { return }
-        waiting.answer.yield(result)
-        waiting.answer.finish()
+        waiting.removeValue(forKey: id)?.answer.yield(result)
     }
 
     func stop(_ error: ModelContextProtocol.Client.Error) {

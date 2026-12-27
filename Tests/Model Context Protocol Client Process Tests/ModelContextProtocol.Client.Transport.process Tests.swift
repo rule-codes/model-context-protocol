@@ -90,6 +90,13 @@
         }
 
         @Test
+        func `a program that says more in one line than a message may hold is ended`() async throws {
+            await #expect(throws: MCP.Client.Error.ended) {
+                try await Self.run(grace: Duration(attoseconds: .max), size: 20) { client throws(MCP.Client.Error) in try await client.tools() }
+            }
+        }
+
+        @Test
         func `a program may be given all the time there is to end`() async throws {
             let count = try await Self.run(grace: Duration(attoseconds: .max)) { client throws(MCP.Client.Error) in try await client.tools().count }
             #expect(count == 1)

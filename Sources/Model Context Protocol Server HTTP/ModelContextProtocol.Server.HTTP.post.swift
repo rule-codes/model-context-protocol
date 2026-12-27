@@ -94,34 +94,21 @@
                 connection.close()
                 return .whole(Self.json(.badRequest, ModelContextProtocol.Server.Connection.line(response)))
 
-            case .answered(let response):
-                connection.close()
-                return .whole(Self.response(response, isSelfContained: isSelfContained))
+            case .answered(let response): return .whole(Self.response(response, isSelfContained: isSelfContained))
 
             case .batch(let calls, var responses):
                 for call in calls {
                     if let response = await call.answer() { responses.append(response) }
                 }
-                connection.close()
                 return .whole(Self.json(.ok, ModelContextProtocol.Server.Connection.line(responses)))
 
-            case .called(let call) where form != .events:
-                let response = await call.answer()
-                connection.close()
-                return .whole(Self.response(response, isSelfContained: isSelfContained))
+            case .called(let call) where form != .events: return .whole(Self.response(await call.answer(), isSelfContained: isSelfContained))
 
             case .called(let call):
-                call.start { response in
-                    events.finish(response)
-                    connection.close()
-                }
+                call.start { events.finish($0) }
                 let first = await events.first()
-                let leave = { @Sendable in
-                    call.exchange.cancel()
-                    connection.close()
-                }
-                if case .messages = first, let reading = events.read(whenGone: leave) { return Self.streamed(reading) }
-                leave()
+                if case .messages = first, let reading = events.read(whenGone: connection.close) { return Self.streamed(reading) }
+                connection.close()
                 guard case .response(let response) = first else { return .whole(Self.empty(.accepted)) }
                 return .whole(Self.response(response, isSelfContained: isSelfContained))
             }

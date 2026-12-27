@@ -35,7 +35,6 @@ extension ModelContextProtocol.Client {
 extension ModelContextProtocol.Client.Connection {
     nonisolated func client() async throws(ModelContextProtocol.Client.Error) -> ModelContextProtocol.Client {
         let agreement = try await agreement()
-        await agree(on: agreement.version)
         return ModelContextProtocol.Client(
             agreement: agreement,
             info: settings.info,
@@ -58,6 +57,7 @@ extension ModelContextProtocol.Client.Connection {
         }
         guard let version = settings.versions.lazy.filter(known.contains).max(), version != modern else { throw .versions(known) }
         guard !version.initializes else { return try await initialize(known) }
+        await agree(on: version)
         return Self.agreement(on: version, try await discover(version))
     }
 

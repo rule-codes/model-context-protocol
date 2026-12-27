@@ -103,4 +103,16 @@
             self.init(operation, of: owner, at: .root, descriptions: description.map { [$0] } ?? [])
         }
     }
+
+    extension Interface::Interface.Join: ModelContextProtocol.Server.Tool.Operations
+    where Left: ModelContextProtocol.Server.Tool.Operations, Right: ModelContextProtocol.Server.Tool.Operations, Right.Owner == Left.Owner {
+        public static func tools<Root: Interface::Interface.Structured & Sendable>(
+            of root: Root,
+            at path: Interface::Interface.Path<Root, Left.Owner>,
+            descriptions: [ModelContextProtocol.Server.Tool.Description]
+        ) -> [ModelContextProtocol.Server.Tool] {
+            Left.tools(of: root, at: path, descriptions: descriptions)
+                + Right.tools(of: root, at: path, descriptions: descriptions)
+        }
+    }
 #endif

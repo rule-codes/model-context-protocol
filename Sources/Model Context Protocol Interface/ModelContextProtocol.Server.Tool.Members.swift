@@ -42,4 +42,16 @@
                 + Tail.tools(of: root, below: path, descriptions: descriptions)
         }
     }
+
+    extension Interface::Interface.Join: ModelContextProtocol.Server.Tool.Members
+    where Left: ModelContextProtocol.Server.Tool.Members, Right: ModelContextProtocol.Server.Tool.Members, Right.Parent == Left.Parent {
+        public static func tools<Root: Interface::Interface.Structured & Sendable>(
+            of root: Root,
+            below path: Interface::Interface.Path<Root, Left.Parent>,
+            descriptions: [ModelContextProtocol.Server.Tool.Description]
+        ) -> [ModelContextProtocol.Server.Tool] {
+            Left.tools(of: root, below: path, descriptions: descriptions)
+                + Right.tools(of: root, below: path, descriptions: descriptions)
+        }
+    }
 #endif

@@ -306,8 +306,8 @@ extension ModelContextProtocol.Server.Connection {
             return expired.values
         }
         for (work, exchange) in expired {
-            exchange.cancel()
             work.end(.cancelled, .failure(.cancelled))
+            exchange.cancel()
         }
     }
 

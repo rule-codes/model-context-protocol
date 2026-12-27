@@ -164,6 +164,30 @@ import IETF_RFC_3986
             consuming func close() async { closed.close() }
         }
 
+        struct Patient: Stream.Reader, ~Copyable {
+            let started: AsyncStream<Void>.Continuation
+
+            mutating func read(into output: inout OutputSpan<Byte>) async throws(Never) -> Void? {
+                started.yield()
+                for await _ in AsyncStream<Void>.makeStream().stream {}
+                return ()
+            }
+
+            consuming func close() async {}
+        }
+
+        @Test
+        func `a server that is given up lets its client go`() async throws {
+            let started = AsyncStream.makeStream(of: Void.self)
+            let serving = _Concurrency::Task {
+                let ends = Stream.Memory.pair(capacity: 64)
+                try await Self.shared.serve(Stream.Duplex(reader: Patient(started: started.continuation), writer: ends.second.writer))
+            }
+            for await _ in started.stream { break }
+            serving.cancel()
+            try await serving.value
+        }
+
         @Test(arguments: [(false, 0 as Cardinal), (false, 9), (true, 9)])
         func `the reader is closed however the reading ends`(isBroken: Bool, longest: Cardinal) async {
             let closed = Closed()

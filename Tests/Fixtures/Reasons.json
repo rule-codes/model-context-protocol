@@ -1,142 +1,177 @@
 [
   {
     "place": "Sources/Model Context Protocol Client Authorization/ModelContextProtocol.Client.Authorization.swift renewed unseen",
-    "digest": "912a5ee19f425245-90d4b4a217ec2365",
+    "digest": "912a5ee19f425245-1cc0d7efa7d3999a",
     "claim": "safe",
     "reason": "Result.get() returns the success or throws the failure; it takes every value of the Result. The one here is made by outcome(for:isFirst:), which returns .success or .failure on every path.",
     "writer": 9640
   },
   {
     "place": "Sources/Model Context Protocol Client/ModelContextProtocol.Client.Connection.swift receive unseen",
-    "digest": "af34233838b7a4ae-dc9c37992333c4c8",
+    "digest": "39f031aa6604f682-28a64c21a33f20bb",
     "claim": "safe",
     "reason": "Result.mapError takes every value, and the closure only wraps the error in the case .refused of Client.Error.",
     "writer": 9640
   },
   {
     "place": "Sources/Model Context Protocol Client/ModelContextProtocol.Client.channel.swift channel unseen",
-    "digest": "0e5365a68efe3599-62958adb67b524a0",
+    "digest": "0e5365a68efe3599-62b9f121ec6b8cad",
     "claim": "safe",
     "reason": "AsyncStream.makeStream(of:) takes a type and, left out here, a buffering policy whose default is unbounded; no value of either is refused.",
     "writer": 9640
   },
   {
     "place": "Sources/Model Context Protocol Client/ModelContextProtocol.Client.pause.swift pause unseen",
-    "digest": "a997105ec3e86dcf-62958adb67b524a0",
+    "digest": "a997105ec3e86dcf-62b9f121ec6b8cad",
     "claim": "safe",
     "reason": "The duration is held between zero and 1,000,000,000 seconds on this line, so the deadline fits the instant of ContinuousClock and SuspendingClock, which trapped only past the range of Int64 seconds. A clock the caller writes keeps its own rules.",
     "writer": 9640
   },
   {
     "place": "Sources/Model Context Protocol Client/ModelContextProtocol.Client.run.swift run unseen",
-    "digest": "49a022a73af1dbaf-edbb1a9c50ef85bd",
+    "digest": "776e7cd8d8da2f39-aa3c0f6e073ab058",
     "claim": "safe",
     "reason": "Result.get() returns the success or throws the failure; it takes every value of the Result. Every path of the task group above assigns result once, and it is only read here.",
     "writer": 9640
   },
   {
     "place": "Sources/Model Context Protocol Server HTTP/ModelContextProtocol.Server.HTTP.Events.Reading.Iterator.swift next arithmetic",
-    "digest": "4265d1c3ba468927-5aa7fa8501e9daf9",
+    "digest": "4265d1c3ba468927-a6cc54cf52cbc70a",
     "claim": "safe",
     "reason": "index is the number Events.add gave the line from state.next, and add then moved state.next to index + 1 without an overflow, so the same sum fits here.",
     "writer": 9640
   },
   {
     "place": "Sources/Model Context Protocol Server HTTP/ModelContextProtocol.Server.HTTP.Events.swift add arithmetic",
-    "digest": "b5bd16e1ae67d08c-c7f4a64b74f0fa55",
+    "digest": "b5bd16e1ae67d08c-eadd11ab019413bc",
     "claim": "safe",
     "reason": "count is not negative, and retained is not either: init() sets 0, and init(name:retained:) gets the number that Sessions.init makes with Int(clamping:) of a Cardinal. The difference of two such numbers fits an Int.",
     "writer": 9640
   },
   {
     "place": "Sources/Model Context Protocol Server HTTP/ModelContextProtocol.Server.HTTP.Events.swift add precondition",
-    "digest": "cd890c5736b40cfc-c7f4a64b74f0fa55",
+    "digest": "cd890c5736b40cfc-eadd11ab019413bc",
     "claim": "safe",
     "reason": "The number removed is the count of a prefix of entries.prefix(surplus), so it is at most entries.count, and never negative.",
     "writer": 9640
   },
   {
     "place": "Sources/Model Context Protocol Server HTTP/ModelContextProtocol.Server.HTTP.Events.swift step arithmetic",
-    "digest": "fb5f632eb570be7f-cce55adde71e6632",
+    "digest": "fb5f632eb570be7f-c31269d320b9c2bb",
     "claim": "safe",
     "reason": "index is the number add gave the line from state.next, and add then moved state.next to index + 1 without an overflow, so the same sum fits here.",
     "writer": 9640
   },
   {
     "place": "Sources/Model Context Protocol Server HTTP/ModelContextProtocol.Server.HTTP.Events.swift step unseen",
-    "digest": "8d86641b496705b2-cce55adde71e6632",
+    "digest": "8d86641b496705b2-c31269d320b9c2bb",
     "claim": "safe",
     "reason": "place is what firstIndex(where:) found in state.entries in the same withLock, with no change between, so the range ...place lies inside the array.",
     "writer": 9640
   },
   {
     "place": "Sources/Model Context Protocol Server HTTP/ModelContextProtocol.Server.HTTP.Session.swift open arithmetic",
-    "digest": "411ab02696c53f00-08e01efebda86418",
+    "digest": "411ab02696c53f00-e4745fd21af5dc61",
     "claim": "safe",
     "reason": "last starts at 0 in the stored value and moves only here, by one for each request of the session. A session would need 2^63 requests to reach Int.max.",
     "writer": 9640
   },
   {
     "place": "Sources/Model Context Protocol Server HTTP/ModelContextProtocol.Server.HTTP.Sessions.swift keep precondition",
-    "digest": "a9c0474c92923658-169f6eaddc5c9aca",
+    "digest": "a9c0474c92923658-93497a02b92f6d23",
     "claim": "safe",
     "reason": "The guard on the line before binds state.order.first in the same withLock, so the array is not empty.",
     "writer": 9640
   },
   {
     "place": "Sources/Model Context Protocol Server Stream/ModelContextProtocol.Server.Instance.serve.swift serve unseen",
-    "digest": "f04a3ca9b65e89bb-def804fcf8c1e452",
+    "digest": "85bb8f4c21d700a6-de22ba1c98779034",
     "claim": "safe",
     "reason": "AsyncStream.makeStream(of:) takes a type and, left out here, a buffering policy whose default is unbounded; no value of either is refused.",
     "writer": 9640
   },
   {
     "place": "Sources/Model Context Protocol Server Stream/ModelContextProtocol.Server.Instance.serve.swift serve unseen",
-    "digest": "6d3ec3fd2a904e67-def804fcf8c1e452",
+    "digest": "f7ba437cf01b22f6-de22ba1c98779034",
     "claim": "safe",
     "reason": "Result.get() returns the success or throws the failure; it takes every value of the Result. read(_:_:into:) returns .success or .failure on every path.",
     "writer": 9640
   },
   {
     "place": "Sources/Model Context Protocol Server Stream/ModelContextProtocol.Server.Instance.serve.swift read unseen",
-    "digest": "40905caca8331a3a-f1b34ed2f46f477a",
+    "digest": "5fe0714cd2667d4c-36562fcf25b7c88a",
     "claim": "safe",
     "reason": "Result.get() returns the success or throws the failure; it takes every value of the Result. The failure of this Result is Never, so it always holds the text that the decoder above made.",
     "writer": 9640
   },
   {
     "place": "Sources/Model Context Protocol Server/ModelContextProtocol.Server.Call.Gathered.swift add arithmetic",
-    "digest": "df708d2c203bb00e-1ed6994141758751",
+    "digest": "df708d2c203bb00e-1f3677ca3ec5c230",
     "claim": "safe",
     "reason": "start(_:after:_:) makes Gathered with calls.count, which its guard holds above 0, and each call answers once, so left goes from calls.count to 0 and no lower.",
     "writer": 9640
   },
   {
     "place": "Sources/Model Context Protocol Server/ModelContextProtocol.Server.Connection.result.swift reply unseen",
-    "digest": "f2b66dc9605b885b-82ce69e6256cc184",
+    "digest": "f2b66dc9605b885b-939eae773ca54719",
     "claim": "safe",
     "reason": "Result.get() returns the success or throws the failure; it takes every value of the Result. The do and the catch above each assign outcome.",
     "writer": 9640
   },
   {
     "place": "Sources/Model Context Protocol Server/ModelContextProtocol.Server.Connection.result.swift payload unseen",
-    "digest": "6af216c8c0e469b3-82accb1a773c483c",
+    "digest": "6af216c8c0e469b3-2294b509fa66d335",
     "claim": "safe",
     "reason": "Result.get() returns the success or throws the failure; it takes every value of the Result. The one here comes from the promise that Work.end or the cancellation fulfils with a .success or a .failure.",
     "writer": 9640
   },
   {
     "place": "Sources/Model Context Protocol Server/ModelContextProtocol.Server.Exchange.swift key arithmetic",
-    "digest": "7eb239b09b5669fc-a6476b05e3a322b7",
+    "digest": "7eb239b09b5669fc-dafb0d3c16231980",
     "claim": "safe",
     "reason": "The count of a method starts at the default 0 and moves only here, by one for each question a handler asks. One call would have to ask 2^63 questions to reach Int.max.",
     "writer": 9640
   },
   {
     "place": "Sources/Model Context Protocol/ModelContextProtocol.Reader.swift take index",
-    "digest": "7864b2f920a32fdb-aed78c826e816c49",
+    "digest": "7864b2f920a32fdb-2372bef2b4026a7e",
     "claim": "safe",
     "reason": "index is what firstIndex(where:) found in rest in the guard on the line before, with no change between.",
+    "writer": 9640
+  },
+  {
+    "place": "Sources/Model Context Protocol Client Authorization/ModelContextProtocol.Client.Authorization.swift ModelContextProtocol.Client.Authorization.deinit call",
+    "digest": "4f4c90404ab82417",
+    "claim": "unnoticeable",
+    "reason": "The task that running holds keeps this actor alive until it ends, and it sets running to nil in settle(_:) before it ends, so when the actor goes there is no task left to cancel. The line stays, for a stored task is cancelled by the one that owns it.",
+    "writer": 9640
+  },
+  {
+    "place": "Sources/Model Context Protocol Client Process/ModelContextProtocol.Client.Child.swift ModelContextProtocol.Client.Child.say call",
+    "digest": "ba55395a90969ccc",
+    "claim": "unnoticeable",
+    "reason": "The writer ends here in both cases. Without the call it is dropped at the same place, and the descriptor it owns closes as it goes, as run() relies on for the two ends it consumes; the program sees the end of its input either way.",
+    "writer": 9640
+  },
+  {
+    "place": "Sources/Model Context Protocol Server HTTP/ModelContextProtocol.Server.HTTP.Events.swift ModelContextProtocol.Server.HTTP.Events.first call",
+    "digest": "886db786209f4f73",
+    "claim": "unnoticeable",
+    "reason": "The wait only holds the loop until the state changes. Without it the loop reads the same state again and again until it has changed, and gives the same answer, with more processor time.",
+    "writer": 9640
+  },
+  {
+    "place": "Sources/Model Context Protocol Server HTTP/ModelContextProtocol.Server.HTTP.Events.swift ModelContextProtocol.Server.HTTP.Events.next call",
+    "digest": "a7512ab55f55d857",
+    "claim": "unnoticeable",
+    "reason": "The wait only holds the loop until there is a line or an end. Without it the loop asks step(from:for:) again and again until there is, and gives the same line, with more processor time.",
+    "writer": 9640
+  },
+  {
+    "place": "Sources/Model Context Protocol Server HTTP/ModelContextProtocol.Server.HTTP.Events.swift ModelContextProtocol.Server.HTTP.Events.wait call",
+    "digest": "68f3434ef6209ccb",
+    "claim": "unnoticeable",
+    "reason": "This is the wait of both loops of this file, first() and next(from:for:). Without it each loop reads the state again and again until it has changed, and gives the same answer, with more processor time.",
     "writer": 9640
   }
 ]

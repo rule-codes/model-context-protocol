@@ -735,6 +735,18 @@ extension `ModelContextProtocol.Client Tests` {
     }
 
     @Test
+    func `a client whose application takes no notices goes on when the server sends one`() async throws {
+        let peer = Peer.legacy("2025-11-25") { message, peer in
+            guard String(message.method) == "tools/list" else { return }
+            peer.say(#"{"jsonrpc":"2.0","method":"notifications/elicitation/complete","params":{"elicitationId":"e"}}"#)
+            peer.reply(to: message, #"{"tools":[]}"#)
+        }
+        try await Self.run(peer, MCP.Client.Settings(info: Self.info)) { client throws(MCP.Client.Error) in
+            #expect(try await client.tools().isEmpty)
+        }
+    }
+
+    @Test
     func `a server that asks whether the client is there is told so, but in the newest revision it may not ask`() async throws {
         let ping = #"{"jsonrpc":"2.0","id":"q","method":"ping"}"#
         let old = Peer.legacy("2025-11-25") { message, peer in

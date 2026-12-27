@@ -10,6 +10,6 @@ extension ModelContextProtocol.Client {
         public var answers: ModelContextProtocol.Client.Answers = ModelContextProtocol.Client.Answers()
         public var limit: Duration = .seconds(60)
         public var probe: Duration = .seconds(10)
-        public var notice: @Sendable (ModelContextProtocol.Client.Notice) -> Void = { _ in }
+        public var notice: (@Sendable (ModelContextProtocol.Client.Notice) -> Void)? = nil
     }
 }

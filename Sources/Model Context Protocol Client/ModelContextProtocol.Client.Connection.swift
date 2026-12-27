@@ -220,7 +220,7 @@ extension ModelContextProtocol.Client.Connection {
         } else if request.method == ModelContextProtocol.Method.cancelled.rawValue {
             drop(request)
         } else if let notice = ModelContextProtocol.Client.Notice(request, in: version) {
-            settings.notice(notice)
+            settings.notice?(notice)
         }
     }
 

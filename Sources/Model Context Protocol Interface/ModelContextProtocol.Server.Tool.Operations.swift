@@ -3,6 +3,7 @@
     public import Interface
     public import JSON
     public import JSON_Operation
+    import Model_Context_Protocol
     public import Model_Context_Protocol_Server
     public import Operation
 
@@ -67,7 +68,7 @@
                     name: names.joined(separator: "_"),
                     description: description?.text,
                     inputSchema: IETF.RFC.`8259`.Value(schema),
-                    annotations: description?.environment?.annotations
+                    annotations: ModelContextProtocol.Tool.Annotations(of: Head.self, over: description?.environment?.annotations)
                 )
             ) { arguments in
                 switch await Head.serve(arguments, on: path.child(of: root)) {

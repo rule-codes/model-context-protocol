@@ -78,6 +78,9 @@
                 case .failed(let error):
                     return .failure("\(error)")
 
+                case .unwritable(let error):
+                    return .failure("the answer has no JSON: \(error)")
+
                 case .returned(.none):
                     return ModelContextProtocol.Tool.Call.Result(value: .object([]))
 

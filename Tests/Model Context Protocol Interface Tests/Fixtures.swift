@@ -107,6 +107,15 @@
         }
     }
 
+    enum Scale {
+        @Interface(inputConformances: ["JSON.Coded", "Swift.Sendable"], inputAttributes: "@Coded")
+        struct API: API.Interface, Sendable {
+            protocol Interface {
+                func weigh() async -> Double
+            }
+        }
+    }
+
     enum Vault {
 
         struct Token: Sendable {

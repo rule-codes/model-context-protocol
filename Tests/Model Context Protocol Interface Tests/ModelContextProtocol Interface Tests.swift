@@ -145,6 +145,16 @@
             }
 
             @Test
+            func `An output that has no JSON is a failed result that states the reason`() async throws {
+                let tools = ModelContextProtocol.Server.Tool.tools(of: Scale.API(weigh: { _ in .nan }))
+                let server = ModelContextProtocol.Server(name: "scale", version: "1.0.0", tools: tools)
+                let weighed = try await `ModelContextProtocol Interface Tests`.call("weigh", "{}", on: server)
+                #expect(Bool(weighed.isError) == true)
+                let reason = JSON.Error.typeMismatch(expected: "a finite number", got: "nan")
+                #expect(String(weighed.structuredContent.error) == "the answer has no JSON: \(reason)")
+            }
+
+            @Test
             func `A description is a value given per operation`() async throws {
                 let server = `ModelContextProtocol Interface Tests`.server(descriptions: [
                     ModelContextProtocol.Server.Tool.Description(Depot.Parcels.Retrieve.self, "Reads one parcel by its id."),

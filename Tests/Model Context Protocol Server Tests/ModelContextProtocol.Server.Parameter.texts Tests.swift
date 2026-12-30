@@ -18,6 +18,12 @@ struct `ModelContextProtocol.Server.Parameter.texts Tests` {
     }
 
     @Test
+    func `a boolean argument is the text of its truth`() throws {
+        let flag: [ModelContextProtocol.Server.Parameter] = [.init(name: "flag", schema: .boolean)]
+        #expect(try flag.texts(of: .object([("flag", true)])) == ["flag": "true"])
+    }
+
+    @Test
     func `an argument that does not fit, or a required one that is missing, names its parameter`() {
         #expect(throws: ModelContextProtocol.Server.Parameter.Mismatch(name: "name")) { try Self.parameters.texts(of: .object([])) }
         #expect(throws: ModelContextProtocol.Server.Parameter.Mismatch(name: "number")) {

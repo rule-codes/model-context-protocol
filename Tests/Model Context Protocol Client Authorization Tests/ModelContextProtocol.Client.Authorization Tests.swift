@@ -278,6 +278,21 @@
             #expect(try #require(world.opened.last).value.contains("scope=read"))
         }
 
+        @Test(arguments: [true, false])
+        func `an address of another host is reached without the token`(isOriginFirst: Bool) async throws {
+            let world = World()
+            let origin = try IETF.RFC.`3986`.URI(World.api)
+            let authorization = try world.authorization()
+            let client =
+                isOriginFirst
+                ? world.client.origin(origin).authorized(by: authorization)
+                : world.client.authorized(by: authorization).origin(origin)
+            let elsewhere = try IETF.RFC.`3986`.URI("https://elsewhere.example.com/a")
+            _ = try await client.reaching(elsewhere).send(Request(method: .get, target: .resource(elsewhere)))
+            #expect(world.heard.map(\.target.reference) == [elsewhere.value])
+            #expect(world.heard.last.flatMap(World.bearer) == nil)
+        }
+
         @Test
         func `the token goes to no other address`() async throws {
             let world = World()

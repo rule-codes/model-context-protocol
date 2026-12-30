@@ -30,7 +30,7 @@
         }
 
         final class Events {
-            var iterator: HTTP_Server::HTTP.Server.Answer.Chunks.Iterator
+            var iterator: HTTP_Server::HTTP.Server.Answer.Chunks.AsyncIterator
             var parser = WHATWG.HTML.Event.Stream.Parser()
 
             init(_ chunks: HTTP_Server::HTTP.Server.Answer.Chunks) { iterator = chunks.makeAsyncIterator() }

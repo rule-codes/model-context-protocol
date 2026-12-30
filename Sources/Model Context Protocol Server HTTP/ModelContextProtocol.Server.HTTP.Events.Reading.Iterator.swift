@@ -20,7 +20,7 @@
             index = entry.index + 1
             let id = lease.events.name.map { "\($0)-\(entry.index)" }
             let event = WHATWG.HTML.Event.Stream.Event(data: entry.line, id: id.map { .init(stringLiteral: $0) })
-            return event.bytes.map { Byte(bitPattern: $0) }
+            return event.bytes
         }
     }
 #endif

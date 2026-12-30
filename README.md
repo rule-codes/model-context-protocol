@@ -4,7 +4,7 @@ Use this package when you are writing a Model Context Protocol server that offer
 
 Class: standard.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
@@ -18,6 +18,22 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Model Context Protocol Client Authorization", package: "model-context-protocol")`, which needs `traits: ["ClientAuthorization"]` on the `.package` line
 - `.product(name: "Model Context Protocol Server Stream", package: "model-context-protocol")`, which needs `traits: ["Stream"]` on the `.package` line
 - `.product(name: "Model Context Protocol Interface", package: "model-context-protocol")`, which needs `traits: ["Interface"]` on the `.package` line
+
+Module `Async` here has the same name as the one of vapor/core; to use both, write:
+
+`.product(name: "Async", package: "core", moduleAliases: ["Async": "VaporAsync"])`
+
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Storage` here has the same name as the one of supabase/supabase-swift; to use both, write:
+
+`.product(name: "Storage", package: "supabase-swift", moduleAliases: ["Storage": "SupabaseStorage"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
@@ -244,6 +260,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ModelContextProtocol.Server.Input` (protocol)
 - `ModelContextProtocol.Server.Instance` (class)
 - `ModelContextProtocol.Server.Parameter` (struct)
+- `ModelContextProtocol.Server.Parameter.Mismatch` (struct)
 - `ModelContextProtocol.Server.Prompt` (struct)
 - `ModelContextProtocol.Server.Prompt.Get` (typealias)
 - `ModelContextProtocol.Server.Resource` (struct)

@@ -1,7 +1,7 @@
 public import Model_Context_Protocol
 
 extension ModelContextProtocol.Server {
-    @frozen public struct Seal: Sendable {
+    @frozen public struct Seal {
         public var close: @Sendable (String) -> String
         public var open: @Sendable (String) -> String?
 

@@ -2,7 +2,7 @@ public import JSON_RPC
 public import Model_Context_Protocol
 
 extension ModelContextProtocol.Server {
-    @frozen public struct Prompt: Sendable {
+    @frozen public struct Prompt {
         public var definition: ModelContextProtocol.Prompt
         public var get: Get
 

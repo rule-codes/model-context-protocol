@@ -2,7 +2,7 @@ internal import IETF_RFC_8259
 internal import JSON_RPC
 
 extension ModelContextProtocol.Input {
-    @frozen public struct Retry: Hashable, Sendable {
+    @frozen public struct Retry: Hashable {
         public var responses: [String: ModelContextProtocol.Input.Response]?
         public var state: String?
 

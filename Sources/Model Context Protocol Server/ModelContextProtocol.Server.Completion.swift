@@ -2,7 +2,7 @@ public import JSON_RPC
 public import Model_Context_Protocol
 
 extension ModelContextProtocol.Server {
-    @frozen public struct Completion: Sendable {
+    @frozen public struct Completion {
         public var argument: String
         public var reference: ModelContextProtocol.Completion.Reference
         public var complete: Complete

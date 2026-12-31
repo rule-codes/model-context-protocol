@@ -1,5 +1,5 @@
 extension ModelContextProtocol.Elicitation {
-    @frozen public enum Format: String, Hashable, Sendable {
+    @frozen public enum Format: String, Hashable {
         case email
         case uri
         case date

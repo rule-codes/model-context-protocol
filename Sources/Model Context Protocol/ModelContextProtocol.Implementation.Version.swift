@@ -1,5 +1,5 @@
 extension ModelContextProtocol.Implementation {
-    @frozen public struct Version: Hashable, Sendable {
+    @frozen public struct Version: Hashable {
         public let text: String
 
         public init(_ text: String) {

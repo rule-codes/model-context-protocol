@@ -2,7 +2,7 @@ public import JSON_RPC
 public import Model_Context_Protocol
 
 extension ModelContextProtocol.Server {
-    @frozen public struct Resource: Sendable {
+    @frozen public struct Resource {
         public var definition: ModelContextProtocol.Resource
         public var read: @Sendable (Context) async throws(JSON_RPC::JSONRPC.Error) -> ModelContextProtocol.Resource.Read.Result
 

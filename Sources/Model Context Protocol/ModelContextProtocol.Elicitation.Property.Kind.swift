@@ -1,5 +1,5 @@
 extension ModelContextProtocol.Elicitation.Property {
-    @frozen public enum Kind: Hashable, Sendable {
+    @frozen public enum Kind: Hashable {
         case string(
             minimumLength: Int? = nil,
             maximumLength: Int? = nil,

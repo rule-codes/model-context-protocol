@@ -1,7 +1,7 @@
 internal import IETF_RFC_8259
 
 extension ModelContextProtocol {
-    @frozen public struct Cache: Hashable, Sendable {
+    @frozen public struct Cache: Hashable {
         public var timeToLive: Duration
         public var scope: ModelContextProtocol.Cache.Scope
 

@@ -250,11 +250,15 @@ extension `ModelContextProtocol.Server.Exchange Tests` {
 extension `ModelContextProtocol.Server.Exchange Tests` {
     struct Unwritable: JSON.Coded, Sendable {
         struct Coder: JSON.Coding {
+            typealias Input = JSON.Span.Stream
+            typealias Output = Unwritable
+            typealias Failure = JSON.Error
+
             var shape: JSON.Shape { .object([]) }
 
             func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Unwritable { Unwritable() }
 
-            func serialize(_ output: borrowing Unwritable, into buffer: inout [UInt8]) throws(JSON.Error) { _ = try JSON.parse("{") }
+            func serialize(_ output: borrowing Unwritable, into buffer: inout Buffer) throws(JSON.Error) { _ = try JSON.parse("{") }
         }
 
         static var coder: Coder { Coder() }

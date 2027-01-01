@@ -80,11 +80,9 @@ extension ModelContextProtocol.Server.Tool {
         ) { (decoded: Input) in
             do throws(Failure) {
                 let output = try await call(decoded)
-                var bytes: [UInt8] = []
                 do throws(JSON.Error) {
-                    try Output.coder.serialize(output, into: &bytes)
                     return ModelContextProtocol.Tool.Call.Result(
-                        value: try JSON.parse(String(decoding: bytes, as: UTF8.self)),
+                        value: try Output.coder.json(output),
                         layout: layout
                     )
                 } catch {

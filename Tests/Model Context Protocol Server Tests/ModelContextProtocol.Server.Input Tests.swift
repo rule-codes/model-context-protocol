@@ -24,6 +24,10 @@ struct `ModelContextProtocol.Server.Input Tests` {
             }
 
             struct Coder: JSON.Coding {
+                typealias Input = JSON.Span.Stream
+                typealias Output = Echo.Input
+                typealias Failure = JSON.Error
+
                 let object = JSON.Object(
                     JSON.Member("text", JSON.String()),
                     JSON.Member("mode", Mode.coder, absent: .fast)
@@ -36,7 +40,7 @@ struct `ModelContextProtocol.Server.Input Tests` {
                     return Echo.Input(text: output.0, mode: output.1)
                 }
 
-                func serialize(_ output: borrowing Echo.Input, into buffer: inout [UInt8]) throws(JSON.Error) {
+                func serialize(_ output: borrowing Echo.Input, into buffer: inout Buffer) throws(JSON.Error) {
                     try object.serialize((output.text, output.mode), into: &buffer)
                 }
             }
@@ -48,6 +52,10 @@ struct `ModelContextProtocol.Server.Input Tests` {
             let echoed: String
 
             struct Coder: JSON.Coding {
+                typealias Input = JSON.Span.Stream
+                typealias Output = Echo.Output
+                typealias Failure = JSON.Error
+
                 let object = JSON.Object(JSON.Member("echoed", JSON.String()))
 
                 var shape: JSON.Shape { object.shape }
@@ -56,7 +64,7 @@ struct `ModelContextProtocol.Server.Input Tests` {
                     Echo.Output(echoed: try object.parse(&input))
                 }
 
-                func serialize(_ output: borrowing Echo.Output, into buffer: inout [UInt8]) throws(JSON.Error) {
+                func serialize(_ output: borrowing Echo.Output, into buffer: inout Buffer) throws(JSON.Error) {
                     try object.serialize(output.echoed, into: &buffer)
                 }
             }

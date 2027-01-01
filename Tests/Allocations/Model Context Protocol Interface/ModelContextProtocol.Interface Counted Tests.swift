@@ -29,13 +29,17 @@
 
     extension Fixture {
         struct Coder<Value>: JSON.Coding where Value: Fixture.Empty {
+            typealias Input = JSON.Span.Stream
+            typealias Output = Value
+            typealias Failure = JSON.Error
+
             func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Value {
                 try input.skip()
                 return Value()
             }
 
-            func serialize(_ output: borrowing Value, into buffer: inout [UInt8]) throws(JSON.Error) {
-                buffer.append(contentsOf: "{}".utf8)
+            func serialize(_ output: borrowing Value, into buffer: inout Buffer) throws(JSON.Error) {
+                JSON.Encode.encode(JSON.object([]).value, into: &buffer)
             }
 
             var shape: JSON.Shape { .object([]) }

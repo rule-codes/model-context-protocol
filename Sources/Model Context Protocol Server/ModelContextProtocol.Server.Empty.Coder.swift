@@ -9,6 +9,10 @@ extension ModelContextProtocol.Server.Empty {
 }
 
 extension ModelContextProtocol.Server.Empty.Coder: JSON.Coding {
+    public typealias Input = JSON.Span.Stream
+    public typealias Output = ModelContextProtocol.Server.Empty
+    public typealias Failure = JSON.Error
+
     @inlinable
     public var shape: JSON.Shape { .object([]) }
 
@@ -19,8 +23,8 @@ extension ModelContextProtocol.Server.Empty.Coder: JSON.Coding {
     }
 
     @inlinable
-    public func serialize(_ output: borrowing ModelContextProtocol.Server.Empty, into buffer: inout [UInt8]) throws(JSON.Error) {
-        buffer.append(contentsOf: "{}".utf8)
+    public func serialize(_ output: borrowing ModelContextProtocol.Server.Empty, into buffer: inout Buffer) throws(JSON.Error) {
+        JSON.Encode.encode(JSON.object([]).value, into: &buffer)
     }
 }
 

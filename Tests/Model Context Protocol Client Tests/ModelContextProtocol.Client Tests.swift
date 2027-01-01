@@ -382,7 +382,7 @@ extension `ModelContextProtocol.Client Tests` {
     func `the longest time limit there is waits for the answer`() async throws {
         let longest = Duration(attoseconds: .max)
         let peer = Peer.modern { message, peer in peer.reply(to: message, #"{"resultType":"complete","tools":[],"ttlMs":0,"cacheScope":"private"}"#) }
-        let tools = try await Self.run(peer, clock: ContinuousClock()) { client throws(MCP.Client.Error) in
+        let tools = try await Self.run(peer) { client throws(MCP.Client.Error) in
             try await client.tools(options: MCP.Client.Options(limit: .after(longest)))
         }
         #expect(tools.isEmpty)
@@ -392,7 +392,7 @@ extension `ModelContextProtocol.Client Tests` {
     func `the shortest time limit there is has passed at once`() async throws {
         let shortest = Duration(attoseconds: .min)
         await #expect(throws: MCP.Client.Error.expired) {
-            try await Self.run(Peer.modern { _, _ in }, clock: ContinuousClock()) { client throws(MCP.Client.Error) in
+            try await Self.run(Peer.modern { _, _ in }) { client throws(MCP.Client.Error) in
                 try await client.tools(options: MCP.Client.Options(limit: .after(shortest)))
             }
         }

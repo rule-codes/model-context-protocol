@@ -88,7 +88,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `a server answers a ping line`() async {
             let server = ModelContextProtocol.Server(name: "a", version: "1", tools: [])
             Self.record("ModelContextProtocol.Server.respond(to:)", expected: 17) {

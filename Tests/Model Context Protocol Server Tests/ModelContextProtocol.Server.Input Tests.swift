@@ -1,8 +1,9 @@
 import JSON
 import Model_Context_Protocol_Server
+import Standard_Library_Extensions_Test_Support
 import Testing
 
-@Suite(.timeLimit(.minutes(1)))
+@Suite(.hang)
 struct `ModelContextProtocol.Server.Input Tests` {
 
     enum Mode: String, CaseIterable, Sendable, JSON.Coded {
@@ -114,7 +115,7 @@ struct `ModelContextProtocol.Server.Input Tests` {
 }
 
 extension `ModelContextProtocol.Server.Input Tests` {
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func `a tool of no input lists an object and takes a call, answering an empty object`() async throws {
         let tool = ModelContextProtocol.Server.Tool(
             name: "ping",

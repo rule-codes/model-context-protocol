@@ -4,10 +4,11 @@
     import JSON
     import Model_Context_Protocol_Server
     @testable import Model_Context_Protocol_Server_HTTP
+    import Standard_Library_Extensions_Test_Support
     import Testing
     import WHATWG_HTML_Server_Sent_Events
 
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `ModelContextProtocol.Server.HTTP.Metadata Tests` {
 
         typealias Fixture = `ModelContextProtocol.Server.HTTP.Sessions Tests`

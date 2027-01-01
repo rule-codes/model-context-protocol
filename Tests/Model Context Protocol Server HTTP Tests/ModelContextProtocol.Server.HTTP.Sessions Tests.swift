@@ -9,11 +9,12 @@
     import Model_Context_Protocol_Server
     import Model_Context_Protocol_Server_HTTP
     import Synchronization
+    import Standard_Library_Extensions_Test_Support
     import Testing
     import WHATWG_HTML
     import WHATWG_HTML_Server_Sent_Events
 
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `ModelContextProtocol.Server.HTTP.Sessions Tests` {
 
         typealias Event = WHATWG.HTML.Event.Stream.Event

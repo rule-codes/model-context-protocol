@@ -7,7 +7,7 @@
     import Testing
 
     extension Allocations {
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `completing writes a request and reads its answer`() async throws {
             typealias MCP = ModelContextProtocol
             let revision: MCP.Version = "2025-11-25"
@@ -34,7 +34,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `listing tools writes a request and gathers its pages`() async throws {
             typealias MCP = ModelContextProtocol
             let revision: MCP.Version = "2025-11-25"
@@ -57,7 +57,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `listing resources writes a request and gathers its pages`() async throws {
             typealias MCP = ModelContextProtocol
             let revision: MCP.Version = "2025-11-25"
@@ -80,7 +80,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `listing templates writes a request and gathers its pages`() async throws {
             typealias MCP = ModelContextProtocol
             let revision: MCP.Version = "2025-11-25"
@@ -103,7 +103,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `listing prompts writes a request and gathers its pages`() async throws {
             typealias MCP = ModelContextProtocol
             let revision: MCP.Version = "2025-11-25"
@@ -126,7 +126,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `calling a tool writes a request and reads its answer`() async throws {
             typealias MCP = ModelContextProtocol
             let revision: MCP.Version = "2025-11-25"
@@ -149,7 +149,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `reading a resource writes a request and reads its answer`() async throws {
             typealias MCP = ModelContextProtocol
             let revision: MCP.Version = "2025-11-25"
@@ -172,7 +172,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `getting a prompt writes a request and reads its answer`() async throws {
             typealias MCP = ModelContextProtocol
             let revision: MCP.Version = "2025-11-25"
@@ -195,7 +195,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `listening writes a request that carries the client`() async throws {
             typealias MCP = ModelContextProtocol
             let revision: MCP.Version = "2026-07-28"
@@ -218,7 +218,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `telling writes a notification`() async throws {
             typealias MCP = ModelContextProtocol
             let revision: MCP.Version = "2025-11-25"

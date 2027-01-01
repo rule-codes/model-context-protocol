@@ -3,13 +3,14 @@ import IETF_RFC_3986
 import IETF_RFC_8259
 import JSON
 import Lock
+import Standard_Library_Extensions_Test_Support
 import Synchronization
 import Testing
 import Time
 
 @testable import Model_Context_Protocol_Server
 
-@Suite(.timeLimit(.minutes(1)))
+@Suite(.hang)
 struct `ModelContextProtocol.Server.Exchange Tests` {
     typealias MCP = ModelContextProtocol
     typealias Fixture = `ModelContextProtocol.Server.Connection Tests`

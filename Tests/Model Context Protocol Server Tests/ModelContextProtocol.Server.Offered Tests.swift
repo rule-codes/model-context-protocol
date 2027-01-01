@@ -2,9 +2,10 @@ import IETF_RFC_6570
 import IETF_RFC_6838
 import JSON
 import Model_Context_Protocol_Server
+import Standard_Library_Extensions_Test_Support
 import Testing
 
-@Suite(.timeLimit(.minutes(1)))
+@Suite(.hang)
 struct `ModelContextProtocol.Server.Offered Tests` {
 
     static func server() throws -> ModelContextProtocol.Server {

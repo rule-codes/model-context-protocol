@@ -4,11 +4,12 @@ import IETF_RFC_3986
 import JSON
 import Lock
 import Model_Context_Protocol_Server
+import Standard_Library_Extensions_Test_Support
 import Synchronization
 import Testing
 import Time
 
-@Suite(.timeLimit(.minutes(1)))
+@Suite(.hang)
 struct `ModelContextProtocol.Server.Tasks Tests` {
 
     typealias Fixture = `ModelContextProtocol.Server.Connection Tests`

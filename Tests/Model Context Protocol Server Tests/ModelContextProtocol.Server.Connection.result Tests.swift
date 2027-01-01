@@ -1,12 +1,13 @@
 import Async_Promise
 import JSON
 import Lock
+import Standard_Library_Extensions_Test_Support
 import Synchronization
 import Testing
 
 @testable import Model_Context_Protocol_Server
 
-@Suite(.timeLimit(.minutes(1)))
+@Suite(.hang)
 struct `ModelContextProtocol.Server.Connection.result Tests` {
     typealias MCP = ModelContextProtocol
     typealias Fixture = `ModelContextProtocol.Server.Connection Tests`

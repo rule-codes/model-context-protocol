@@ -4,6 +4,7 @@
     import Model_Context_Protocol_Server
     @testable import Model_Context_Protocol_Interface
     import Synchronization
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     enum `ModelContextProtocol Interface Tests` {}
@@ -36,7 +37,7 @@
             return try JSON.parse(response).result.tools.array ?? []
         }
 
-        @Suite(.timeLimit(.minutes(1)))
+        @Suite(.hang)
         struct Test {
             @Test
             func `An interface gives one tool per operation, its own first and then each child's, named by the path`() async throws {

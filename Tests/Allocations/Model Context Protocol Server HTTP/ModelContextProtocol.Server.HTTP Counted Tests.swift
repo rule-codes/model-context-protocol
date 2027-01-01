@@ -38,7 +38,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `a host answers a ping request`() async {
             let host = ModelContextProtocol.Server.HTTP(
                 server: ModelContextProtocol.Server(name: "a", version: "1", tools: [])

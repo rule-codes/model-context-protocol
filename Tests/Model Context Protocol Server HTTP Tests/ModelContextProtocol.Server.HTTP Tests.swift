@@ -7,9 +7,10 @@
     import IETF_RFC_6454
     import IETF_RFC_6750
     import IETF_RFC_9110
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `ModelContextProtocol.Server.HTTP Tests` {
 
         static let server = ModelContextProtocol.Server(
@@ -180,7 +181,7 @@
             #expect(Self.field(.allow, response) == ["POST"])
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `a POST with no content is refused`() async {
             let response = await ModelContextProtocol.Server.HTTP(server: Self.server).respond(
                 to: IETF.RFC.`9110`.Message.Request<[Byte]>(

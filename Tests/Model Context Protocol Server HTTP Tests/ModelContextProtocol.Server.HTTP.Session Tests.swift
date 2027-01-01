@@ -5,9 +5,10 @@
     import JSON
     @testable import Model_Context_Protocol_Server
     @testable import Model_Context_Protocol_Server_HTTP
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `ModelContextProtocol.Server.HTTP.Session Tests` {
         typealias Fixture = `ModelContextProtocol.Server.HTTP.Sessions Tests`
         typealias Whole = `ModelContextProtocol.Server.HTTP.Metadata Tests`

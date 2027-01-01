@@ -10,6 +10,7 @@ import IETF_RFC_3986
     import Stream
     import Stream_Test_Support
     import Synchronization
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     #if !os(Windows)
@@ -19,7 +20,7 @@ import IETF_RFC_3986
         import Thread_Event_Stream
     #endif
 
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `ModelContextProtocol.Server.Instance.serve Tests` {
 
         static let shared = ModelContextProtocol.Server.Instance(

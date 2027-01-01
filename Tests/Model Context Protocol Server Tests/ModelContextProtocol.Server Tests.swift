@@ -1,8 +1,9 @@
 import JSON
 import Model_Context_Protocol_Server
+import Standard_Library_Extensions_Test_Support
 import Testing
 
-@Suite(.timeLimit(.minutes(1)))
+@Suite(.hang)
 struct `ModelContextProtocol.Server Tests` {
 
     static let server = ModelContextProtocol.Server(

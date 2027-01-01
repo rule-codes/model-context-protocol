@@ -227,6 +227,14 @@
             }
 
             @Test
+            func `A member inside a union takes its description`() {
+                let size = JSON.Shape.object([JSON.Shape.Member(key: "size", shape: .integer, isRequired: true, description: nil)])
+                let shape = JSON.Shape.object([JSON.Shape.Member(key: "box", shape: .union([.choice(["none"]), size]), isRequired: true, description: nil)])
+                let schema = shape.input(described: ["box.size": "How large."]).serialize()
+                #expect(schema.contains(#"{"type":"integer","description":"How large."}"#))
+            }
+
+            @Test
             func `A member's description and a choice of values are in the schema`() throws {
                 let shape = JSON.Shape.object([
                     JSON.Shape.Member(key: "size", shape: .choice(["small", "large"]), isRequired: true, description: "How large.")

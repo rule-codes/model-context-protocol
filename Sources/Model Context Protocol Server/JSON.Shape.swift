@@ -35,6 +35,9 @@ extension JSON.Shape {
         case .choice(let values):
             return .object([("type", .string("string")), ("enum", .array(values.map(JSON.string)))])
 
+        case .union(let shapes):
+            return .object([("anyOf", .array(shapes.map { $0.written(defining: &definitions) }))])
+
         case .optional(let wrapped):
             return .object([("anyOf", .array([wrapped.written(defining: &definitions), .object([("type", .string("null"))])]))])
 

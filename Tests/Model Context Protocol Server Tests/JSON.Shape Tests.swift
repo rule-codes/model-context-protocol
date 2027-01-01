@@ -30,6 +30,13 @@ struct `JSON.Shape Tests` {
     }
 
     @Test
+    func `a union is any of its shapes, and defines what they name`() throws {
+        let union = JSON.Shape.union([.choice(["a"]), .named("Leaf", .number)])
+        let expected = ##"{"anyOf":[{"type":"string","enum":["a"]},{"$ref":"#/$defs/Leaf"}],"$defs":{"Leaf":{"type":"number"}}}"##
+        #expect(union.schema == (try JSON.parse(expected)))
+    }
+
+    @Test
     func `a member says what it is and defines what it names`() throws {
         let plain = JSON.Shape.Member(key: "size", shape: .integer, isRequired: true, description: "How large.")
         #expect(plain.schema == (try JSON.parse(#"{"type":"integer","description":"How large."}"#)))

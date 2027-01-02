@@ -1,6 +1,7 @@
 #if Interface
     import Interface
     import JSON
+    import Model_Context_Protocol_Interface_Test_Support
     import Model_Context_Protocol_Server
     @testable import Model_Context_Protocol_Interface
     import Synchronization
@@ -51,6 +52,12 @@
                 let room = House.Room(enter: { _ in true })
                 let tools = ModelContextProtocol.Server.Tool.tools(of: House.API(attic: room, cellar: room, hall: room))
                 #expect(tools.map(\.definition.name) == ["attic_enter", "cellar_enter", "hall_enter"])
+            }
+
+            @Test
+            func `An interface of several children keeps the law of its tools`() {
+                let room = House.Room(enter: { _ in true })
+                #expect(ModelContextProtocol.Server.Tool.Laws.names(of: House.API(attic: room, cellar: room, hall: room)))
             }
 
             @Test

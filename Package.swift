@@ -49,6 +49,9 @@ let package = Package(
             name: "Model Context Protocol Interface",
             targets: ["Model Context Protocol Interface"]
         ),
+        .library(name: "Model Context Protocol Test Support", targets: ["Model Context Protocol Test Support"]),
+        .library(name: "Model Context Protocol Server Test Support", targets: ["Model Context Protocol Server Test Support"]),
+        .library(name: "Model Context Protocol Interface Test Support", targets: ["Model Context Protocol Interface Test Support"]),
     ],
     traits: [
         .trait(
@@ -274,9 +277,33 @@ let package = Package(
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259", condition: .when(traits: ["Interface"])),
             ]
         ),
+        .target(
+            name: "Model Context Protocol Test Support",
+            dependencies: [
+                .target(name: "Model Context Protocol"),
+                .product(name: "JSON RPC", package: "json-rpc"),
+            ]
+        ),
+        .target(
+            name: "Model Context Protocol Server Test Support",
+            dependencies: [
+                .target(name: "Model Context Protocol"),
+                .target(name: "Model Context Protocol Server"),
+            ]
+        ),
+        .target(
+            name: "Model Context Protocol Interface Test Support",
+            dependencies: [
+                .target(name: "Model Context Protocol"),
+                .target(name: "Model Context Protocol Server"),
+                .target(name: "Model Context Protocol Interface"),
+                .product(name: "Interface", package: "interface", condition: .when(traits: ["Interface"])),
+            ]
+        ),
         .testTarget(
             name: "Model Context Protocol Tests",
             dependencies: [
+                .target(name: "Model Context Protocol Test Support"),
                 .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
@@ -293,6 +320,7 @@ let package = Package(
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 6838", package: "ietf-rfc-6838"),
                 .target(name: "Model Context Protocol Server"),
+                .target(name: "Model Context Protocol Server Test Support"),
                 .product(name: "Async Promise", package: "async"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "IETF RFC 6570", package: "ietf-rfc-6570"),
@@ -395,6 +423,7 @@ let package = Package(
         .testTarget(
             name: "Model Context Protocol Interface Tests",
             dependencies: [
+                .target(name: "Model Context Protocol Interface Test Support"),
                 .target(name: "Model Context Protocol Server"),
                 .target(name: "Model Context Protocol Interface"),
                 .product(name: "JSON", package: "json"),
